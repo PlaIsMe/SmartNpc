@@ -4,10 +4,16 @@ build
 run
 bin
 libs
-reference
+reference/
 AGENTS.md
 CONTENT_FEATURES.md
 INDEX.md
 .vscode
 .codex
 .github
+docs
+/llm-model/
+/llm-model-training/
+__pycache__/
+*.pyc
+unsloth_compiled_cache/

@@ -48,3 +48,24 @@ source by Argorice, copyright 2026, under the MIT License. Smart NPC supplies th
 YSM 2.6.5 NeoForge 1.21.1 adapter and NPC render lifecycle integration.
 The complete copyright and permission notice is bundled at
 `assets/smart_npc/licenses/EpicYSM-MIT.txt`. EpicYSM and model files are not bundled.
+
+## llama.cpp
+
+Credit to llama.cpp for the embedded local AI runtime. Distributed under MIT.
+
+- Source code: https://github.com/ggml-org/llama.cpp
+- Owner: Georgi Gerganov and llama.cpp contributors
+
+## Qwen
+
+Smart NPC chat models are fine-tuned from Qwen2.5-0.5B-Instruct and Qwen3.5-0.8B, distributed under Apache License 2.0.
+
+- Qwen2.5: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct
+- Qwen3.5: https://huggingface.co/Qwen/Qwen3.5-0.8B
+- Owner: Qwen team, Alibaba Cloud
+
+## llama.jar
+
+Credit to llama.jar for the embedded inference approach used as a reference.
+
+- Mod page: https://modrinth.com/mod/llama.jar

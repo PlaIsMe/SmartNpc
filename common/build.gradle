@@ -10,3 +10,4 @@ dependencies {
     modCompileOnly 'dev.kosmx.player-anim:player-animation-lib-fabric:2.0.0-alpha1+1.21'
 }
 sourceSets.main.resources.srcDir 'src/generated/resources'
+apply from: rootProject.file('native/llama/build.gradle')

@@ -1,4 +1,5 @@
 package com.pla.smart_npc;
+import com.pla.smart_npc.ai.AiChatService;
 import com.pla.smart_npc.init.*;
 import com.pla.smart_npc.network.SmartNpcNetwork;
 import org.apache.logging.log4j.LogManager;
@@ -14,5 +15,6 @@ public final class SmartNpc {
         SmartNpcModMenus.REGISTRY.register();
         SmartNpcModCreativeTabs.register();
         SmartNpcNetwork.register();
+        AiChatService.registerEvents();
     }
 }

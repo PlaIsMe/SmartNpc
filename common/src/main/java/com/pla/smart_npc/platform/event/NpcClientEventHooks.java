@@ -3,6 +3,7 @@ import com.pla.smart_npc.platform.event.NpcEvents.*;
 import com.pla.smart_npc.platform.event.NpcClientEvents.*;
 public final class NpcClientEventHooks {
     public static void fire(ClientPlayerNetworkEvent.LoggingOut event) {
+        com.pla.smart_npc.client.gui.AiSetupClient.reset();
         com.pla.smart_npc.client.compat.YesSteveModelClientCompat.onLogout(event);
     }
     public static void fire(ClientTickEvent.Post event) {
