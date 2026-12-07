@@ -9,6 +9,7 @@ import com.pla.smart_npc.config.SmartNpcNamesConfig;
 import com.pla.smart_npc.event.NpcGearLoadEvent;
 import com.pla.smart_npc.init.SmartNpcModCreativeTabs;
 import com.pla.smart_npc.init.SmartNpcModEntities;
+import com.pla.smart_npc.neoforge.client.NeoForgeClientEvents;
 import com.pla.smart_npc.neoforge.client.SmartNpcModEntityRenderers;
 import com.pla.smart_npc.init.SmartNpcModItems;
 import com.pla.smart_npc.init.SmartNpcModMenus;
@@ -55,6 +56,7 @@ public class SmartNpcNeoForge {
 
 
         if (FMLEnvironment.getDist().isClient()) {
+            NeoForgeClientEvents.registerConfigScreen(modContainer);
             modEventBus.register(SmartNpcModEntityRenderers.class);
             modEventBus.addListener(this::clientSetup);
             modEventBus.addListener(this::registerScreens);

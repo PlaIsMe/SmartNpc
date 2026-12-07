@@ -6,6 +6,8 @@ public final class SmartNpcNetworkImpl {
     public static void register() { SmartNpcNeoForge.MOD_BUS.addListener(SmartNpcNetworkImpl::registerPayloads); }
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(SmartNpcNetwork.PROTOCOL_VERSION);
+        registrar.playToClient(AiSetupStatePacket.TYPE, AiSetupStatePacket.STREAM_CODEC, (packet, context) -> AiSetupStatePacket.handle(packet, new NpcPacketContext(context.player(), context::enqueueWork)));
+        registrar.playToServer(AiSetupRequestPacket.TYPE, AiSetupRequestPacket.STREAM_CODEC, (packet, context) -> AiSetupRequestPacket.handle(packet, new NpcPacketContext(context.player(), context::enqueueWork)));
         registrar.playToClient(PlayerNpcInspectorPacket.TYPE, PlayerNpcInspectorPacket.STREAM_CODEC, (packet, context) -> PlayerNpcInspectorPacket.handle(packet, new NpcPacketContext(context.player(), context::enqueueWork)));
         registrar.playToServer(PlayerNpcInspectorRequestPacket.TYPE, PlayerNpcInspectorRequestPacket.STREAM_CODEC, (packet, context) -> PlayerNpcInspectorRequestPacket.handle(packet, new NpcPacketContext(context.player(), context::enqueueWork)));
         registrar.playToServer(PlayerNpcInspectatorModePacket.TYPE, PlayerNpcInspectatorModePacket.STREAM_CODEC, (packet, context) -> PlayerNpcInspectatorModePacket.handle(packet, new NpcPacketContext(context.player(), context::enqueueWork)));

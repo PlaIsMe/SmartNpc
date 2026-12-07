@@ -10,3 +10,4 @@ dependencies {
 }
 sourceSets.main.resources.srcDir 'src/generated/resources'
 dependencies { modCompileOnly 'maven.modrinth:player-animation-library:LUMEg2C0' }
+apply from: rootProject.file('native/llama/build.gradle')
