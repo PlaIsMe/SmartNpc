@@ -15,3 +15,5 @@ tasks.withType(Test).configureEach {
     workingDir = layout.buildDirectory.dir('test-work').get().asFile
     doFirst { workingDir.mkdirs() }
 }
+
+apply from: rootProject.file('native/llama/build.gradle')
