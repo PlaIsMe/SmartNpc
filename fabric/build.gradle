@@ -15,6 +15,7 @@ dependencies {
     implementation 'com.electronwill.night-config:core:3.8.4'
     implementation 'com.electronwill.night-config:toml:3.8.4'
     compileOnly 'maven.modrinth:player-animation-library:lQIjpkZc'
+    compileOnly 'maven.modrinth:modmenu:Gu63yAGP'
     implementation(include('io.github.llamalad7:mixinextras-fabric:0.5.0'))
     common(project(path: ':common')) { transitive = false }
     shadowBundle(project(path: ':common', configuration: 'transformProductionFabric')) { transitive = false }
@@ -31,7 +32,11 @@ shadowJar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 assemble.dependsOn shadowJar
-sourcesJar { from project(':common').sourceSets.main.allSource }
+sourcesJar {
+    dependsOn ':common:sourcesJar'
+    from project(':common').sourceSets.main.allSource
+    exclude 'META-INF/natives/**'
+}
 loom.runs.server.programArgs '--nogui'
 publishing {
     publications {

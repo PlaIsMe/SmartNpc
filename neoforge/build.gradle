@@ -27,7 +27,11 @@ shadowJar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 assemble.dependsOn shadowJar
-sourcesJar { from project(':common').sourceSets.main.allSource }
+sourcesJar {
+    dependsOn ':common:sourcesJar'
+    from project(':common').sourceSets.main.allSource
+    exclude 'META-INF/natives/**'
+}
 loom.runs.server.programArgs '--nogui'
 publishing {
     publications {

@@ -9,3 +9,5 @@ dependencies {
     compileOnly 'com.electronwill.night-config:toml:3.8.4'
 }
 sourceSets.main.resources.srcDir 'src/generated/resources'
+
+apply from: rootProject.file('native/llama/build.gradle')

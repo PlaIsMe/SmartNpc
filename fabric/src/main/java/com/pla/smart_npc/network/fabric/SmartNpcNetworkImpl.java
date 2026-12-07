@@ -6,6 +6,10 @@ import dev.architectury.utils.Env;
 public final class SmartNpcNetworkImpl {
     public static void register() {
         if (Platform.getEnvironment() == Env.CLIENT) {
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, AiSetupStatePacket.TYPE, AiSetupStatePacket.STREAM_CODEC, (packet, context) -> AiSetupStatePacket.handle(packet, new NpcPacketContext(context.getPlayer(), context::queue)));
+        } else { NetworkManager.registerS2CPayloadType(AiSetupStatePacket.TYPE, AiSetupStatePacket.STREAM_CODEC); }
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, AiSetupRequestPacket.TYPE, AiSetupRequestPacket.STREAM_CODEC, (packet, context) -> AiSetupRequestPacket.handle(packet, new NpcPacketContext(context.getPlayer(), context::queue)));
+        if (Platform.getEnvironment() == Env.CLIENT) {
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, PlayerNpcInspectorPacket.TYPE, PlayerNpcInspectorPacket.STREAM_CODEC, (packet, context) -> PlayerNpcInspectorPacket.handle(packet, new NpcPacketContext(context.getPlayer(), context::queue)));
         } else { NetworkManager.registerS2CPayloadType(PlayerNpcInspectorPacket.TYPE, PlayerNpcInspectorPacket.STREAM_CODEC); }
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, PlayerNpcInspectorRequestPacket.TYPE, PlayerNpcInspectorRequestPacket.STREAM_CODEC, (packet, context) -> PlayerNpcInspectorRequestPacket.handle(packet, new NpcPacketContext(context.getPlayer(), context::queue)));
