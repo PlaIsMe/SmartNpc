@@ -63,6 +63,8 @@ public class PlayerNpcSmartTargetGoal extends TargetGoal {
 
         LivingEntity currentTarget = this.playerNpc.getTarget();
         if (currentTarget != null && currentTarget.isAlive()) {
+            if (this.playerNpc.getElytraFlight().isTracking(currentTarget)
+                    || this.playerNpc.getElytraFlight().awaitingRetaliationLaunch(currentTarget)) return false;
             if (this.retainedTargetId != currentTarget.getId()) {
                 this.retainedTargetId = currentTarget.getId();
                 this.lastVisibleTargetTick = this.playerNpc.tickCount;

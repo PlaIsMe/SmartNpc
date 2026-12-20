@@ -9,6 +9,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import dev.architectury.platform.Platform;
 
 import java.util.EnumSet;
@@ -84,6 +85,12 @@ public final class PlayerNpcMeleeAttackGoal extends Goal implements CombatMoveme
         boolean inReach = this.npc.distanceToSqr(target) <= 9.0D
                 && this.npc.getSensing().hasLineOfSight(target);
         this.combatMovement.tick(target, 3.0D, 1.0D, true, this.criticalTarget == null);
+
+        if (this.npc.getMainHandItem().is(Items.ELYTRA)) {
+            // Recovery stows the wings or equips a weapon before melee can resume.
+            this.cancelCriticalJump();
+            return;
+        }
 
         if (this.criticalTarget != null) {
             if (target == this.criticalTarget && inReach && this.canCritNow()) {

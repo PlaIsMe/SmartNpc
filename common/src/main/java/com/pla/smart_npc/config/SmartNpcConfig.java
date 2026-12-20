@@ -9,6 +9,8 @@ public class SmartNpcConfig {
 
     public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
     public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.BooleanValue PLAYER_NPC_NO_DROP;
+    public static final ForgeConfigSpec.BooleanValue PLAYER_NPC_NO_GRIEFING;
     public static ForgeConfigSpec.BooleanValue REMOTE_NPC_DEPARTURE_ENABLED;
     public static ForgeConfigSpec.IntValue REMOTE_NPC_DEPARTURE_MIN_MINUTES;
     public static ForgeConfigSpec.IntValue REMOTE_NPC_DEPARTURE_MAX_MINUTES;
@@ -27,6 +29,11 @@ public class SmartNpcConfig {
     public static ForgeConfigSpec.ConfigValue<Boolean> PERFORMANCE_MONITOR_ENABLED;
 
     static {
+        PLAYER_NPC_NO_DROP = BUILDER.comment("Suppress Player NPC item drops on death.")
+                .define("player_npc_no_drop", false);
+        PLAYER_NPC_NO_GRIEFING = BUILDER.comment("Gather logs only from detected trees and mine only vanilla stone for stone supplies. Limit mining access clearing to vanilla stone.")
+                .define("player_npc_no_griefing", false);
+
         BUILDER.push("remoteNpcDeparture");
         REMOTE_NPC_DEPARTURE_ENABLED = BUILDER.comment("Allow force-ticked NPCs to leave when no external chunk loader covers them.")
                 .define("enabled", true);

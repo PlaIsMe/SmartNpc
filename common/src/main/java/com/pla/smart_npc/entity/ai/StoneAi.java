@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.ai;
 
+import com.pla.smart_npc.config.SmartNpcConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -79,6 +80,15 @@ public final class StoneAi {
                 || state.is(BlockTags.BASE_STONE_OVERWORLD);
     }
 
+    public static boolean isGatherableStone(BlockState state) {
+        return SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get() ? state.is(Blocks.STONE) : isStone(state);
+    }
+
+    public static boolean canClearMiningBlock(BlockState state) {
+        return state != null && !state.isAir()
+                && (!SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get() || state.is(Blocks.STONE));
+    }
+
     private static StoneCluster scan(
             ServerLevel serverLevel,
             BlockPos start,
@@ -111,7 +121,7 @@ public final class StoneAi {
 
     private static boolean canUseStone(ServerLevel serverLevel, BlockPos pos, Predicate<BlockPos> allowedStone) {
         return serverLevel.hasChunkAt(pos)
-                && isStone(serverLevel.getBlockState(pos))
+                && isGatherableStone(serverLevel.getBlockState(pos))
                 && (allowedStone == null || allowedStone.test(pos));
     }
 

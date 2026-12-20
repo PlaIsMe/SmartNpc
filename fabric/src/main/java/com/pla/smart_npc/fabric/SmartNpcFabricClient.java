@@ -1,4 +1,6 @@
 package com.pla.smart_npc.fabric;
+
+import com.pla.smart_npc.client.gui.AiConfigButton;
 import com.pla.smart_npc.client.SmartNpcClientItemProperties;
 import com.pla.smart_npc.client.gui.InventoryViewerScreen;
 import com.pla.smart_npc.client.renderer.FakePlayerRenderer;
@@ -15,9 +17,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 public final class SmartNpcFabricClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (screen instanceof net.minecraft.client.gui.screens.OptionsScreen || screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
-                net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(net.minecraft.client.gui.components.Button.builder(net.minecraft.network.chat.Component.translatable("smart_npc.ai.settings_short"), button -> client.setScreen(com.pla.smart_npc.client.gui.AiSetupClient.screen(screen))).bounds(width - 108, 7, 100, 20).build());
-            }
+            AiConfigButton button = AiConfigButton.create(screen);
+            if (button != null) net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(button);
         });
         EntityRendererRegistry.register(SmartNpcModEntities.PLAYER_NPC.get(), FakePlayerRenderer::new);
         EntityRendererRegistry.register(SmartNpcModEntities.PLAYER_NPC_FISHING_BOBBER.get(), PlayerNpcFishingBobberRenderer::new);

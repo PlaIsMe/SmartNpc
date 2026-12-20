@@ -192,7 +192,10 @@ public class FakePlayerRenderer<T extends FakePlayer> extends HumanoidMobRendere
     protected void setupRotations(@NotNull T entity, @NotNull PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick) {
         super.setupRotations(entity, poseStack, ageInTicks, rotationYaw, partialTick);
         float swimAmount = entity.getSwimAmount(partialTick);
-        if (!entity.isFallFlying() && swimAmount > 0.0F) {
+        if (entity.isFallFlying()) {
+            float ticks = entity.getFallFlyingTicks() + partialTick;
+            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.clamp(ticks * ticks / 100.0F, 0.0F, 1.0F) * (-90.0F - entity.getXRot())));
+        } else if (swimAmount > 0.0F) {
             float swimPitch = entity.isInWater() ? -90.0F - entity.getXRot() : -90.0F;
             poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(swimAmount, 0.0F, swimPitch)));
             if (entity.isVisuallySwimming()) {

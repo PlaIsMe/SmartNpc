@@ -48,10 +48,10 @@ public final class SmartNpcFabric implements ModInitializer {
         });
         ModConfigEvents.loading(SmartNpc.MODID).register(SmartNpcNamesConfig::onConfigLoading);
         ModConfigEvents.reloading(SmartNpc.MODID).register(SmartNpcNamesConfig::onConfigReloading);
-        SmartNpcCompatConfig.migrateLegacyEpicFightConfig();
-        ForgeConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcConfig.SPEC, "smart_npc-server.toml");
-        ForgeConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcCompatConfig.SPEC, "smart_npc-compat.toml");
-        ForgeConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcNamesConfig.SPEC, "smart_npc-names.toml");
+        SmartNpcConfigFiles.migrate();
+        ForgeConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcConfig.SPEC, SmartNpcConfigFiles.COMMON);
+        ForgeConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcCompatConfig.SPEC, SmartNpcConfigFiles.COMPATIBILITY);
+        ForgeConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcNamesConfig.SPEC, SmartNpcConfigFiles.NAMES);
         SmartNpc.init();
         FabricDefaultAttributeRegistry.register(SmartNpcModEntities.PLAYER_NPC.get(), PlayerNpcEntity.createAttributes());
         SpawnPlacementsInvoker.smartNpc$register(SmartNpcModEntities.PLAYER_NPC.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PlayerNpcEntity::canSpawn);

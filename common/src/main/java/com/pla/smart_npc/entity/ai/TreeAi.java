@@ -1,9 +1,11 @@
 package com.pla.smart_npc.entity.ai;
 
+import com.pla.smart_npc.config.SmartNpcConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import com.pla.smart_npc.util.PlayerNpcAdaptiveSearchScope;
 
@@ -32,6 +34,7 @@ public final class TreeAi {
     private static final int MAX_SEARCH_BLOCK_READS = 50;
     private static final int MAX_LEAF_BLOCK_READS = 32;
     private static final int LOCAL_FOOTPRINT_RADIUS = 2;
+    private static final List<BlockPos> CANOPY_OFFSETS = canopyOffsets();
     private static final Map<Integer, List<ColumnOffset>> SEARCH_COLUMNS_BY_RADIUS = new HashMap<>();
 
     private TreeAi() {
@@ -103,7 +106,13 @@ public final class TreeAi {
                     new SearchBudget(MAX_SEARCH_BLOCK_READS),
                     new SearchBudget(MAX_LEAF_BLOCK_READS)
             );
-            return new SearchSlice(Optional.of(tree), 0, true, columns.size());
+            if (tree.isTree() || !SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get()) {
+                return new SearchSlice(Optional.of(tree), 0, true, columns.size());
+            }
+            // Keep one expansion per slice and resume after the rejected loose log.
+            columnIndex++;
+            boolean complete = columnIndex >= columns.size();
+            return new SearchSlice(Optional.empty(), complete ? 0 : columnIndex, complete, columns.size());
         }
         boolean complete = columnIndex >= columns.size();
         return new SearchSlice(Optional.empty(), complete ? 0 : columnIndex, complete, columns.size());
@@ -170,7 +179,8 @@ public final class TreeAi {
             }
         }
 
-        Optional<Tree> result = Optional.ofNullable(bestTree != null ? bestTree : bestLooseLog);
+        Optional<Tree> result = Optional.ofNullable(
+                bestTree != null || SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get() ? bestTree : bestLooseLog);
         boolean complete = columnIndex >= columns.size();
         return new SearchSlice(result, complete ? 0 : columnIndex, complete, columns.size());
     }
@@ -236,8 +246,41 @@ public final class TreeAi {
                         .thenComparingDouble(pos -> start.distSqr(pos)))
                 .orElse(start)
                 .immutable();
-        int leaves = countNearbyLeaves(serverLevel, logs, leafBudget);
+        int leaves = SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get()
+                ? countCanopyLeaves(serverLevel, start, leafBudget)
+                : countNearbyLeaves(serverLevel, logs, leafBudget);
         return new Tree(stump, logs, leaves >= MIN_LEAVES);
+    }
+
+    private static List<BlockPos> canopyOffsets() {
+        List<BlockPos> offsets = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-2, -1, -2), new BlockPos(2, 2, 2))) {
+            if (!pos.equals(BlockPos.ZERO)) {
+                offsets.add(pos.immutable());
+            }
+        }
+        offsets.sort(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.ZERO)));
+        return List.copyOf(offsets);
+    }
+
+    private static int countCanopyLeaves(ServerLevel level, BlockPos topLog, SearchBudget budget) {
+        int leaves = 0;
+        for (BlockPos offset : CANOPY_OFFSETS) {
+            if (!budget.tryConsume()) {
+                break;
+            }
+            BlockPos pos = topLog.offset(offset);
+            if (!level.hasChunkAt(pos)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            if (state.is(BlockTags.LEAVES)
+                    && (!state.hasProperty(BlockStateProperties.PERSISTENT) || !state.getValue(BlockStateProperties.PERSISTENT))
+                    && ++leaves >= MIN_LEAVES) {
+                break;
+            }
+        }
+        return leaves;
     }
 
     private static int countNearbyLeaves(

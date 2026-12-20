@@ -17,6 +17,7 @@ import com.pla.smart_npc.util.PlayerNpcForceTickManager;
 import com.pla.smart_npc.util.PlayerNpcGoalTraceLogger;
 import com.pla.smart_npc.util.PlayerNpcNaturalSpawnCap;
 import com.pla.smart_npc.util.ProgressionUtil;
+import dev.architectury.platform.Platform;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -184,22 +185,27 @@ public final class PlayerNpcCommandEvent {
 
     private static int getDifficulty(CommandSourceStack source) {
         Difficulty difficulty = ProgressionUtil.getDifficulty(source.getServer());
-        source.sendSuccess(() -> Component.literal("Current Annoying Villagers difficulty is " + difficulty.id()), false);
+        source.sendSuccess(() -> Component.literal("Current " + difficultyLabel() + " is " + difficulty.id()), false);
         return 1;
     }
 
     private static int setDifficulty(CommandSourceStack source, String name) {
         Difficulty difficulty = Difficulty.findByName(name);
         if (difficulty == null) {
-            source.sendFailure(Component.literal("Unknown Annoying Villagers difficulty: " + name));
+            source.sendFailure(Component.literal("Unknown " + difficultyLabel() + ": " + name));
             return 0;
         }
 
         boolean changed = ProgressionUtil.setDifficulty(source.getServer(), difficulty);
-        source.sendSuccess(() -> Component.literal("Annoying Villagers difficulty "
-                + (changed ? "changed to " : "is already ")
+        source.sendSuccess(() -> Component.literal(difficultyLabel()
+                + (changed ? " changed to " : " is already ")
                 + difficulty.id()), true);
         return changed ? 1 : 0;
+    }
+
+    private static String difficultyLabel() {
+        // AnnoyingLib's mixin makes ProgressionUtil use the shared difficulty when present.
+        return Platform.isModLoaded("annoyinglib") ? "Annoying Villagers difficulty" : "Smart NPC difficulty";
     }
 
     private static int setTraceAll(CommandSourceStack source, boolean enabled) {

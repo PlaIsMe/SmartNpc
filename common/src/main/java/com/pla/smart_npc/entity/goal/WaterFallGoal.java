@@ -63,6 +63,7 @@ public class WaterFallGoal extends Goal {
                 || this.playerNpc.isNoAi()
                 || this.playerNpc.isPassenger()
                 || this.playerNpc.onGround()
+                || this.playerNpc.getElytraFlight().active()
                 || this.playerNpc.isInWaterOrBubble()
                 || serverLevel.dimensionType().ultraWarm()
                 || this.playerNpc.getDeltaMovement().y >= MIN_FALLING_Y_VELOCITY

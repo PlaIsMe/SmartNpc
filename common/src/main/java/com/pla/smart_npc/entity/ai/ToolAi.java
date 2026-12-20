@@ -191,7 +191,7 @@ public final class ToolAi {
 
         if (this.currentMainHandSource == MainHandSource.OFF_WEAPON) {
             this.playerNpc.setOffWeaponItem(stack);
-        } else if (this.currentMainHandSource == MainHandSource.OFFHAND) {
+        } else if (this.currentMainHandSource == MainHandSource.OFFHAND && this.playerNpc.getOffhandItem().isEmpty()) {
             this.playerNpc.setItemSlot(EquipmentSlot.OFFHAND, stack);
         } else if (!InventoryUtils.addItem(this.playerNpc.getInventory(), stack)) {
             this.playerNpc.spawnAtLocation(stack);

@@ -57,13 +57,14 @@ public final class SmartNpcCompatConfig {
     }
 
     /** Run before config registration/correction adds the new key's default. */
-    public static void migrateLegacyEpicFightConfig() {
+    static void migrateLegacyEpicFightConfig() {
         Path configFolder = Platform.getConfigFolder();
-        Path legacyPath = configFolder.resolve("smart_npc-epicfight.toml");
+        Path legacyPath = configFolder.resolve(SmartNpcConfigFiles.LEGACY_EPIC_FIGHT);
         if (!Files.isRegularFile(legacyPath)) {
             return;
         }
-        try (CommentedFileConfig combined = CommentedFileConfig.builder(configFolder.resolve("smart_npc-compat.toml")).sync().onFileNotFound(FileNotFoundAction.READ_NOTHING).build()) {
+        Path combinedPath = configFolder.resolve(SmartNpcConfigFiles.COMPATIBILITY);
+        try (CommentedFileConfig combined = CommentedFileConfig.builder(combinedPath).sync().onFileNotFound(FileNotFoundAction.READ_NOTHING).build()) {
             combined.load();
             // An explicit empty list also wins. Never overwrite settings in the new file.
             if (combined.contains(EPIC_FIGHT_REDIRECTS_PATH)) {
@@ -78,10 +79,10 @@ public final class SmartNpcCompatConfig {
                 }
                 combined.set(EPIC_FIGHT_REDIRECTS_PATH, List.copyOf(entries));
                 combined.save();
-                SmartNpc.LOGGER.info("Migrated Epic Fight redirects to smart_npc-compat.toml; the legacy file is retained as a backup.");
+                SmartNpc.LOGGER.info("Migrated Epic Fight redirects to {}", combinedPath);
             }
         } catch (RuntimeException error) {
-            SmartNpc.LOGGER.warn("Could not migrate {} to smart_npc-compat.toml; the legacy file is unchanged.", legacyPath, error);
+            SmartNpc.LOGGER.warn("Could not migrate {} to {}", legacyPath, combinedPath, error);
         }
     }
 
