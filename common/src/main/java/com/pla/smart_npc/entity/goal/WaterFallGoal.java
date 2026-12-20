@@ -65,6 +65,8 @@ public class WaterFallGoal extends Goal {
                 || this.playerNpc.isNoAi()
                 || this.playerNpc.isPassenger()
                 || this.playerNpc.onGround()
+                || this.playerNpc.getElytraFlight().active()
+                || this.playerNpc.isMaceAttacking()
                 || this.playerNpc.isInWater()
                 || serverLevel.environmentAttributes().getValue(
                         EnvironmentAttributes.WATER_EVAPORATES, this.playerNpc.position())

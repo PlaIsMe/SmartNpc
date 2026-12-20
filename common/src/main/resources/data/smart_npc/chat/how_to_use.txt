@@ -1,7 +1,7 @@
 Legacy NPC dialogue (independent of LLM training)
 
 Choose Legacy chat in the AI settings, then set npcChatLocale in
-config/smart_npc-server.toml to en_us, zh_cn or vi_vn. This is a server-wide
+config/smart_npc/common.toml to en_us, zh_cn or vi_vn. This is a server-wide
 dialogue language, independent of the Minecraft client and selected AI model.
 Restart the server after changing config. No model download is needed.
 

@@ -65,6 +65,8 @@ public class PlayerNpcSmartTargetGoal extends TargetGoal {
 
         LivingEntity currentTarget = this.playerNpc.getTarget();
         if (currentTarget != null && currentTarget.isAlive()) {
+            if (this.playerNpc.getElytraFlight().isTracking(currentTarget)
+                    || this.playerNpc.getElytraFlight().awaitingRetaliationLaunch(currentTarget)) return false;
             if (this.retainedTargetId != currentTarget.getId()) {
                 this.retainedTargetId = currentTarget.getId();
                 this.lastVisibleTargetTick = this.playerNpc.tickCount;
@@ -290,7 +292,7 @@ public class PlayerNpcSmartTargetGoal extends TargetGoal {
         }
 
         double score = 0.0D;
-        if (stack.is(ItemTags.SWORDS) || stack.getItem().builtInRegistryHolder().is(ItemTags.AXES)) {
+        if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS) || stack.is(ItemTags.AXES)) {
             score += SmartNpcItemUtil.attackDamage(stack);
         } else if (stack.has(DataComponents.TOOL)) {
             score += 3.0D;

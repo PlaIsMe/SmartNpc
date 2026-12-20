@@ -4,9 +4,11 @@ import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.CombatMovementAi;
 import com.pla.smart_npc.entity.ai.VanillaMeleeAttackAi;
+import com.pla.smart_npc.entity.ai.SpearCombatAi;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 
@@ -33,7 +35,8 @@ public final class PlayerNpcMeleeAttackGoal extends Goal implements CombatMoveme
         LivingEntity target = this.npc.getTarget();
         return !this.npc.level().isClientSide()
                 && this.npc.isAlive() && !this.npc.isNoAi() && !this.npc.isPassenger()
-                && !this.npc.isHealing() && !this.npc.isUsingItem() && !this.npc.isSleeping()
+                && !this.npc.isHealing() && (!this.npc.isUsingItem() || SpearCombatAi.using(npc, InteractionHand.MAIN_HAND))
+                && !this.npc.isSleeping()
                 && !this.npc.hasInterest(PlayerNpcInterest.CAUTIOUS)
                 && target != null && target.isAlive() && !target.isRemoved()
                 && !this.npc.isAlliedTo(target) && !target.isAlliedTo(this.npc)
@@ -67,6 +70,7 @@ public final class PlayerNpcMeleeAttackGoal extends Goal implements CombatMoveme
         this.cancelCriticalJump();
         this.burstSwings = 0;
         this.npc.setAggressive(false);
+        if (SpearCombatAi.using(npc, InteractionHand.MAIN_HAND)) npc.stopUsingItem();
         this.combatMovement.stop();
         this.npc.setCurrentAiState(PlayerNpcEntity.AI_IDLE);
         this.npc.setCurrentAiDetail("");
@@ -80,9 +84,21 @@ public final class PlayerNpcMeleeAttackGoal extends Goal implements CombatMoveme
         }
         LivingEntity target = this.npc.getTarget();
         this.npc.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (SpearCombatAi.isSpear(npc.getMainHandItem())) {
+            cancelCriticalJump();
+            burstSwings = 0;
+            nextAttackTick = SpearCombatAi.tick(npc, target, combatMovement, nextAttackTick);
+            return;
+        }
         boolean inReach = this.npc.distanceToSqr(target) <= 9.0D
                 && this.npc.getSensing().hasLineOfSight(target);
         this.combatMovement.tick(target, 3.0D, 1.0D, true, this.criticalTarget == null);
+
+        if (this.npc.getMainHandItem().is(Items.ELYTRA)) {
+            // Recovery stows the wings or equips a weapon before melee can resume.
+            this.cancelCriticalJump();
+            return;
+        }
 
         if (this.criticalTarget != null) {
             if (target == this.criticalTarget && inReach && this.canCritNow()) {

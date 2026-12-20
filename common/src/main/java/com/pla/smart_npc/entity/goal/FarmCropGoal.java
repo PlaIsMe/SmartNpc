@@ -869,33 +869,26 @@ public final class FarmCropGoal extends Goal {
         }
         candidates = new ArrayList<>(candidates.stream().distinct().toList());
         candidates.sort(Comparator.comparingDouble(feet::distSqr));
-        int checksForTarget = 0;
+        if (remainingPathChecks == null || remainingPathChecks.length == 0 || remainingPathChecks[0] <= 0) {
+            return null;
+        }
+        List<BlockPos> destinations = new ArrayList<>();
         for (BlockPos candidate : candidates) {
             if (!canOccupyInteractionStand(serverLevel, candidate)
                     || distanceToTargetSqr(candidate, target) > INTERACTION_DISTANCE_SQR) {
                 continue;
             }
-            if (remainingPathChecks == null
-                    || remainingPathChecks.length == 0
-                    || remainingPathChecks[0] <= 0
-                    || checksForTarget >= maxChecksForTarget) {
+            destinations.add(candidate);
+            if (destinations.size() >= maxChecksForTarget) {
                 break;
             }
-            remainingPathChecks[0]--;
-            checksForTarget++;
-            Path path = PathNavigationAi.createBoundedPath(
-                    this.playerNpc,
-                    candidate,
-                    FARM_PATH_NODE_MULTIPLIER
-            );
-            if (path != null
-                    && path.canReach()
-                    && path.getEndNode() != null
-                    && path.getEndNode().asBlockPos().equals(candidate)) {
-                return candidate.immutable();
-            }
         }
-        return null;
+        if (destinations.isEmpty()) {
+            return null;
+        }
+        remainingPathChecks[0]--;
+        Path path = PathNavigationAi.findReachableCandidatePath(this.playerNpc, destinations, FARM_PATH_NODE_MULTIPLIER);
+        return path == null ? null : path.getTarget();
     }
 
     private boolean moveToStand(ServerLevel serverLevel) {

@@ -900,7 +900,7 @@ public class ManageHomeBaseGoal extends Goal {
             return true;
         }
 
-        return stack.is(ItemTags.SWORDS)
+        return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS)
                 || stack.has(DataComponents.TOOL)
                 || SmartNpcItemUtil.isArmor(stack)
                 || stack.getItem() instanceof BowItem

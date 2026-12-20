@@ -1,10 +1,12 @@
 package com.pla.smart_npc.entity.goal;
 
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
+import com.pla.smart_npc.config.SmartNpcConfig;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.BreakingBlockAi;
 import com.pla.smart_npc.entity.ai.ClearBlockAi;
 import com.pla.smart_npc.entity.ai.PathNavigationAi;
+import com.pla.smart_npc.entity.ai.StoneAi;
 import com.pla.smart_npc.entity.ai.ToolAi;
 import com.pla.smart_npc.entity.ai.VanillaMeleeAttackAi;
 import com.pla.smart_npc.entity.ai.WeaponAi;
@@ -17,6 +19,7 @@ import com.pla.smart_npc.util.PlayerNpcHomeUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -550,14 +553,8 @@ public class GatherMissingBuildMaterialGoal extends Goal implements GatheringGoa
     }
 
     private Predicate<BlockState> targetPredicate() {
-        MissingBuildMaterialKind kind = this.need == null ? MissingBuildMaterialKind.NONE : this.need.kind();
-        return state -> switch (kind) {
-            case SAND -> PlayerNpcBuildMaterialUtil.isSandSourceBlock(state);
-            case PLANT -> PlayerNpcBuildMaterialUtil.isGatherablePlantBlock(state);
-            case BED -> state.getBlock() instanceof BedBlock;
-            case OTHER -> this.need != null && PlayerNpcBuildMaterialUtil.matches(state, this.need.targetState());
-            default -> false;
-        };
+        MissingBuildMaterialNeed materialNeed = this.need;
+        return state -> materialNeed != null && matchesNeed(state, materialNeed);
     }
 
     private int requiredBreakTicks() {
@@ -708,6 +705,11 @@ public class GatherMissingBuildMaterialGoal extends Goal implements GatheringGoa
     }
 
     private static boolean matchesNeed(BlockState state, MissingBuildMaterialNeed need) {
+        if (need.kind() == MissingBuildMaterialKind.OTHER
+                && SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get()
+                && (state.is(BlockTags.LOGS) || StoneAi.isStone(state) && !StoneAi.isGatherableStone(state))) {
+            return false;
+        }
         return switch (need.kind()) {
             case SAND -> PlayerNpcBuildMaterialUtil.isSandSourceBlock(state);
             case PLANT -> PlayerNpcBuildMaterialUtil.isGatherablePlantBlock(state);

@@ -134,7 +134,7 @@ public class CallForHelpGoal extends Goal {
             return 0.0D;
         }
         double score = 0.0D;
-        if (stack.is(ItemTags.SWORDS) || stack.getItem().builtInRegistryHolder().is(ItemTags.AXES)) {
+        if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS) || stack.is(ItemTags.AXES)) {
             score += SmartNpcItemUtil.attackDamage(stack);
         }
         if (SmartNpcItemUtil.isArmor(stack)) {

@@ -3,6 +3,7 @@ package com.pla.smart_npc.entity.ai;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.util.PlayerNpcAiWorkBudget;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
@@ -11,6 +12,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Shared, paced melee pursuit; animation and goal owners decide when movement is allowed. */
 public final class CombatMovementAi {
@@ -55,7 +59,9 @@ public final class CombatMovementAi {
         double distanceSqr = this.mob.distanceToSqr(target);
         double separation = (this.mob.getBbWidth() + target.getBbWidth()) * 0.5D + 0.25D;
         boolean inReach = distanceSqr <= attackRange * attackRange && this.mob.getSensing().hasLineOfSight(target);
-        this.tickSprint(!inReach && sprintAllowed && !this.mob.isUsingItem()
+        boolean differentFloor = Math.abs(target.getY() - this.mob.getY()) > 1.25D;
+        this.tickSprint(!inReach && sprintAllowed
+                && (!this.mob.isUsingItem() || this.mob.getUseItem().has(DataComponents.KINETIC_WEAPON))
                 && !this.mob.isShiftKeyDown() && !this.mob.isCrouching()
                 && !this.mob.isInWater() && !this.mob.isInLava()
                 && !this.mob.onClimbable());
@@ -73,11 +79,16 @@ public final class CombatMovementAi {
         } else if (this.mob instanceof PlayerNpcEntity npc) {
             npc.getWaterTravelAi().release(this);
         }
+        // Entering melee range on a rung must not cancel the route before the landing.
+        if (this.mob.getNavigation() instanceof PlayerNpcGroundNavigation navigation
+                && (navigation.isTransferringFromLadder() || inReach && navigation.isTraversingLadder())) {
+            return;
+        }
         if (inReach && distanceSqr <= separation * separation) {
             this.stop();
             return;
         }
-        if (inReach) {
+        if (inReach && !differentFloor) {
             // Wait for a path opportunity before choosing a brief forward step, so a
             // throttled path cannot consume the whole step window without any movement.
             if (this.mob.tickCount >= this.nextStepTick
@@ -107,7 +118,9 @@ public final class CombatMovementAi {
             return;
         }
         this.nextPathTick = this.mob.tickCount + 20 + this.mob.getRandom().nextInt(6);
-        if (!this.mob.getNavigation().isDone() && this.lastPathTarget != null && this.lastPathTarget.distSqr(targetPos) <= 1.0D) {
+        Path current = this.mob.getNavigation().getPath();
+        boolean sameTarget = this.lastPathTarget != null && this.lastPathTarget.distSqr(targetPos) <= 1.0D;
+        if (current != null && !current.isDone() && current.canReach() && sameTarget) {
             return;
         }
         Path path;
@@ -115,7 +128,7 @@ public final class CombatMovementAi {
             if (!PlayerNpcAiWorkBudget.tryAcquireNavigationPathStart(npc)) {
                 return;
             }
-            path = PathNavigationAi.createBoundedPath(npc, targetPos, 0.15F);
+            path = this.createPursuitPath(npc, targetPos, current, sameTarget, differentFloor);
         } else {
             path = this.mob.getNavigation().createPath(targetPos, 0);
         }
@@ -127,6 +140,29 @@ public final class CombatMovementAi {
             this.retainedPath = null;
             this.mob.getNavigation().stop();
         }
+    }
+
+    private Path createPursuitPath(PlayerNpcEntity npc, BlockPos target, Path current, boolean sameTarget, boolean differentFloor) {
+        if (npc.level() instanceof ServerLevel level && level.hasChunkAt(target)
+                && PlayerNpcGroundNavigation.isLoadedClimbable(level, target.below())
+                && !PlayerNpcGroundNavigation.isLoadedClimbable(level, target)) {
+            // A player jumping above the final rung is a valid combat target,
+            // but the air above the ladder is only a transfer point for the NPC.
+            List<BlockPos> landings = new ArrayList<>(4);
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                BlockPos landing = target.relative(direction);
+                if (PathNavigationAi.canStandAt(level, landing)) landings.add(landing);
+            }
+            Path landingPath = PathNavigationAi.findReachableCandidatePath(npc, landings, 0.25F);
+            if (landingPath != null) return landingPath;
+        }
+        if (current != null && !current.isDone() && sameTarget && differentFloor) {
+            // Vanilla reuses paths with the same target, even when their last
+            // node is halfway up a ladder. Try a fresh route from this rung.
+            Path renewed = PathNavigationAi.findReachableCandidatePath(npc, List.of(target), 0.25F);
+            return renewed != null ? renewed : current;
+        }
+        return PathNavigationAi.createBoundedPath(npc, target, differentFloor ? 0.25F : 0.15F);
     }
 
     public void stop() {

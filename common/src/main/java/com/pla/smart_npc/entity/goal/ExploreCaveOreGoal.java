@@ -8,6 +8,7 @@ import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.BreakingBlockAi;
 import com.pla.smart_npc.entity.ai.ClearBlockAi;
 import com.pla.smart_npc.entity.ai.PathNavigationAi;
+import com.pla.smart_npc.entity.ai.StoneAi;
 import com.pla.smart_npc.entity.ai.PlacingBlockAi;
 import com.pla.smart_npc.entity.ai.ToolAi;
 import com.pla.smart_npc.util.InventoryUtils;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -40,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -56,6 +59,7 @@ public class ExploreCaveOreGoal extends Goal {
     // repeatedly measured 31-51 ms half-thousand-block scan.
     private static final int MAX_ORE_SCAN_BLOCKS_PER_ATTEMPT = 32;
     private static final int MAX_ORE_TARGET_PATH_CHECKS = 6;
+    private static final int MAX_ROUTE_STANDS_PER_ORE = 3;
     private static final int MAX_ORE_SELECTION_NAVIGATION_PATHS = 1;
     private static final int MAX_CLUSTER_TARGET_CHECKS = 12;
     private static final int NEARBY_ORE_CACHE_TICKS = 20;
@@ -138,6 +142,7 @@ public class ExploreCaveOreGoal extends Goal {
     private int oreSearchCursor;
     private int oreSearchRadius;
     private int oreSelectionNavigationPathsRemaining = -1;
+    private Path plannedApproachPath;
     private boolean lastOreSearchCompletedPass;
     private int nextGearPriorityCheckTick;
     private int nextContinueEligibilityCheckTick;
@@ -276,6 +281,7 @@ public class ExploreCaveOreGoal extends Goal {
                 this.resumeInterruptedOreWork = false;
                 this.targetPos = resumeTarget.targetPos();
                 this.standPos = resumeTarget.standPos();
+                this.plannedApproachPath = resumeTarget.path();
                 this.targetRequiresUpwardApproach = resumeTarget.requiresUpwardApproach();
                 return true;
             }
@@ -301,6 +307,7 @@ public class ExploreCaveOreGoal extends Goal {
         this.nextOreSearchTick = this.playerNpc.tickCount + ORE_SEARCH_INTERVAL_TICKS;
         this.targetPos = target.targetPos();
         this.standPos = target.standPos();
+        this.plannedApproachPath = target.path();
         this.targetRequiresUpwardApproach = target.requiresUpwardApproach();
         return true;
     }
@@ -535,6 +542,7 @@ public class ExploreCaveOreGoal extends Goal {
         this.restorePreviousMainHand();
         this.targetPos = null;
         this.standPos = null;
+        this.plannedApproachPath = null;
         this.pathObstructionPos = null;
         this.activeClearTarget = null;
         this.lastOreWalkPos = null;
@@ -614,7 +622,8 @@ public class ExploreCaveOreGoal extends Goal {
                 .comparingInt((BlockPos pos) -> this.orePriority(serverLevel.getBlockState(pos)))
                 .thenComparingInt(pos -> this.hasAdjacentAir(serverLevel, pos) ? 0 : 1)
                 .thenComparingDouble(center::distSqr));
-        this.oreSelectionNavigationPathsRemaining = MAX_ORE_SELECTION_NAVIGATION_PATHS;
+        Map<BlockPos, BlockPos> routeStands = new LinkedHashMap<>();
+        this.oreSelectionNavigationPathsRemaining = 0;
         try {
             int checked = 0;
             for (BlockPos oreCandidate : oreCandidates) {
@@ -622,12 +631,22 @@ public class ExploreCaveOreGoal extends Goal {
                 if (target != null) {
                     candidates.add(target);
                 }
+                if (target == null || target.requiresUpwardApproach()) {
+                    this.addOreRouteStands(serverLevel, oreCandidate, routeStands);
+                }
                 if (++checked >= MAX_ORE_TARGET_PATH_CHECKS) {
                     break;
                 }
             }
         } finally {
             this.oreSelectionNavigationPathsRemaining = -1;
+        }
+        float multiplier = PlayerNpcPerformanceMonitor.isAiWorkOverloaded()
+                ? OVERLOADED_ROUTE_PATH_NODE_MULTIPLIER : ACTIVE_ROUTE_PATH_NODE_MULTIPLIER;
+        Path path = PathNavigationAi.findReachableCandidatePath(this.playerNpc, new ArrayList<>(routeStands.keySet()), multiplier);
+        if (path != null) {
+            BlockPos stand = path.getTarget();
+            candidates.add(new OreTarget(routeStands.get(stand), stand, false, path));
         }
 
         if (candidates.isEmpty()) {
@@ -984,22 +1003,10 @@ public class ExploreCaveOreGoal extends Goal {
     }
 
     private BlockPos findStandPos(ServerLevel serverLevel, BlockPos target) {
-        List<BlockPos> candidates = new ArrayList<>();
-        candidates.add(this.playerNpc.blockPosition());
-        candidates.add(target.below());
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            candidates.add(target.relative(direction));
-            candidates.add(target.relative(direction).above());
-            candidates.add(target.relative(direction).below());
-        }
-        candidates.add(target.above());
-
-        BlockPos center = this.playerNpc.blockPosition();
-        candidates.sort(Comparator.comparingDouble(center::distSqr));
-        for (BlockPos candidate : candidates) {
+        for (BlockPos candidate : this.oreStandCandidates(target)) {
             BlockPos immutable = candidate.immutable();
-            if (this.canReachStand(serverLevel, immutable, target)
-                    && immutable.distSqr(target) <= BREAK_DISTANCE_SQR + 2.0D
+            if (immutable.distSqr(target) <= BREAK_DISTANCE_SQR + 2.0D
+                    && this.canReachStand(serverLevel, immutable, target)
                     && this.hasOreAccessFromStand(serverLevel, immutable, target)) {
                 return immutable;
             }
@@ -1007,20 +1014,37 @@ public class ExploreCaveOreGoal extends Goal {
         return null;
     }
 
-    private BlockPos findCoveredClusterStand(ServerLevel serverLevel, BlockPos target) {
+    private List<BlockPos> oreStandCandidates(BlockPos target) {
+        BlockPos center = this.playerNpc.blockPosition();
         List<BlockPos> candidates = new ArrayList<>();
-        candidates.add(this.playerNpc.blockPosition());
+        candidates.add(center);
         candidates.add(target.below());
         candidates.add(target.above());
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            candidates.add(target.relative(direction));
-            candidates.add(target.relative(direction).above());
-            candidates.add(target.relative(direction).below());
+            BlockPos side = target.relative(direction);
+            candidates.add(side);
+            candidates.add(side.above());
+            candidates.add(side.below());
         }
-
-        BlockPos center = this.playerNpc.blockPosition();
         candidates.sort(Comparator.comparingDouble(center::distSqr));
-        for (BlockPos candidate : candidates) {
+        return candidates;
+    }
+
+    private void addOreRouteStands(ServerLevel level, BlockPos ore, Map<BlockPos, BlockPos> routeStands) {
+        int added = 0;
+        for (BlockPos stand : this.oreStandCandidates(ore)) {
+            if (stand.distSqr(ore) <= BREAK_DISTANCE_SQR + 2.0D && !routeStands.containsKey(stand)
+                    && this.canStandAt(level, stand) && this.hasOreAccessFromStand(level, stand, ore)) {
+                routeStands.put(stand.immutable(), ore);
+                if (++added >= MAX_ROUTE_STANDS_PER_ORE) {
+                    return;
+                }
+            }
+        }
+    }
+
+    private BlockPos findCoveredClusterStand(ServerLevel serverLevel, BlockPos target) {
+        for (BlockPos candidate : this.oreStandCandidates(target)) {
             BlockPos immutable = candidate.immutable();
             if (immutable.distSqr(target) <= BREAK_DISTANCE_SQR + 2.0D
                     && this.canReachStand(serverLevel, immutable, target)) {
@@ -1039,7 +1063,7 @@ public class ExploreCaveOreGoal extends Goal {
 
         if (this.canStandAt(serverLevel, pos)) {
             if (this.oreSelectionNavigationPathsRemaining == 0) {
-                return false;
+                return this.pathNavigationAi.canSafelyDropToLocalTarget(serverLevel, pos, MAX_SAFE_DROP_BLOCKS, 2);
             }
             if (this.oreSelectionNavigationPathsRemaining > 0) {
                 this.oreSelectionNavigationPathsRemaining--;
@@ -1171,6 +1195,12 @@ public class ExploreCaveOreGoal extends Goal {
     private boolean moveToTarget(ServerLevel serverLevel) {
         if (this.standPos == null) {
             return false;
+        }
+        Path planned = this.plannedApproachPath;
+        this.plannedApproachPath = null;
+        if (planned != null && this.standPos.equals(planned.getTarget()) && !this.playerNpc.isInWater()
+                && this.canStandAt(serverLevel, this.standPos) && this.playerNpc.getNavigation().moveTo(planned, this.speed)) {
+            return true;
         }
 
         float pathNodeMultiplier = PlayerNpcPerformanceMonitor.isAiWorkOverloaded()
@@ -1571,7 +1601,8 @@ public class ExploreCaveOreGoal extends Goal {
     }
 
     private boolean isPathObstructionBlock(ServerLevel serverLevel, BlockPos pos, BlockState state) {
-        return ClearBlockAi.isBreakablePathObstruction(serverLevel, pos, state, true)
+        return StoneAi.canClearMiningBlock(state)
+                && ClearBlockAi.isBreakablePathObstruction(serverLevel, pos, state, true)
                 && !CraftBasicGearGoal.isTemporaryCraftingTable(this.playerNpc, serverLevel, pos)
                 && !this.isProtectedHomeBlock(pos)
                 && (!state.requiresCorrectToolForDrops() || this.hasUsablePickaxeFor(state));
@@ -1922,5 +1953,9 @@ public class ExploreCaveOreGoal extends Goal {
         COPPER
     }
 
-    private record OreTarget(BlockPos targetPos, BlockPos standPos, boolean requiresUpwardApproach) {}
+    private record OreTarget(BlockPos targetPos, BlockPos standPos, boolean requiresUpwardApproach, Path path) {
+        private OreTarget(BlockPos targetPos, BlockPos standPos, boolean requiresUpwardApproach) {
+            this(targetPos, standPos, requiresUpwardApproach, null);
+        }
+    }
 }

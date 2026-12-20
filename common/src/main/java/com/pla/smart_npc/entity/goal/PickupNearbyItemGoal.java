@@ -16,6 +16,7 @@ import com.pla.smart_npc.util.PlayerNpcHomeUtil;
 import com.pla.smart_npc.util.PlayerNpcAiWorkBudget;
 import com.pla.smart_npc.util.PlayerNpcPerformanceMonitor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -34,10 +35,13 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -75,7 +79,6 @@ public class PickupNearbyItemGoal extends Goal implements GatheringGoal {
     private static final float OVERLOADED_TARGET_SELECTION_PATH_NODE_MULTIPLIER = 0.01F;
     // One failed navigation build can consume most of the 50 ms server-tick budget in dense
     // terrain. Later throttled activations can inspect another candidate without batching paths.
-    private static final int MAX_TARGET_SELECTION_PATHS = 1;
     private static final int MAX_RECOVERY_CANDIDATES = 2;
     private static final int FAILED_ITEM_AVOID_TICKS = 20 * 60;
     private static final int DETAIL_PROGRESS_REFRESH_INTERVAL_TICKS = 5;
@@ -450,7 +453,6 @@ public class PickupNearbyItemGoal extends Goal implements GatheringGoal {
         );
 
         items.sort(Comparator.comparingDouble(this::targetSortDistance));
-        NavigationPathBudget pathBudget = new NavigationPathBudget(MAX_TARGET_SELECTION_PATHS);
         int candidateCount = Math.min(MAX_TARGET_CANDIDATES, items.size());
         if (candidateCount <= 0) {
             this.targetSelectionCursor = 0;
@@ -459,63 +461,57 @@ public class PickupNearbyItemGoal extends Goal implements GatheringGoal {
         }
 
         int startIndex = Math.floorMod(this.targetSelectionCursor, candidateCount);
+        Map<BlockPos, ItemEntity> targets = new LinkedHashMap<>();
         for (int offset = 0; offset < candidateCount; offset++) {
-            if (pathBudget.exhausted()) {
-                break;
-            }
             int candidateIndex = (startIndex + offset) % candidateCount;
             ItemEntity item = items.get(candidateIndex);
-            boolean allowRecovery = candidateIndex < MAX_RECOVERY_CANDIDATES;
-            PickupRoute route = this.findPickupRoute(item, pathBudget, allowRecovery);
-            this.targetSelectionCursor = (candidateIndex + 1) % candidateCount;
-            if (route == null) {
-                continue;
+            if (playerNpc.distanceToSqr(item) <= PICKUP_DISTANCE_SQR) {
+                this.targetSelectionCursor = (candidateIndex + 1) % candidateCount;
+                return item;
             }
-            this.plannedPickupPath = route.path();
-            this.plannedPickupObstruction = route.obstruction();
-            this.plannedPickupPillar = route.pillar();
+            this.addPickupPathTargets(targets, item);
+        }
+        float nodeMultiplier = PlayerNpcPerformanceMonitor.isAiWorkOverloaded()
+                ? OVERLOADED_TARGET_SELECTION_PATH_NODE_MULTIPLIER
+                : TARGET_SELECTION_PATH_NODE_MULTIPLIER;
+        Path path = PathNavigationAi.findReachableCandidatePath(this.playerNpc, new ArrayList<>(targets.keySet()), nodeMultiplier);
+        if (path != null) {
+            ItemEntity item = targets.get(path.getTarget());
+            this.targetSelectionCursor = (items.indexOf(item) + 1) % candidateCount;
+            this.plannedPickupPath = path;
             return item;
         }
-        this.plannedPickupPath = null;
-        return null;
-    }
 
-    private PickupRoute findPickupRoute(
-            ItemEntity item,
-            NavigationPathBudget pathBudget,
-            boolean allowRecovery
-    ) {
-        if (playerNpc.distanceToSqr(item) <= PICKUP_DISTANCE_SQR) {
-            return new PickupRoute(null, null, false);
-        }
-        Path itemPath = pathBudget.createPath(item);
-        if (itemPath != null && itemPath.canReach()) {
-            return new PickupRoute(itemPath, null, false);
-        }
-
-        // An owned farm fence is intentionally protected from generic pickup obstruction mining.
-        // If its owner is enclosed and the desired item is outside, hand the route to the dedicated
-        // farm-egress safety goal. It may open the saved gate or clear only an owned boundary
-        // fence in the bounded exit corridor; the immutable plan lets FarmSetup repair it later.
+        this.targetSelectionCursor = (startIndex + 1) % candidateCount;
+        ItemEntity item = items.get(startIndex);
         if (this.requestOwnedFarmGateEgress(item)) {
             return null;
         }
+        if (startIndex >= MAX_RECOVERY_CANDIDATES) {
+            return null;
+        }
+        BlockPos stand = this.findStandNearItem(item);
+        this.plannedPickupObstruction = stand == null ? null : this.findPathObstructionToward(stand);
+        if (this.plannedPickupObstruction != null) {
+            return item;
+        }
+        this.plannedPickupPillar = isHighPickupTarget(item) && canUsePickupPillarFromCurrentFeet(item);
+        return this.plannedPickupPillar ? item : null;
+    }
 
-        BlockPos stand = findStandNearItem(item);
-        Path standPath = stand == null ? null : pathBudget.createPath(stand);
-        if (standPath != null && standPath.canReach()) {
-            return new PickupRoute(standPath, null, false);
+    private void addPickupPathTargets(Map<BlockPos, ItemEntity> targets, ItemEntity item) {
+        BlockPos itemPos = item.blockPosition();
+        targets.putIfAbsent(itemPos, item);
+        if (!(this.playerNpc.level() instanceof ServerLevel level)) {
+            return;
         }
-        if (allowRecovery) {
-            BlockPos obstruction = stand == null ? null : findPathObstructionToward(stand);
-            if (obstruction != null) {
-                return new PickupRoute(null, obstruction.immutable(), false);
-            }
-            if (isHighPickupTarget(item) && canUsePickupPillarFromCurrentFeet(item)) {
-                return new PickupRoute(null, null, true);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos stand = itemPos.relative(direction);
+            if (item.distanceToSqr(stand.getX() + 0.5D, stand.getY(), stand.getZ() + 0.5D) <= PICKUP_DISTANCE_SQR
+                    && canStandAt(level, stand)) {
+                targets.putIfAbsent(stand, item);
             }
         }
-        return null;
     }
 
     private double targetSortDistance(ItemEntity item) {
@@ -544,22 +540,7 @@ public class PickupNearbyItemGoal extends Goal implements GatheringGoal {
     }
 
     private boolean canAccept(ItemStack incoming) {
-        if (incoming.isEmpty()) {
-            return false;
-        }
-
-        SimpleContainer inventory = playerNpc.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack slotStack = inventory.getItem(i);
-            if (slotStack.isEmpty()) {
-                return true;
-            }
-            if (ItemStack.isSameItemSameComponents(slotStack, incoming)
-                    && slotStack.getCount() < slotStack.getMaxStackSize()) {
-                return true;
-            }
-        }
-        return false;
+        return this.playerNpc.canAcceptGroundPickup(incoming);
     }
 
     private boolean canReach(BlockPos pos) {
@@ -1723,51 +1704,6 @@ public class PickupNearbyItemGoal extends Goal implements GatheringGoal {
         }
         this.lastAdmittedPathBatchTick = this.playerNpc.tickCount;
         return true;
-    }
-
-    private record PickupRoute(Path path, BlockPos obstruction, boolean pillar) {
-    }
-
-    private final class NavigationPathBudget {
-        private int remaining;
-
-        private NavigationPathBudget(int maximum) {
-            this.remaining = Math.max(0, maximum);
-        }
-
-        private boolean exhausted() {
-            return this.remaining <= 0;
-        }
-
-        private Path createPath(ItemEntity item) {
-            if (item == null || this.exhausted()) {
-                return null;
-            }
-            this.remaining--;
-            return PathNavigationAi.createBoundedPath(
-                    playerNpc,
-                    item.blockPosition(),
-                    targetSelectionPathNodeMultiplier()
-            );
-        }
-
-        private Path createPath(BlockPos pos) {
-            if (pos == null || this.exhausted()) {
-                return null;
-            }
-            this.remaining--;
-            return PathNavigationAi.createBoundedPath(
-                    playerNpc,
-                    pos,
-                    targetSelectionPathNodeMultiplier()
-            );
-        }
-
-        private float targetSelectionPathNodeMultiplier() {
-            return PlayerNpcPerformanceMonitor.isAiWorkOverloaded()
-                    ? OVERLOADED_TARGET_SELECTION_PATH_NODE_MULTIPLIER
-                    : TARGET_SELECTION_PATH_NODE_MULTIPLIER;
-        }
     }
 
 }

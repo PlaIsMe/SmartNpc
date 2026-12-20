@@ -1,1 +1,2 @@
 /* export-ignore
+native/llama/*.sh text eol=lf

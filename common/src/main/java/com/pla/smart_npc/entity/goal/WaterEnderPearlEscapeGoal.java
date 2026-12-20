@@ -40,6 +40,7 @@ public class WaterEnderPearlEscapeGoal extends Goal {
                 || this.playerNpc.isNoAi()
                 || this.playerNpc.isPassenger()
                 || this.playerNpc.isHealing()
+                || this.playerNpc.holdsSurvivalTotem()
                 || !this.playerNpc.isInWater()
                 || this.playerNpc.getEnderPearlCooldown() > 0
                 || !InventoryUtils.hasItem(this.playerNpc, Items.ENDER_PEARL)) {

@@ -82,9 +82,8 @@ public final class SmartNpcNamesConfig {
                         "The key must be a valid Minecraft username (1-16 letters, numbers, or underscores).",
                         "Each NPC must contain one job: BUILDING, MINING, FARMING, FISHING, or EXPLORING.",
                         "Other interests: HUNT_MONSTERS, HUNT_ANIMALS, HUNT_PLAYERS, HUNT_VILLAGERS, TROLL_HIT, LOOTING, CAUTIOUS, CHEST_PROTECT, TEAMUP, COWARD.",
-                        "Optional appearance: \"YSM:<filename>\" without .ysm (example: GI_Paimon.ysm -> YSM:GI_Paimon).",
-                        "The filename is case-sensitive and must be loaded by server YSM; modelChance in smart_npc-compat.toml still applies.",
-                        "Missing or ambiguous filenames use YSM's default. The choice is saved once and only applies to newly spawned NPCs.",
+                        "A \"YSM:<filename>\" entry is retained for compatibility with existing rosters. YSM support is disabled on Minecraft 26.3.",
+
                         "CAUTIOUS conflict with HUNT_MONSTERS and HUNT_PLAYERS since CAUTIOUS will let NPC run away from them.",
                         "For an optional display name, use a quoted key: \"skinName:Display Name\" = [\"BUILDING\", \"CAUTIOUS\"].",
                         "Duplicate skin names are ignored after the first entry. An empty table disables Player NPC spawning.")

@@ -68,6 +68,7 @@ public class CombatFishingRodGoal extends Goal {
         if (!(this.playerNpc.level() instanceof ServerLevel) || !this.playerNpc.isAlive()
                 || this.playerNpc.isNoAi() || this.playerNpc.isPassenger() || this.playerNpc.isHealing()
                 || this.playerNpc.isUsingItem() || this.playerNpc.isSleeping()
+                || this.playerNpc.holdsSurvivalTotem()
                 || this.playerNpc.isClearingCombatObstruction()
                 || this.playerNpc.hasInterest(PlayerNpcInterest.CAUTIOUS)
                 || currentTarget == null || !currentTarget.isAlive() || currentTarget.isRemoved()
