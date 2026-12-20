@@ -101,6 +101,7 @@ public class FakePlayerRenderer<T extends FakePlayer>
         InteractionHand hand = entity.getMainArm() == arm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         ItemStack stack = entity.getItemInHand(hand);
         if (stack.isEmpty()) return HumanoidModel.ArmPose.EMPTY;
+        if (stack.has(DataComponents.KINETIC_WEAPON)) return HumanoidModel.ArmPose.SPEAR;
         if (stack.is(Items.SPYGLASS) && entity.isUsingItem() && entity.getUsedItemHand() == hand) {
             return HumanoidModel.ArmPose.SPYGLASS;
         }
@@ -128,6 +129,7 @@ public class FakePlayerRenderer<T extends FakePlayer>
     @Override
     public void extractRenderState(T entity, AvatarRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
+        state.fallFlyingTimeInTicks = state.isFallFlying ? entity.getFallFlyingTicks() + partialTick : 0;
         // Keep the vanilla interpolated attackTime from the superclass. Falling
         // back to the longer activity timer after a swing ends rewinds the arm.
         if (state instanceof FakePlayerRenderState npcState) npcState.partialTick = partialTick;
@@ -199,6 +201,10 @@ public class FakePlayerRenderer<T extends FakePlayer>
     @Override
     protected void setupRotations(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale) {
         super.setupRotations(state, poseStack, bodyRot, entityScale);
+        if (state.isFallFlying && !state.isAutoSpinAttack && state.deathTime <= 0 && !state.hasPose(Pose.SLEEPING)) {
+            poseStack.mulPose(Axis.XP.rotationDegrees(state.fallFlyingScale() * (-90.0F - state.xRot)));
+            return;
+        }
         // HumanoidMobRenderer animates the limbs but does not apply AvatarRenderer's swim transform.
         if (!state.isFallFlying && !state.isAutoSpinAttack && state.deathTime <= 0.0F
                 && !state.hasPose(Pose.SLEEPING) && state.swimAmount > 0.0F) {

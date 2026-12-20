@@ -1,6 +1,7 @@
 package com.pla.smart_npc.entity.goal;
 
 import com.pla.smart_npc.entity.PlayerNpcEntity;
+import com.pla.smart_npc.entity.ai.ElytraFlightAi;
 import com.pla.smart_npc.util.InventoryUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -19,6 +20,7 @@ public class ThrowEnderPearlGoal extends Goal {
     private static final double MIN_CHASE_DISTANCE_SQR = 10.0D * 10.0D;
     private static final double CLOSE_ESCAPE_DISTANCE_SQR = 5.0D * 5.0D;
     private static final int THROW_WINDUP_TICKS = 6;
+    private static final int PURSUIT_GRACE_TICKS = 35;
     private static final float RANDOM_REPOSITION_CHANCE = 0.08F;
 
     private final PlayerNpcEntity playerNpc;
@@ -28,6 +30,9 @@ public class ThrowEnderPearlGoal extends Goal {
     private int throwTicks;
     private boolean usingTemporaryPearl;
     private boolean threwPearl;
+    private int flightPriorityTargetId = -1;
+    private int flightPriorityUntil;
+    private boolean chaseWindowStarted;
 
     public ThrowEnderPearlGoal(PlayerNpcEntity playerNpc) {
         this.playerNpc = playerNpc;
@@ -41,6 +46,7 @@ public class ThrowEnderPearlGoal extends Goal {
                 || this.playerNpc.isNoAi()
                 || this.playerNpc.isPassenger()
                 || this.playerNpc.isHealing()
+                || this.playerNpc.holdsSurvivalTotem()
                 || this.playerNpc.isClearingCombatObstruction()
                 || this.playerNpc.getEnderPearlCooldown() > 0
                 || !InventoryUtils.hasItem(this.playerNpc, Items.ENDER_PEARL)) {
@@ -49,11 +55,13 @@ public class ThrowEnderPearlGoal extends Goal {
 
         LivingEntity target = this.playerNpc.getTarget();
         if (target == null || !target.isAlive()) {
+            this.flightPriorityTargetId = -1;
             return false;
         }
 
         double distanceSqr = this.playerNpc.distanceToSqr(target);
         if (distanceSqr >= MIN_CHASE_DISTANCE_SQR && this.playerNpc.hasLineOfSight(target)) {
+            if (this.shouldWaitForClimbOrFlight(target, true)) return false;
             this.pearlTarget = target.position().add(0.0D, target.getBbHeight() * 0.55D, 0.0D);
             return true;
         }
@@ -69,12 +77,29 @@ public class ThrowEnderPearlGoal extends Goal {
             return true;
         }
 
-        if (this.playerNpc.getRandom().nextFloat() < RANDOM_REPOSITION_CHANCE) {
+        if (this.playerNpc.getRandom().nextFloat() < RANDOM_REPOSITION_CHANCE && !this.shouldWaitForClimbOrFlight(target, false)) {
             this.pearlTarget = this.randomCombatPosition();
             return true;
         }
 
         return false;
+    }
+
+    private boolean shouldWaitForClimbOrFlight(LivingEntity target, boolean chasing) {
+        ElytraFlightAi flight = this.playerNpc.getElytraFlight();
+        double horizontalDistance = target.position().subtract(this.playerNpc.position()).horizontalDistance();
+        // Allow the pillar goal time to check reachability even without flight equipment.
+        if (target.getY() - this.playerNpc.getY() <= 2 && !flight.canPursueByElytra(target, horizontalDistance)) {
+            return false;
+        }
+        // A random reposition roll during melee must not use up the chase window
+        // before the opponent runs. A blocked takeoff still allows a fallback pearl.
+        if (this.flightPriorityTargetId != target.getId() || chasing && !this.chaseWindowStarted) {
+            this.flightPriorityTargetId = target.getId();
+            this.chaseWindowStarted = chasing;
+            this.flightPriorityUntil = this.playerNpc.tickCount + PURSUIT_GRACE_TICKS;
+        }
+        return this.playerNpc.tickCount < this.flightPriorityUntil;
     }
 
     @Override

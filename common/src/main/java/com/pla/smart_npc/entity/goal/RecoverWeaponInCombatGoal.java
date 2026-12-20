@@ -6,6 +6,7 @@ import net.minecraft.tags.ItemTags;
 
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.PathNavigationAi;
+import com.pla.smart_npc.util.InventoryUtils;
 import com.pla.smart_npc.util.PlayerNpcTrashUtil;
 
 import net.minecraft.core.BlockPos;
@@ -73,7 +74,7 @@ public class RecoverWeaponInCombatGoal extends Goal {
             return false;
         }
 
-        if (!mainWeaponIsEmpty()) {
+        if (!needsWeapon()) {
             return false;
         }
         if (mob instanceof PlayerNpcEntity playerNpcEntity
@@ -88,14 +89,18 @@ public class RecoverWeaponInCombatGoal extends Goal {
             return true;
         }
 
-        restoreCachedWeapon = !getCachedMainWeapon().isEmpty();
+        restoreCachedWeapon = isUsefulWeapon(getCachedMainWeapon());
         if (restoreCachedWeapon) {
             targetItem = null;
             inventoryWeaponSlot = -1;
             return true;
         }
 
-        if (mob instanceof PlayerNpcEntity playerNpcEntity
+        if (canStowHeldElytra()) {
+            targetItem = null;
+            return true;
+        }
+        if (!mob.getMainHandItem().isEmpty() || mob instanceof PlayerNpcEntity playerNpcEntity
                 && playerNpcEntity.isItemPickupSuppressed()) {
             return false;
         }
@@ -114,7 +119,7 @@ public class RecoverWeaponInCombatGoal extends Goal {
         if (mob.isNoAi()) return false;
         if (mob instanceof PlayerNpcEntity playerNpcEntity && playerNpcEntity.isMainHandReservedForAi()) return false;
 
-        if (!mainWeaponIsEmpty()) {
+        if (!needsWeapon()) {
             return false;
         }
 
@@ -149,6 +154,16 @@ public class RecoverWeaponInCombatGoal extends Goal {
             return;
         }
 
+        if (mob instanceof PlayerNpcEntity npc && canStowHeldElytra()
+                && InventoryUtils.addItem(npc.getInventory(), npc.getMainHandItem())) {
+            if (ItemStack.isSameItemSameComponents(npc.getMainWeaponItem(), npc.getMainHandItem())) {
+                npc.cacheMainWeaponItemForAi(ItemStack.EMPTY);
+            }
+            mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            this.finished = true;
+            return;
+        }
+
         inventoryWeaponSlot = -1;
 
         if (mob instanceof PlayerNpcEntity playerNpcEntity
@@ -173,15 +188,17 @@ public class RecoverWeaponInCombatGoal extends Goal {
             return -1;
         }
 
+        int toolSlot = -1;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-
-            if (!stack.isEmpty() && isUsefulWeapon(stack)) {
+            if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS) || stack.getItem() instanceof AxeItem || stack.getItem() instanceof TridentItem) {
                 return i;
             }
+            if (toolSlot < 0 && isUsefulWeapon(stack)) {
+                toolSlot = i;
+            }
         }
-
-        return -1;
+        return toolSlot;
     }
 
     private boolean tryEquipWeaponFromInventory(int slot) {
@@ -193,7 +210,7 @@ public class RecoverWeaponInCombatGoal extends Goal {
         if (slot < 0 || slot >= inventory.getContainerSize()) {
             return false;
         }
-        if (!mob.getMainHandItem().isEmpty()) {
+        if (!needsWeapon()) {
             return false;
         }
         ItemStack slotStack = inventory.getItem(slot);
@@ -211,15 +228,22 @@ public class RecoverWeaponInCombatGoal extends Goal {
     }
 
     private boolean equipRecoveredWeapon(ItemStack equipStack, boolean playEquipFeedback) {
-        if (equipStack.isEmpty() || !isUsefulWeapon(equipStack)) {
+        if (!needsWeapon() || !isUsefulWeapon(equipStack)) {
             return false;
         }
 
+        ItemStack previous = mob.getMainHandItem();
         equipStack.setCount(1);
-        mob.setItemSlot(EquipmentSlot.MAINHAND, equipStack.copy());
+        ItemStack remainder = InventoryUtils.addItemAndReturnRemainder(getNpcInventory(), previous);
         if (mob instanceof PlayerNpcEntity playerNpcEntity) {
-            playerNpcEntity.setMainWeaponItem(equipStack.copy());
+            // Update the cache while the old item is still held so a cached copy
+            // of that item is not returned to the inventory a second time.
+            playerNpcEntity.setMainWeaponItem(equipStack);
             playerNpcEntity.setMainWeaponDisarmed(false);
+        }
+        mob.setItemSlot(EquipmentSlot.MAINHAND, equipStack);
+        if (!remainder.isEmpty() && mob.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            mob.spawnAtLocation(level, remainder);
         }
 
         if (playEquipFeedback) {
@@ -238,20 +262,7 @@ public class RecoverWeaponInCombatGoal extends Goal {
     }
 
     private boolean restoreCachedMainWeapon() {
-        ItemStack weapon = getCachedMainWeapon();
-
-        if (weapon.isEmpty()) {
-            return false;
-        }
-
-        mob.setItemSlot(EquipmentSlot.MAINHAND, weapon.copy());
-
-        if (mob instanceof PlayerNpcEntity playerNpcEntity) {
-            playerNpcEntity.setMainWeaponItem(weapon.copy());
-            playerNpcEntity.setMainWeaponDisarmed(false);
-        }
-
-        return true;
+        return equipRecoveredWeapon(getCachedMainWeapon().copy(), false);
     }
 
     private SimpleContainer getNpcInventory() {
@@ -418,9 +429,15 @@ public class RecoverWeaponInCombatGoal extends Goal {
         return best;
     }
 
-    private boolean mainWeaponIsEmpty() {
-        return mob.getMainHandItem().isEmpty()
-                || isFlintAndSteel(mob.getMainHandItem());
+    private boolean needsWeapon() {
+        ItemStack held = mob.getMainHandItem();
+        return !isUsefulWeapon(held) && !(held.getItem() instanceof ProjectileWeaponItem);
+    }
+
+    private boolean canStowHeldElytra() {
+        SimpleContainer inventory = getNpcInventory();
+        ItemStack held = mob.getMainHandItem();
+        return inventory != null && held.is(Items.ELYTRA) && inventory.canAddItem(held);
     }
 
     private ItemStack getCachedMainWeapon() {
@@ -431,18 +448,14 @@ public class RecoverWeaponInCombatGoal extends Goal {
         return ItemStack.EMPTY;
     }
 
-    private boolean isFlintAndSteel(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem() == Items.FLINT_AND_STEEL;
-    }
-
     private boolean isUsefulWeapon(ItemStack stack) {
-        if (stack.isEmpty()) {
+        if (stack.isEmpty() || stack.is(Items.MACE)) {
             return false;
         }
 
         Item item = stack.getItem();
 
-        return item.builtInRegistryHolder().is(ItemTags.SWORDS)
+        return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS)
                 || item.components().has(DataComponents.TOOL)
                 || item instanceof TridentItem;
     }

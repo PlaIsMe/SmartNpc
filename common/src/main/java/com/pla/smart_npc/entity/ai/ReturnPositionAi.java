@@ -462,6 +462,10 @@ public final class ReturnPositionAi {
         return this.detail == null || this.detail.isBlank() ? fallback : this.detail;
     }
 
+    public boolean canSwitchToFlight() {
+        return !this.clearBlockAi.isRunning() && !this.pillarUpAi.isRunning() && !this.pathStuckFallbackAi.isRunning();
+    }
+
     public void stop() {
         if (!PlayerNpcAiWorkBudget.hasActiveWorkerSlot(this.playerNpc) && this.pillarUpAi.isRunning()) {
             this.pauseForWorkerSlotLoss();

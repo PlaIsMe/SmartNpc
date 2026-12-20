@@ -1320,7 +1320,7 @@ public class BurnNearbyItemGoal extends Goal implements GatheringGoal {
             return false;
         }
 
-        return stack.is(ItemTags.SWORDS)
+        return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS)
                 || stack.getItem() instanceof AxeItem
                 || stack.has(DataComponents.TOOL)
                 || stack.getItem() instanceof TridentItem

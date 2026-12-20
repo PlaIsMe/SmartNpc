@@ -296,7 +296,7 @@ public class RespondToNpcAlertGoal extends Goal {
             return 0.0D;
         }
         double score = 0.0D;
-        if (stack.is(ItemTags.SWORDS) || stack.getItem() instanceof AxeItem) {
+        if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS) || stack.getItem() instanceof AxeItem) {
             score += SmartNpcItemUtil.attackDamage(stack);
         }
         if (SmartNpcItemUtil.isArmor(stack)) {

@@ -5,14 +5,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public final class PathNavigationAi {
     private static final double PATH_END_DISTANCE_SQR = 3.0D * 3.0D;
@@ -56,20 +60,48 @@ public final class PathNavigationAi {
         var navigation = playerNpc.getNavigation();
         navigation.setMaxVisitedNodesMultiplier(Math.max(0.001F, Math.min(1.0F, maxVisitedNodesMultiplier)));
         try {
-            int dx = target.getX() - playerNpc.getBlockX();
-            int dz = target.getZ() - playerNpc.getBlockZ();
-            int horizontalDistance = (int) Math.ceil(Math.sqrt((double) dx * dx + (double) dz * dz));
             // PlayerNpc FOLLOW_RANGE is 48, which makes vanilla inspect a 56-block region for
             // every createPath even when the candidate is local. Keep diagnostic routes local;
             // callers retry/reselect a farther target instead of constructing that huge region.
-            if (horizontalDistance > 48) {
+            if (horizontalDistanceSqr(playerNpc.blockPosition(), target) > 48 * 48) {
                 return null;
             }
-            int localFollowRange = Math.max(8, Math.min(48, horizontalDistance + 6));
+            int localFollowRange = localRange(playerNpc.blockPosition(), target);
             return navigation.createPath(target, 0, localFollowRange);
         } finally {
             navigation.resetMaxVisitedNodesMultiplier();
         }
+    }
+
+    private static int localRange(BlockPos origin, BlockPos target) {
+        // PathFinder counts distance walked. A ladder adds its full height to the ground approach.
+        int horizontal = (int) Math.ceil(Math.sqrt(horizontalDistanceSqr(origin, target)));
+        return Math.max(8, Math.min(48, horizontal + Math.abs(origin.getY() - target.getY()) + 6));
+    }
+
+    /**
+     * Runs one bounded search over the caller's shortlisted positions. An exhausted search is a
+     * miss for this slice; callers can rotate the shortlist or use their normal recovery.
+     */
+    public static Path findReachableCandidatePath(PlayerNpcEntity npc, List<BlockPos> candidates, float nodeMultiplier) {
+        if (!(npc.level() instanceof ServerLevel level) || !(npc.getNavigation() instanceof PlayerNpcGroundNavigation navigation)) {
+            return null;
+        }
+        BlockPos origin = npc.blockPosition();
+        Set<BlockPos> targets = new LinkedHashSet<>();
+        int range = 8;
+        for (BlockPos candidate : candidates) {
+            if (origin.distSqr(candidate) >= 48.0D * 48.0D || !level.isInWorldBounds(candidate)
+                    || !level.getWorldBorder().isWithinBounds(candidate)
+                    || !hasLoadedChunkCorridor(level, origin, candidate, 1)) {
+                continue;
+            }
+            targets.add(candidate.immutable());
+            range = Math.max(range, localRange(origin, candidate));
+        }
+        Path path = navigation.findCandidatePath(targets, range, Math.max(0.001F, Math.min(1.0F, nodeMultiplier)));
+        return path != null && path.canReach() && path.getEndNode() != null
+                && targets.contains(path.getTarget()) && path.getEndNode().asBlockPos().equals(path.getTarget()) ? path : null;
     }
 
     /**
@@ -818,9 +850,14 @@ public final class PathNavigationAi {
                 || !serverLevel.hasChunkAt(pos)) {
             return false;
         }
-        return serverLevel.getBlockState(pos).getCollisionShape(serverLevel, pos).isEmpty()
+        BlockPos supportPos = pos.below();
+        BlockState support = serverLevel.getBlockState(supportPos);
+        boolean supported = support.isSolidRender()
+                || (support.getBlock() instanceof SlabBlock || support.getBlock() instanceof StairBlock)
+                && support.getFluidState().isEmpty()
+                && !support.getCollisionShape(serverLevel, supportPos).isEmpty();
+        return supported && serverLevel.getBlockState(pos).getCollisionShape(serverLevel, pos).isEmpty()
                 && serverLevel.getBlockState(pos.above()).getCollisionShape(serverLevel, pos.above()).isEmpty()
-                && serverLevel.getBlockState(pos.below()).isSolidRender()
                 && serverLevel.getFluidState(pos).isEmpty()
                 && serverLevel.getFluidState(pos.above()).isEmpty();
     }

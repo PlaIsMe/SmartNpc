@@ -1,34 +1,109 @@
+import java.nio.file.Files
+
 // Applied to :common. Native compilation runs with resource packaging, never IDE import/configuration.
-def llamaVersion = providers.gradleProperty('llama_version')
+def llamaVersion = providers.gradleProperty('llama_version').map { tag ->
+    if (!(tag ==~ /[A-Za-z0-9][A-Za-z0-9._-]*/)) throw new GradleException('Invalid llama_version')
+    tag
+}
 def nativeResources = layout.buildDirectory.dir('generated/llama-resources')
 def nativeWork = rootProject.layout.buildDirectory.dir('native/llama')
 def nativeJdk = javaToolchains.compilerFor(java.toolchain)
 def cmake = providers.gradleProperty('llama_cmake').orElse('')
 def toolchain = providers.gradleProperty('llama_toolchain_bin').orElse('')
 def jobs = providers.gradleProperty('llama_build_jobs').orElse('2')
+def windows = System.getProperty('os.name').toLowerCase(Locale.ROOT).startsWith('windows')
+def linux = System.getProperty('os.name').equalsIgnoreCase('linux')
+def hostOnly = providers.gradleProperty('llama_host_only').map { it.toBoolean() }.getOrElse(false)
+def linuxSo = providers.gradleProperty('llama_linux_so')
+def windowsDll = providers.gradleProperty('llama_windows_dll')
+def archive = nativeWork.map { it.file("${llamaVersion.get()}/source.tar.gz") }
+def windowsResources = layout.buildDirectory.dir('generated/llama-windows')
+def linuxResources = layout.buildDirectory.dir('generated/llama-linux')
+def bridge = rootProject.file('native/llama')
+def offline = gradle.startParameter.offline
 
-def buildLlamaNative = tasks.register('buildLlamaNative', Exec) {
+def fetchSource = tasks.register('fetchLlamaSource') {
+    // The archive is a shared download cache, not a generated output that Gradle may delete.
+    onlyIf { !archive.get().asFile.isFile() }
+    doLast {
+        def tag = llamaVersion.get()
+        def file = archive.get().asFile
+        if (offline) throw new GradleException("llama.cpp $tag is not cached. Run once without --offline.")
+        file.parentFile.mkdirs()
+        def temp = File.createTempFile('llama-', '.tar.gz', file.parentFile)
+        try {
+            new URI("https://codeload.github.com/ggml-org/llama.cpp/tar.gz/refs/tags/$tag").toURL().withInputStream { input ->
+                temp.withOutputStream { it << input }
+            }
+            Files.move(temp.toPath(), file.toPath())
+        } finally {
+            temp.delete()
+        }
+    }
+}
+
+def buildWindows = tasks.register('buildLlamaWindows', Exec) {
     group = 'build'
-    description = 'Build the selected upstream llama.cpp release and Smart NPC JNI bridge.'
+    description = 'Build the Windows x64 llama.cpp JNI library.'
+    dependsOn(fetchSource)
+    inputs.file(archive)
     inputs.files(rootProject.fileTree('native/llama') { include '*.cpp', 'CMakeLists.txt', '*.ps1', '*.gradle' })
     inputs.property('llamaVersion', llamaVersion)
     inputs.property('cmake', cmake)
     inputs.property('toolchain', toolchain)
-    inputs.property('jobs', jobs)
     inputs.property('jdk', nativeJdk.map { it.metadata.installationPath.asFile.absolutePath })
-    outputs.dir(nativeResources)
+    outputs.dir(windowsResources)
     doFirst {
-        if (!System.getProperty('os.name').toLowerCase(Locale.ROOT).startsWith('windows')) {
-            throw new GradleException('The bundled runtime currently targets Windows x64. Build distribution jars on Windows with CMake and a MinGW-w64 toolchain.')
-        }
+        if (!windows) throw new GradleException('Build the DLL on Windows or supply -Pllama_windows_dll=<file>.')
         def arguments = ['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', rootProject.file('native/llama/build-windows.ps1').absolutePath,
                          '-Version', llamaVersion.get(), '-WorkDirectory', nativeWork.get().asFile.absolutePath,
-                         '-OutputDirectory', nativeResources.get().asFile.absolutePath,
+                         '-OutputDirectory', windowsResources.get().asFile.absolutePath,
                          '-Jdk', nativeJdk.get().metadata.installationPath.asFile.absolutePath, '-Jobs', jobs.get()]
         if (cmake.get()) arguments.addAll(['-CMake', cmake.get()])
         if (toolchain.get()) arguments.addAll(['-ToolchainBin', toolchain.get()])
         if (gradle.startParameter.offline) arguments.add('-Offline')
         commandLine arguments
+    }
+}
+
+def buildLinux = tasks.register('buildLlamaLinux', Exec) {
+    group = 'build'
+    description = 'Build the Linux x64 llama.cpp JNI library locally or via WSL and Docker on Windows.'
+    dependsOn(fetchSource)
+    inputs.file(archive)
+    inputs.files(rootProject.fileTree(bridge) { include '*.cpp', 'CMakeLists.txt', 'jni.exports', '*.sh', 'Dockerfile.linux' })
+    inputs.property('llamaVersion', llamaVersion)
+    inputs.property('docker', windows)
+    if (linux) inputs.property('jdk', nativeJdk.map { it.metadata.installationPath.asFile.absolutePath })
+    outputs.file(linuxResources.map { it.file('smartnpc_llama.so') })
+    workingDir rootProject.projectDir
+    doFirst {
+        if (!windows && !linux) throw new GradleException('Build on Linux x64 or Windows with WSL.')
+        if (linux) environment 'JAVA_HOME', nativeJdk.get().metadata.installationPath.asFile.absolutePath
+        def relative = { file -> rootProject.relativePath(file).replace('\\', '/') }
+        def args = windows ? ['wsl.exe', '--exec', 'bash'] : ['bash']
+        commandLine args + ['native/llama/build-linux.sh', llamaVersion.get(), relative(archive.get().asFile),
+                            relative(linuxResources.get().asFile), jobs.get(), windows ? 'docker' : 'local', offline ? 'offline' : 'online']
+    }
+}
+
+// Sync drops stale platform files when switching between host-only and distribution builds.
+def buildLlamaNative = tasks.register('buildLlamaNative', Sync) {
+    group = 'build'
+    description = 'Stage the bundled JNI libraries for both loaders.'
+    into nativeResources
+    if (windowsDll.isPresent()) {
+        inputs.file(rootProject.file(windowsDll.get()))
+        from(rootProject.file(windowsDll.get())) { into 'META-INF/natives/smartnpc/windows-x64'; rename { 'smartnpc_llama.dll' } }
+    } else if (windows) {
+        from(buildWindows)
+    }
+    if (linuxSo.isPresent() || linux || !hostOnly) {
+        if (linuxSo.isPresent()) inputs.file(rootProject.file(linuxSo.get()))
+        from(linuxSo.isPresent() ? rootProject.file(linuxSo.get()) : buildLinux) {
+            into 'META-INF/natives/smartnpc/linux-x64'
+            rename { 'smartnpc_llama.so' }
+        }
     }
 }
 

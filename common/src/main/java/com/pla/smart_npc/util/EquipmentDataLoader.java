@@ -326,8 +326,11 @@ public class EquipmentDataLoader extends SimpleJsonResourceReloadListener<JsonEl
 
     public static int getRandomDamage(ItemStack itemStack) {
         int maxDamage = itemStack.getMaxDamage();
-        int min = maxDamage / 3;
-        int max = maxDamage * 3 / 4;
+        if (maxDamage <= 1) {
+            return 0;
+        }
+        int min = Math.max(1, maxDamage / 3);
+        int max = Math.min(maxDamage - 1, (int) (maxDamage * 3L / 4));
         return RANDOM.nextInt(max - min + 1) + min;
     }
 

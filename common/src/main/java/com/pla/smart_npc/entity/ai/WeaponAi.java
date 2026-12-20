@@ -173,7 +173,7 @@ public final class WeaponAi {
         if (stack.isEmpty()) {
             return 0.0D;
         }
-        if (stack.is(ItemTags.SWORDS)) {
+        if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS)) {
             return 100.0D + SmartNpcItemUtil.attackDamage(stack) + tierBonus(stack);
         }
         if (stack.getItem() instanceof AxeItem) {
