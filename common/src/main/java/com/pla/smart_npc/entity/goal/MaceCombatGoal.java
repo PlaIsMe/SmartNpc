@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.util.SmartNpcItemUtil;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.ElytraFlightAi;
@@ -332,7 +333,7 @@ public final class MaceCombatGoal extends Goal {
         restoreHand();
         for (int i = 0; i < npc.getInventory().getContainerSize(); i++) {
             ItemStack stack = npc.getInventory().getItem(i);
-            if (stack.getItem() instanceof ArmorItem armor && armor.getEquipmentSlot() == EquipmentSlot.CHEST && !bound(stack)) {
+            if (npc.getEquipmentSlotForItem(stack) == EquipmentSlot.CHEST && SmartNpcItemUtil.isArmor(stack) && !bound(stack)) {
                 return hold(stack.getItem());
             }
         }

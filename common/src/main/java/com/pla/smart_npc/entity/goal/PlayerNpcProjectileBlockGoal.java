@@ -332,7 +332,7 @@ public class PlayerNpcProjectileBlockGoal extends Goal {
 
     private void giveOrDrop(ItemStack stack) {
         if (!stack.isEmpty() && !InventoryUtils.addItem(this.playerNpc, stack)) {
-            this.playerNpc.spawnAtLocation(stack);
+            this.playerNpc.dropCarriedItem(stack);
         }
     }
 }

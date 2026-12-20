@@ -104,7 +104,7 @@ public class CombatFishingRodGoal extends Goal {
             return;
         }
         PlayerNpcFishingBobberEntity nextBobber = SmartNpcModEntities.PLAYER_NPC_FISHING_BOBBER.get()
-                .create(this.playerNpc.level());
+                .create(this.playerNpc.level(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (nextBobber == null) {
             return;
         }
@@ -188,7 +188,7 @@ public class CombatFishingRodGoal extends Goal {
     private void storeOrDrop(ItemStack stack) {
         ItemStack remainder = InventoryUtils.addItemAndReturnRemainder(this.playerNpc, stack);
         if (!remainder.isEmpty()) {
-            this.playerNpc.spawnAtLocation(remainder);
+            this.playerNpc.dropCarriedItem(remainder);
         }
     }
 

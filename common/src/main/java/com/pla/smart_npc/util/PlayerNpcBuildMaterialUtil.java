@@ -1432,7 +1432,7 @@ public final class PlayerNpcBuildMaterialUtil {
     }
 
     private static boolean hasFuel(PlayerNpcEntity playerNpc) {
-        return InventoryUtils.hasItem(playerNpc, stack -> !stack.isEmpty() && AbstractFurnaceBlockEntity.isFuel(stack));
+        return InventoryUtils.hasItem(playerNpc, stack -> !stack.isEmpty() && playerNpc.level().fuelValues().isFuel(stack));
     }
 
     private static boolean canUseOrCreateHomeFurnace(ServerLevel serverLevel, PlayerNpcEntity playerNpc) {

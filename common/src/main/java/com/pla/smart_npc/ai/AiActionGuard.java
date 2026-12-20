@@ -44,7 +44,7 @@ public final class AiActionGuard {
         }
         if (action.type() == AiAction.Type.GATHER_ITEM) {
             ResourceLocation id = ResourceLocation.tryParse(action.item() == null ? "" : action.item());
-            if (id == null || !BuiltInRegistries.ITEM.containsKey(id) || !new ItemStack(BuiltInRegistries.ITEM.get(id)).is(ItemTags.LOGS)
+            if (id == null || !BuiltInRegistries.ITEM.containsKey(id) || !new ItemStack(BuiltInRegistries.ITEM.getValue(id)).is(ItemTags.LOGS)
                     || action.count() < 1 || action.count() > 32) return "Gathering supports 1 to 32 logs through the existing work routine.";
         }
         if (action.type() == AiAction.Type.MINE_RESOURCE && (action.item() == null

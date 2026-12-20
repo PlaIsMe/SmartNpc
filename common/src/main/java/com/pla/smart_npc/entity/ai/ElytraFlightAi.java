@@ -19,7 +19,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
-import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Fireworks;
@@ -132,7 +131,7 @@ public final class ElytraFlightAi {
 
     public static boolean usableWings(ItemStack stack) {
         // Leave enough durability for a longer than expected approach.
-        return stack.is(Items.ELYTRA) && ElytraItem.isFlyEnabled(stack) && stack.getMaxDamage() - stack.getDamageValue() >= 8;
+        return stack.is(Items.ELYTRA) && LivingEntity.canGlideUsing(stack, EquipmentSlot.CHEST) && stack.getMaxDamage() - stack.getDamageValue() >= 8;
     }
 
     public static boolean safeRocket(ItemStack stack) {
@@ -183,7 +182,7 @@ public final class ElytraFlightAi {
         double distance = delta.horizontalDistance();
 
         // Approach from outside the footprint so ground navigation can use the door.
-        Direction side = Direction.getNearest(-delta.x, 0, -delta.z);
+        Direction side = Direction.getApproximateNearest(-delta.x, 0, -delta.z);
         for (int i = 0; distance <= 112 && i < 4; i++, side = side.getClockWise()) {
             int span = side.getAxis() == Direction.Axis.X ? home.width() : home.depth();
             BlockPos pad = surface(level, center.relative(side, span / 2 + 3));
@@ -354,7 +353,7 @@ public final class ElytraFlightAi {
         if (!npc.isAlive() || npc.isPassenger() || (npc.isInWaterOrBubble() && !breaching) || npc.isInLava()
                 || npc.hasEffect(MobEffects.LEVITATION) || npc.isNoAi()
                 || !npc.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)
-                || !ElytraItem.isFlyEnabled(npc.getItemBySlot(EquipmentSlot.CHEST))) {
+                || !LivingEntity.canGlideUsing(npc.getItemBySlot(EquipmentSlot.CHEST), EquipmentSlot.CHEST)) {
             finish();
             return;
         }

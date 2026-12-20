@@ -852,7 +852,7 @@ public final class PathNavigationAi {
         }
         BlockPos supportPos = pos.below();
         BlockState support = serverLevel.getBlockState(supportPos);
-        boolean supported = support.isSolidRender(serverLevel, supportPos)
+        boolean supported = support.isSolidRender()
                 || (support.getBlock() instanceof SlabBlock || support.getBlock() instanceof StairBlock)
                 && support.getFluidState().isEmpty()
                 && !support.getCollisionShape(serverLevel, supportPos).isEmpty();

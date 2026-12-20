@@ -29,7 +29,6 @@ import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
-import dev.architectury.platform.Platform;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -370,7 +369,7 @@ public final class FarmCropGoal extends Goal {
         this.toolAi.restoreMainHand();
         this.restoreActionItem();
         if (this.playerNpc.isEpicFightDigging()) {
-            if (Platform.isModLoaded("epicfight")) EpicFightHooks.stopDiggingAnimation(this.playerNpc);
+            if (EpicFightHooks.isAvailable()) EpicFightHooks.stopDiggingAnimation(this.playerNpc);
         }
         this.playerNpc.getNavigation().stop();
         if (!this.playerNpc.level().isClientSide) {
@@ -826,7 +825,7 @@ public final class FarmCropGoal extends Goal {
         }
         this.clearBlockAi.stop();
         this.breakingBlockAi.stop();
-        if (Platform.isModLoaded("epicfight")) EpicFightHooks.stopDiggingAnimation(this.playerNpc);
+        if (EpicFightHooks.isAvailable()) EpicFightHooks.stopDiggingAnimation(this.playerNpc);
         this.restoreActionItem();
         this.action = Action.CLEAR_ENTRANCE;
         this.targetPos = obstruction;
@@ -961,7 +960,7 @@ public final class FarmCropGoal extends Goal {
     private void returnStack(ItemStack stack) {
         ItemStack remainder = InventoryUtils.addItemAndReturnRemainder(this.playerNpc, stack);
         if (!remainder.isEmpty()) {
-            this.playerNpc.spawnAtLocation(remainder);
+            this.playerNpc.dropCarriedItem(remainder);
         }
     }
 

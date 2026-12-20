@@ -112,7 +112,7 @@ public final class AiChatConfigScreen extends Screen {
         double logoScale = Math.min((artWidth - 16.0) / size.width(), (h - 8.0) / size.height());
         int iconWidth = Math.max(1, (int) (size.width() * logoScale));
         int iconHeight = Math.max(1, (int) (size.height() * logoScale));
-        graphics.blit(logo, x + w - artWidth - 2 + (artWidth - iconWidth) / 2, y + (h - iconHeight) / 2, iconWidth, iconHeight, 0, 0, size.width(), size.height(), size.width(), size.height());
+        graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, logo, x + w - artWidth - 2 + (artWidth - iconWidth) / 2, y + (h - iconHeight) / 2, iconWidth, iconHeight, 0, 0, size.width(), size.height(), size.width(), size.height());
         if (row == 0) {
             graphics.drawString(font, font.plainSubstrByWidth(Component.translatable("smart_npc.ai.legacy_description").getString(), textWidth), x + 8, y + (compact ? 15 : 21), 0xDDDDDD);
             if (selected && !compact) selectedBadge(graphics, x + 8, y + 35);

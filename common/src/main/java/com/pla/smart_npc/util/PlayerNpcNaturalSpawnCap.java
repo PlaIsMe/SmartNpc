@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -46,10 +46,10 @@ public final class PlayerNpcNaturalSpawnCap {
     private PlayerNpcNaturalSpawnCap() {
     }
 
-    public static boolean isNaturalSpawnType(MobSpawnType spawnType) {
-        return spawnType != MobSpawnType.SPAWN_EGG
-                && spawnType != MobSpawnType.COMMAND
-                && spawnType != MobSpawnType.STRUCTURE;
+    public static boolean isNaturalSpawnType(EntitySpawnReason spawnType) {
+        return spawnType != EntitySpawnReason.SPAWN_ITEM_USE
+                && spawnType != EntitySpawnReason.COMMAND
+                && spawnType != EntitySpawnReason.STRUCTURE;
     }
 
     /** Custom automatic spawning must obey the same world rule as vanilla natural spawning. */
@@ -251,17 +251,17 @@ public final class PlayerNpcNaturalSpawnCap {
                 int distance = 24 + level.random.nextInt(25);
                 int x = player.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
                 int z = player.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
-                BlockPos column = new BlockPos(x, level.getMinBuildHeight(), z);
+                BlockPos column = new BlockPos(x, level.getMinY(), z);
                 if (!level.hasChunkAt(column)) {
                     continue;
                 }
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 BlockPos pos = new BlockPos(x, y, z);
                 if (!PlayerNpcEntity.canSpawn(SmartNpcModEntities.PLAYER_NPC.get(), level,
-                        MobSpawnType.NATURAL, pos, level.random)) {
+                        EntitySpawnReason.NATURAL, pos, level.random)) {
                     continue;
                 }
-                PlayerNpcEntity npc = SmartNpcModEntities.PLAYER_NPC.get().create(level);
+                PlayerNpcEntity npc = SmartNpcModEntities.PLAYER_NPC.get().create(level, EntitySpawnReason.NATURAL);
                 if (npc == null) {
                     return;
                 }
@@ -269,7 +269,7 @@ public final class PlayerNpcNaturalSpawnCap {
                 if (!level.noCollision(npc)) {
                     return;
                 }
-                npc.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null);
+                npc.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.NATURAL, null);
                 level.addFreshEntityWithPassengers(npc);
                 return;
             }

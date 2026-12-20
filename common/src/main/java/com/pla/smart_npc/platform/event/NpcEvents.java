@@ -78,7 +78,7 @@ public final class NpcEvents {
             public Player getEntity() { return player; }
         }
     }
-    public record AddReloadListenerEvent(java.util.function.Consumer<net.minecraft.server.packs.resources.PreparableReloadListener> add) {
-        public void addListener(net.minecraft.server.packs.resources.PreparableReloadListener listener) { add.accept(listener); }
+    public record AddReloadListenerEvent(java.util.function.BiConsumer<net.minecraft.resources.ResourceLocation, net.minecraft.server.packs.resources.PreparableReloadListener> add) {
+        public void addListener(net.minecraft.resources.ResourceLocation id, net.minecraft.server.packs.resources.PreparableReloadListener listener) { add.accept(id, listener); }
     }
 }

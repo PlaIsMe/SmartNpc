@@ -76,7 +76,7 @@ public class PlantSaplingGoal extends Goal {
         BlockState state = blockItem.getBlock().defaultBlockState();
         if (!serverLevel.getBlockState(this.plantPos).isAir() || !state.canSurvive(serverLevel, this.plantPos)) {
             if (!InventoryUtils.addItem(this.playerNpc, consumed)) {
-                this.playerNpc.spawnAtLocation(consumed);
+                this.playerNpc.dropCarriedItem(consumed);
             }
             this.clear();
             return;
@@ -84,7 +84,7 @@ public class PlantSaplingGoal extends Goal {
 
         if (!this.placingBlockAi.placeBlock(serverLevel, this.plantPos, state)) {
             if (!InventoryUtils.addItem(this.playerNpc, consumed)) {
-                this.playerNpc.spawnAtLocation(consumed);
+                this.playerNpc.dropCarriedItem(consumed);
             }
             this.clear();
             return;

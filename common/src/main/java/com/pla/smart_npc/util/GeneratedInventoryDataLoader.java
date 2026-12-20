@@ -1,6 +1,5 @@
 package com.pla.smart_npc.util;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -12,6 +11,8 @@ import com.pla.smart_npc.entity.PlayerNpcEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -30,12 +31,12 @@ import java.util.Map;
 import java.util.Random;
 import java.util.TreeMap;
 
-public final class GeneratedInventoryDataLoader extends SimpleJsonResourceReloadListener {
+public final class GeneratedInventoryDataLoader extends SimpleJsonResourceReloadListener<JsonElement> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static volatile List<Entry> entries = List.of();
 
     public GeneratedInventoryDataLoader() {
-        super(new Gson(), "generated_inventory");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("generated_inventory"));
     }
 
     @Override
@@ -195,7 +196,7 @@ public final class GeneratedInventoryDataLoader extends SimpleJsonResourceReload
                 ItemStack generated = stack.copyWithCount(1);
                 generated.setDamageValue(EquipmentDataLoader.getRandomDamage(generated));
                 if (windBurst > 0 && context.random().nextDouble() < windBurst) {
-                    context.npc().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(Enchantments.WIND_BURST)
+                    context.npc().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.WIND_BURST)
                             .ifPresent(enchantment -> generated.enchant(enchantment, 1));
                 }
                 if (!InventoryUtils.addItem(context.npc().getInventory(), generated)) {

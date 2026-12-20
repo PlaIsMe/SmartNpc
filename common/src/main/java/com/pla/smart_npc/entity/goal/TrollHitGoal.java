@@ -152,7 +152,7 @@ public class TrollHitGoal extends Goal {
             return;
         }
 
-        if (this.playerNpc.doHurtTarget(this.victim)) {
+        if (this.playerNpc.level() instanceof ServerLevel attackLevel && this.playerNpc.doHurtTarget(attackLevel, this.victim)) {
             var chat = AiChatService.get(this.playerNpc.getServer());
             if (chat != null) chat.contextualSpeech(this.playerNpc, "troll_hit", this.victim, List.of("You just landed one troll hit on " + this.victim.getName().getString() + ".", "You are trying to run away; escape is not confirmed."));
         }

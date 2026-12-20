@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.util.SmartNpcItemUtil;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.util.InventoryUtils;
@@ -302,9 +303,9 @@ public class PlayerNpcSmartTargetGoal extends TargetGoal {
             score += 5.0D;
         }
 
-        if (stack.getItem() instanceof ArmorItem armorItem) {
-            score += armorItem.getDefense() * 1.2D;
-            score += armorItem.getToughness();
+        if (SmartNpcItemUtil.isArmor(stack)) {
+            score += SmartNpcItemUtil.armor(stack) * 1.2D;
+            score += SmartNpcItemUtil.toughness(stack);
         }
         if (stack.isEnchanted()) {
             score += 2.0D;

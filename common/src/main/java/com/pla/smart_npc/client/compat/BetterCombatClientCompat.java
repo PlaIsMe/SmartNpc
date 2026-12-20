@@ -91,7 +91,7 @@ public final class BetterCombatClientCompat {
      * Applies Better Combat's selected keyframe animation to the supplied
      * PlayerModel. Returns true when an animation was actually applied.
      */
-    public static boolean applyAttackAnimation(PlayerModel<?> model, PlayerNpcEntity playerNpc, float partialTick) {
+    public static boolean applyAttackAnimation(PlayerModel model, PlayerNpcEntity playerNpc, float partialTick) {
         if (!BetterCombatCompat.isLoaded() || disabled || playerNpc.getBetterCombatAttackAnimationTicks() <= 0
                 || playerNpc.isUsingItem() && NpcPlatform.canPerformAction(playerNpc.getUseItem(), "SHIELD_BLOCK")) {
             return false;
@@ -126,7 +126,7 @@ public final class BetterCombatClientCompat {
      *  - attacks, item use, swimming, digging/swing activity and charged
      *    crossbows suppress the idle pose.
      */
-    public static boolean applyPoseAnimation(PlayerModel<?> model, PlayerNpcEntity playerNpc, float partialTick) {
+    public static boolean applyPoseAnimation(PlayerModel model, PlayerNpcEntity playerNpc, float partialTick) {
         if (!BetterCombatCompat.isLoaded() || disabled || isPoseSuppressed(playerNpc)) {
             return false;
         }
@@ -397,7 +397,7 @@ public final class BetterCombatClientCompat {
 
     private static void applyPoseBodyParts(
             Object animationApplier,
-            PlayerModel<?> model,
+            PlayerModel model,
             PlayerNpcEntity playerNpc
     ) throws ReflectiveOperationException {
         applyPart(animationApplier, "head", model.head);
@@ -413,7 +413,7 @@ public final class BetterCombatClientCompat {
         applyPart(animationApplier, "torso", model.body);
     }
 
-    private static void applyBodyParts(Object animationApplier, PlayerModel<?> model) throws ReflectiveOperationException {
+    private static void applyBodyParts(Object animationApplier, PlayerModel model) throws ReflectiveOperationException {
         applyPart(animationApplier, "head", model.head);
         applyPart(animationApplier, "leftArm", model.leftArm);
         applyPart(animationApplier, "rightArm", model.rightArm);

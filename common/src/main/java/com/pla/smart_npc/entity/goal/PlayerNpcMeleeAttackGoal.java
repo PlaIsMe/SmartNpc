@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.compat.EpicFightHooks;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.CombatMovementAi;
@@ -10,7 +11,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
-import dev.architectury.platform.Platform;
 
 import java.util.EnumSet;
 
@@ -33,7 +33,7 @@ public final class PlayerNpcMeleeAttackGoal extends Goal implements CombatMoveme
     @Override
     public boolean canUse() {
         LivingEntity target = this.npc.getTarget();
-        return !Platform.isModLoaded("epicfight") && !this.npc.level().isClientSide()
+        return !EpicFightHooks.isAvailable() && !this.npc.level().isClientSide()
                 && this.npc.isAlive() && !this.npc.isNoAi() && !this.npc.isPassenger()
                 && !this.npc.isHealing() && !this.npc.isUsingItem() && !this.npc.isSleeping()
                 && !this.npc.hasInterest(PlayerNpcInterest.CAUTIOUS)

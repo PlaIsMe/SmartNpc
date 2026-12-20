@@ -1,5 +1,7 @@
 package com.pla.smart_npc.entity.goal;
 
+import net.minecraft.server.level.ServerLevel;
+
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.PathNavigationAi;
 import com.pla.smart_npc.util.InventoryUtils;
@@ -238,8 +240,8 @@ public class RecoverWeaponInCombatGoal extends Goal {
             playerNpcEntity.setMainWeaponDisarmed(false);
         }
         mob.setItemSlot(EquipmentSlot.MAINHAND, equipStack);
-        if (!remainder.isEmpty()) {
-            mob.spawnAtLocation(remainder);
+        if (!remainder.isEmpty() && mob.level() instanceof ServerLevel level) {
+            mob.spawnAtLocation(level, remainder);
         }
 
         if (playEquipFeedback) {

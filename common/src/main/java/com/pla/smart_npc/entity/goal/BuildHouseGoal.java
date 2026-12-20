@@ -883,8 +883,8 @@ public class BuildHouseGoal extends Goal {
             int x = (int) (packedFootprint >> 32);
             int z = (int) packedFootprint;
             BlockPos floor = origin.offset(x, 0, z);
-            if (!serverLevel.getBlockState(floor.below()).isSolidRender(serverLevel, floor.below())
-                    && !serverLevel.getBlockState(floor.below(2)).isSolidRender(serverLevel, floor.below(2))) {
+            if (!serverLevel.getBlockState(floor.below()).isSolidRender()
+                    && !serverLevel.getBlockState(floor.below(2)).isSolidRender()) {
                 return false;
             }
         }
@@ -1106,7 +1106,7 @@ public class BuildHouseGoal extends Goal {
                 && serverLevel.getBlockState(pos).canBeReplaced()
                 && serverLevel.getFluidState(pos).isEmpty()
                 && serverLevel.getBlockEntity(pos) == null
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 
     private boolean isInsideSelectedBuildFootprint(BlockPos pos) {
@@ -2051,7 +2051,7 @@ public class BuildHouseGoal extends Goal {
                 || !serverLevel.getWorldBorder().isWithinBounds(standPos)
                 || !serverLevel.getBlockState(standPos).getCollisionShape(serverLevel, standPos).isEmpty()
                 || !serverLevel.getBlockState(standPos.above()).getCollisionShape(serverLevel, standPos.above()).isEmpty()
-                || !serverLevel.getBlockState(standPos.below()).isSolidRender(serverLevel, standPos.below())
+                || !serverLevel.getBlockState(standPos.below()).isSolidRender()
                 || !serverLevel.getFluidState(standPos).isEmpty()
                 || !serverLevel.getFluidState(standPos.above()).isEmpty()) {
             return false;
@@ -2116,7 +2116,7 @@ public class BuildHouseGoal extends Goal {
 
             entity.push(dx / distance * 0.45D, 0.08D, dz / distance * 0.45D);
             if (!swung && entity instanceof LivingEntity && !(entity instanceof Player)) {
-                this.playerNpc.doHurtTarget(entity);
+                if (this.playerNpc.level() instanceof ServerLevel attackLevel) this.playerNpc.doHurtTarget(attackLevel, entity);
                 swung = true;
             }
         }
@@ -2127,7 +2127,7 @@ public class BuildHouseGoal extends Goal {
 
     private void returnStack(ItemStack stack) {
         if (!stack.isEmpty() && !InventoryUtils.addItem(this.playerNpc, stack)) {
-            this.playerNpc.spawnAtLocation(stack);
+            this.playerNpc.dropCarriedItem(stack);
         }
     }
 

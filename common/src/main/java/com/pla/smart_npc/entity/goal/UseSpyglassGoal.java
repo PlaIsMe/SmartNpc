@@ -94,7 +94,7 @@ public class UseSpyglassGoal extends Goal {
         if (this.usingTemporarySpyglass) {
             ItemStack spyglass = this.playerNpc.getMainHandItem().copy();
             if (!spyglass.isEmpty() && spyglass.is(Items.SPYGLASS) && !InventoryUtils.addItem(this.playerNpc, spyglass)) {
-                this.playerNpc.spawnAtLocation(spyglass);
+                this.playerNpc.dropCarriedItem(spyglass);
             }
             this.playerNpc.setItemInHand(InteractionHand.MAIN_HAND, this.previousMainHand.copy());
         }

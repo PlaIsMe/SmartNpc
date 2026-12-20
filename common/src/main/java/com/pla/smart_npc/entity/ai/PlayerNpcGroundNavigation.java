@@ -47,18 +47,18 @@ public final class PlayerNpcGroundNavigation extends GroundPathNavigation {
 
     /** Probes a set of alternatives without replacing the active route or its navigation target. */
     Path findCandidatePath(Set<BlockPos> targets, int range, float nodeMultiplier) {
-        if (targets.isEmpty() || this.mob.getY() < this.level.getMinBuildHeight() || !this.canUpdatePath()) {
+        if (targets.isEmpty() || this.mob.getY() < this.level.getMinY() || !this.canUpdatePath()) {
             return null;
         }
         BlockPos origin = this.mob.blockPosition();
         int margin = range + 8;
         PathNavigationRegion region = new PathNavigationRegion(this.level,
                 origin.offset(-margin, -margin, -margin), origin.offset(margin, margin, margin));
-        this.level.getProfiler().push("smart_npc_candidate_path");
+        net.minecraft.util.profiling.Profiler.get().push("smart_npc_candidate_path");
         try {
             return this.pathFinder.findPath(region, this.mob, targets, range, 0, nodeMultiplier);
         } finally {
-            this.level.getProfiler().pop();
+            net.minecraft.util.profiling.Profiler.get().pop();
         }
     }
 

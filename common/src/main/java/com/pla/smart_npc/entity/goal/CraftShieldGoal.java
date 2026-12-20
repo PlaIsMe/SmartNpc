@@ -62,7 +62,7 @@ public class CraftShieldGoal extends Goal {
         ItemStack shield = PlayerNpcCraftingUtil.craftItem(serverLevel, this.playerNpc.getInventory(), Items.SHIELD, true).orElse(ItemStack.EMPTY);
         if (!shield.isEmpty()) {
             if (!InventoryUtils.addItem(this.playerNpc, shield)) {
-                this.playerNpc.spawnAtLocation(shield);
+                this.playerNpc.dropCarriedItem(shield);
             }
             this.playerNpc.triggerMainHandUseAnimation();
             serverLevel.playSound(null, this.playerNpc.blockPosition(), SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.7F, 1.15F);

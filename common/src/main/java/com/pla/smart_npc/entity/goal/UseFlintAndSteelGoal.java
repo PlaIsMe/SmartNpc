@@ -219,7 +219,7 @@ public class UseFlintAndSteelGoal extends Goal {
         this.usingTemporaryTool = false;
         if (!currentMainHand.isEmpty()
                 && !InventoryUtils.addItem(this.playerNpc.getInventory(), currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
     }
 }

@@ -572,7 +572,7 @@ public class BurnNearbyItemGoal extends Goal implements GatheringGoal {
                 && head.getCollisionShape(serverLevel, pos.above()).isEmpty()
                 && feet.getFluidState().isEmpty()
                 && head.getFluidState().isEmpty()
-                && serverLevel.getBlockState(floorPos).isSolidRender(serverLevel, floorPos);
+                && serverLevel.getBlockState(floorPos).isSolidRender();
     }
 
     private boolean isProtectedHomeBlock(BlockPos pos) {
@@ -640,7 +640,7 @@ public class BurnNearbyItemGoal extends Goal implements GatheringGoal {
         } else if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, previousMainHand)
                 && !InventoryUtils.addItem(mob, currentMainHand)) {
-            mob.spawnAtLocation(currentMainHand);
+            if (mob.level() instanceof ServerLevel dropLevel) mob.spawnAtLocation(dropLevel, currentMainHand);
         }
 
         mob.setItemSlot(EquipmentSlot.MAINHAND, stack);
@@ -655,7 +655,7 @@ public class BurnNearbyItemGoal extends Goal implements GatheringGoal {
         if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, previousMainHand)
                 && !InventoryUtils.addItem(mob, currentMainHand)) {
-            mob.spawnAtLocation(currentMainHand);
+            if (mob.level() instanceof ServerLevel dropLevel) mob.spawnAtLocation(dropLevel, currentMainHand);
         }
 
         mob.setItemSlot(EquipmentSlot.MAINHAND, previousMainHand.copy());
@@ -673,7 +673,7 @@ public class BurnNearbyItemGoal extends Goal implements GatheringGoal {
         if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, previousMainHand)
                 && !InventoryUtils.addItem(mob, currentMainHand)) {
-            mob.spawnAtLocation(currentMainHand);
+            if (mob.level() instanceof ServerLevel dropLevel) mob.spawnAtLocation(dropLevel, currentMainHand);
         }
 
         mob.setItemSlot(EquipmentSlot.MAINHAND, previousMainHand.copy());
@@ -811,7 +811,7 @@ public class BurnNearbyItemGoal extends Goal implements GatheringGoal {
                 && itemEntity.isAlive()
                 && itemEntity.onGround()
                 && !itemEntity.getItem().isEmpty()
-                && !itemEntity.getItem().has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT)
+                && itemEntity.getItem().canBeHurtBy(itemEntity.damageSources().inFire())
                 && !isSuppressedPickupCandidate(itemEntity.getItem())
                 && (PlayerNpcTrashUtil.isDiscarded(itemEntity.getItem())
                 || !shouldReserveInsteadOfBurn(itemEntity.getItem()))
@@ -1003,7 +1003,7 @@ public class BurnNearbyItemGoal extends Goal implements GatheringGoal {
 
     private void giveOrDrop(ItemStack stack) {
         if (!InventoryUtils.addItem(mob, stack)) {
-            mob.spawnAtLocation(stack);
+            if (mob.level() instanceof ServerLevel dropLevel) mob.spawnAtLocation(dropLevel, stack);
         }
     }
 

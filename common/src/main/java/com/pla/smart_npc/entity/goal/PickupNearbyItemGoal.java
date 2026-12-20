@@ -932,7 +932,7 @@ public class PickupNearbyItemGoal extends Goal implements GatheringGoal {
         BlockPos itemPos = item.blockPosition();
         BlockPos bestBase = null;
         double bestDistance = Double.MAX_VALUE;
-        int minY = Math.max(serverLevel.getMinBuildHeight() + 1, currentFeet.getY() - 2);
+        int minY = Math.max(serverLevel.getMinY() + 1, currentFeet.getY() - 2);
         int maxY = Math.min(itemPos.getY(), currentFeet.getY() + 2);
         for (int y = maxY; y >= minY; y--) {
             for (int x = itemPos.getX() - PICKUP_PILLAR_SEARCH_RADIUS; x <= itemPos.getX() + PICKUP_PILLAR_SEARCH_RADIUS; x++) {
@@ -1619,7 +1619,7 @@ public class PickupNearbyItemGoal extends Goal implements GatheringGoal {
                 && head.getCollisionShape(serverLevel, pos.above()).isEmpty()
                 && feet.getFluidState().isEmpty()
                 && head.getFluidState().isEmpty()
-                && serverLevel.getBlockState(floorPos).isSolidRender(serverLevel, floorPos);
+                && serverLevel.getBlockState(floorPos).isSolidRender();
     }
 
     private boolean isProtectedHomeBlock(BlockPos pos) {

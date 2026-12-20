@@ -9,18 +9,15 @@ configurations {
     developmentFabric.extendsFrom common
 }
 dependencies {
-    implementation 'com.electronwill.night-config:core:3.8.0'
-    implementation 'com.electronwill.night-config:toml:3.8.0'
+    implementation 'com.electronwill.night-config:core:3.8.1'
+    implementation 'com.electronwill.night-config:toml:3.8.1'
     modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
     modImplementation "dev.architectury:architectury-fabric:${rootProject.architectury_version}"
-    modImplementation 'maven.modrinth:forge-config-api-port:N5qzq0XV'
+    modImplementation "maven.modrinth:forge-config-api-port:${rootProject.config_port_modrinth}"
     // Fabric Loader resolves these nested mods without separate player downloads.
     include "dev.architectury:architectury-fabric:${rootProject.architectury_version}"
-    include 'maven.modrinth:forge-config-api-port:N5qzq0XV'
-    modCompileOnly 'maven.modrinth:yes-steve-model:eGOUtHWJ'
-    modCompileOnly 'maven.modrinth:better-combat:JJQpBecL'
-    modCompileOnly 'dev.kosmx.player-anim:player-animation-lib-fabric:2.0.0-alpha1+1.21'
+    include "maven.modrinth:forge-config-api-port:${rootProject.config_port_modrinth}"
     include 'io.github.llamalad7:mixinextras-fabric:0.5.0'
     modImplementation 'io.github.llamalad7:mixinextras-fabric:0.5.0'
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
@@ -40,14 +37,15 @@ sourcesJar {
     from project(':common').sourceSets.main.allSource
     exclude 'META-INF/natives/**'
 }
+// YSM 2.6.5 has no 1.21.4 build. Keep the version-specific adapters out of this port.
+sourceSets.main.java.exclude '**/compat/ysm/fabric/**'
 
 // Install optional integrations only for an explicit compatibility development run.
 if (providers.gradleProperty('compatRuntime').map { it.toBoolean() }.getOrElse(false)) {
     dependencies {
-        modLocalRuntime 'maven.modrinth:tiny-config:3.1.0-fabric'
-        modLocalRuntime 'maven.modrinth:yes-steve-model:eGOUtHWJ'
-        modLocalRuntime 'maven.modrinth:better-combat:JJQpBecL'
-        modLocalRuntime 'dev.kosmx.player-anim:player-animation-lib-fabric:2.0.0-alpha1+1.21'
-        modLocalRuntime 'me.shedaniel.cloth:cloth-config-fabric:15.0.140'
+        modLocalRuntime 'maven.modrinth:better-combat:X8KCy71b'
+        // The upstream POM supplies the Fabric resource API for Loom's remapper.
+        modLocalRuntime 'dev.kosmx.player-anim:player-animation-lib-fabric:2.0.5+1.21.4'
+        modLocalRuntime 'maven.modrinth:cloth-config:TJ6o2sr4'
     }
 }

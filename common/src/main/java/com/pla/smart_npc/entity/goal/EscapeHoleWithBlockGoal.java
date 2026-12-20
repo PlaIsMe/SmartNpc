@@ -49,7 +49,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import dev.architectury.platform.Platform;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -285,7 +284,7 @@ public class EscapeHoleWithBlockGoal extends Goal {
     private void setEscapeMode(EscapeMode inputMode) {
         if ((this.mode == EscapeMode.GATHER_BLOCKS || this.mode == EscapeMode.CLEAR_EXIT || this.mode == EscapeMode.CLEAR_ROUTE)
                 && (inputMode != EscapeMode.GATHER_BLOCKS && inputMode != EscapeMode.CLEAR_EXIT && inputMode != EscapeMode.CLEAR_ROUTE)) {
-            if (Platform.isModLoaded("epicfight")) {
+            if (EpicFightHooks.isAvailable()) {
                 EpicFightHooks.stopDiggingAnimation(this.playerNpc);
             }
         }
@@ -3705,7 +3704,7 @@ public class EscapeHoleWithBlockGoal extends Goal {
         int scanBlocks = requestedRouteMax > 0
                 ? Math.min(PILLAR_SURFACE_SCAN_UP, requestedRouteMax)
                 : PILLAR_SURFACE_SCAN_UP;
-        int scanTop = Math.min(serverLevel.getMaxBuildHeight() - 3, base.getY() + scanBlocks);
+        int scanTop = Math.min(serverLevel.getMaxY() + 1 - 3, base.getY() + scanBlocks);
         for (int y = base.getY(); y <= scanTop; y++) {
             BlockPos feetAtY = new BlockPos(base.getX(), y, base.getZ());
             if (!serverLevel.hasChunkAt(feetAtY)) {
@@ -4154,8 +4153,8 @@ public class EscapeHoleWithBlockGoal extends Goal {
     }
 
     private void addRouteNavigationColumn(ServerLevel serverLevel, List<BlockPos> candidates, BlockPos column, BlockPos feet, BlockPos routeTarget) {
-        int minY = Math.max(serverLevel.getMinBuildHeight() + 1, feet.getY() - ROUTE_NAV_VERTICAL_DOWN);
-        int maxY = Math.min(serverLevel.getMaxBuildHeight() - 2, feet.getY() + ROUTE_NAV_VERTICAL_UP);
+        int minY = Math.max(serverLevel.getMinY() + 1, feet.getY() - ROUTE_NAV_VERTICAL_DOWN);
+        int maxY = Math.min(serverLevel.getMaxY() + 1 - 2, feet.getY() + ROUTE_NAV_VERTICAL_UP);
 
         for (int y = maxY; y >= minY; y--) {
             BlockPos candidate = new BlockPos(column.getX(), y, column.getZ());
@@ -4633,7 +4632,7 @@ public class EscapeHoleWithBlockGoal extends Goal {
         } else if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, tool);
         return true;
@@ -4669,7 +4668,7 @@ public class EscapeHoleWithBlockGoal extends Goal {
         } else if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
     }
@@ -4744,7 +4743,7 @@ public class EscapeHoleWithBlockGoal extends Goal {
         } else if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousPillarMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, block);
     }
@@ -4758,7 +4757,7 @@ public class EscapeHoleWithBlockGoal extends Goal {
         if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, this.previousMainHand.copy());
@@ -4775,7 +4774,7 @@ public class EscapeHoleWithBlockGoal extends Goal {
         if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousPillarMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, this.previousPillarMainHand.copy());

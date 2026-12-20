@@ -219,7 +219,7 @@ public final class PlayerNpcHomeUtil {
         for (int x = 0; x < homeArea.width(); x++) {
             for (int z = 0; z < homeArea.depth(); z++) {
                 BlockPos floor = homeArea.origin().offset(x, 0, z);
-                if (!serverLevel.getBlockState(floor.below()).isSolidRender(serverLevel, floor.below())) {
+                if (!serverLevel.getBlockState(floor.below()).isSolidRender()) {
                     return false;
                 }
                 for (int y = 0; y <= 3; y++) {

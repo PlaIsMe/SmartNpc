@@ -152,7 +152,7 @@ public class PlayerNpcInspectatorModePacket implements CustomPacketPayload {
         }
 
         if (teleportToNpc && player.level() != serverLevel) {
-            player.teleportTo(serverLevel, playerNpc.getX(), playerNpc.getY(), playerNpc.getZ(), playerNpc.getYRot(), playerNpc.getXRot());
+            player.teleportTo(serverLevel, playerNpc.getX(), playerNpc.getY(), playerNpc.getZ(), java.util.Set.of(), playerNpc.getYRot(), playerNpc.getXRot(), false);
         }
 
         PlayerNpcGoalTraceLogger.stopIfTracingDifferentNpc(player, playerNpc);

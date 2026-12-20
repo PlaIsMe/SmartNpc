@@ -118,7 +118,7 @@ public final class FurnaceAi {
     }
 
     public boolean hasFuel() {
-        return this.hasHeldOrInventoryItem(FurnaceAi::isFuel);
+        return this.hasHeldOrInventoryItem(stack -> isFuel(this.playerNpc.level(), stack));
     }
 
     public boolean isFurnaceEmpty(FurnaceBlockEntity furnace) {
@@ -142,7 +142,7 @@ public final class FurnaceAi {
         furnace.setItem(2, ItemStack.EMPTY);
         furnace.setChanged();
         if (!InventoryUtils.addItem(this.playerNpc, moved)) {
-            this.playerNpc.spawnAtLocation(moved);
+            this.playerNpc.dropCarriedItem(moved);
         }
         this.playerNpc.triggerMainHandUseAnimation();
         serverLevel.playSound(null, furnacePos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
@@ -194,8 +194,8 @@ public final class FurnaceAi {
         return !furnace.getItem(2).isEmpty();
     }
 
-    public static boolean isFuel(ItemStack stack) {
-        return !stack.isEmpty() && AbstractFurnaceBlockEntity.isFuel(stack);
+    public static boolean isFuel(net.minecraft.world.level.Level level, ItemStack stack) {
+        return !stack.isEmpty() && level.fuelValues().isFuel(stack);
     }
 
     public static boolean isCookableFood(ItemStack stack) {
@@ -279,14 +279,14 @@ public final class FurnaceAi {
                 .or(() -> this.consumeFirstMatchingStack(stack -> stack.is(Items.STICK), SMALL_FUEL_BATCH))
                 .or(() -> this.consumeFirstMatchingStack(stack -> stack.is(ItemTags.PLANKS), PLANK_FUEL_BATCH))
                 .or(this::takeExcessLogFuelInput)
-                .or(() -> this.consumeFirstMatchingStack(FurnaceAi::isFuel, 1));
+                .or(() -> this.consumeFirstMatchingStack(stack -> isFuel(this.playerNpc.level(), stack), 1));
     }
 
     private Optional<ItemStack> takeTorchCharcoalFuelInput() {
         return this.consumeFirstMatchingStack(stack -> stack.is(ItemTags.SAPLINGS), SMALL_FUEL_BATCH)
                 .or(this::takeExcessLogFuelInput)
                 .or(() -> this.consumeFirstMatchingStack(stack -> stack.is(ItemTags.PLANKS), 1))
-                .or(() -> this.consumeFirstMatchingStack(FurnaceAi::isFuel, 1));
+                .or(() -> this.consumeFirstMatchingStack(stack -> isFuel(this.playerNpc.level(), stack), 1));
     }
 
     private boolean isTorchCharcoalWork(ServerLevel serverLevel, FurnaceBlockEntity furnace) {

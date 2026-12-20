@@ -99,7 +99,7 @@ public final class ThrowTrashItemsGoal extends Goal {
         Vec3 look = npc.getLookAngle();
         Vec3 horizontal = new Vec3(look.x, 0.0D, look.z);
         if (horizontal.lengthSqr() < 1.0E-4D) {
-            horizontal = Vec3.atLowerCornerOf(npc.getDirection().getNormal());
+            horizontal = npc.getDirection().getUnitVec3();
         }
         horizontal = horizontal.normalize();
         Vec3 origin = npc.getEyePosition().add(0.0D, -0.3D, 0.0D);

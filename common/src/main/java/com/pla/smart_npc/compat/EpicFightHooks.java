@@ -4,6 +4,8 @@ import com.pla.smart_npc.entity.PlayerNpcEntity;
 import dev.architectury.injectables.annotations.ExpectPlatform;
 
 public final class EpicFightHooks {
+    /** No compatible Epic Fight release targets Minecraft 1.21.4. */
+    public static boolean isAvailable() { return false; }
     @ExpectPlatform
     public static void keepDiggingState(PlayerNpcEntity npc) { throw new AssertionError(); }
     @ExpectPlatform

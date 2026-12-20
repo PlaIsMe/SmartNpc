@@ -1762,7 +1762,7 @@ public class CraftBasicGearGoal extends Goal {
                 && !PlayerNpcHomeUtil.isInsideBuildFootprint(this.playerNpc, pos)
                 && !FarmAi.isProtectedFarmBlock(this.playerNpc, pos)
                 && serverLevel.getFluidState(pos).isEmpty()
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below())
+                && serverLevel.getBlockState(pos.below()).isSolidRender()
                 && this.placingBlockAi.canPlaceWithoutClipping(serverLevel, pos, Blocks.CRAFTING_TABLE.defaultBlockState());
     }
 

@@ -68,6 +68,6 @@ public final class AiConfigButton extends Button {
     public void renderString(GuiGraphics graphics, Font font, int color) {
         // Keep vanilla's button background and render the centered, opaque part of the supplied logo.
         RenderSystem.enableBlend();
-        graphics.blit(LOGO, getX() + 2, getY() + 2, 16, 16, 60.0F, 60.0F, 280, 280, 400, 400);
+        graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, LOGO, getX() + 2, getY() + 2, 16, 16, 60, 60, 280, 280, 400, 400);
     }
 }

@@ -453,7 +453,7 @@ public class CookFoodGoal extends Goal {
         furnace.setItem(2, ItemStack.EMPTY);
         furnace.setChanged();
         if (!InventoryUtils.addItem(this.playerNpc, moved)) {
-            this.playerNpc.spawnAtLocation(moved);
+            this.playerNpc.dropCarriedItem(moved);
         }
         serverLevel.playSound(null, this.furnacePos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
         this.playerNpc.setCurrentAiDetail("taking furnace output");
@@ -629,7 +629,7 @@ public class CookFoodGoal extends Goal {
         }
         return serverLevel.getBlockState(pos).canBeReplaced()
                 && serverLevel.getFluidState(pos).isEmpty()
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 
     private boolean canUseExistingFurnace(ServerLevel serverLevel, BlockPos pos) {
@@ -705,7 +705,7 @@ public class CookFoodGoal extends Goal {
                 && serverLevel.getWorldBorder().isWithinBounds(pos)
                 && serverLevel.getBlockState(pos).isAir()
                 && serverLevel.getBlockState(pos.above()).isAir()
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 
     private boolean isAtFurnaceStand() {
@@ -870,7 +870,7 @@ public class CookFoodGoal extends Goal {
     }
 
     private boolean isFuel(ItemStack stack) {
-        return !stack.isEmpty() && AbstractFurnaceBlockEntity.isFuel(stack);
+        return !stack.isEmpty() && this.playerNpc.level().fuelValues().isFuel(stack);
     }
 
     private BlockPos getTemporaryFurnacePos() {
@@ -932,7 +932,7 @@ public class CookFoodGoal extends Goal {
                 && this.returnTemporaryMainHandOnRestore
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         ItemStack held = stack.copy();
@@ -950,7 +950,7 @@ public class CookFoodGoal extends Goal {
                 && this.returnTemporaryMainHandOnRestore
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, this.previousMainHand.copy());
@@ -1018,7 +1018,7 @@ public class CookFoodGoal extends Goal {
     private void returnStack(ItemStack stack) {
         ItemStack remainder = InventoryUtils.addItemAndReturnRemainder(this.playerNpc, stack);
         if (!remainder.isEmpty()) {
-            this.playerNpc.spawnAtLocation(remainder);
+            this.playerNpc.dropCarriedItem(remainder);
         }
     }
 

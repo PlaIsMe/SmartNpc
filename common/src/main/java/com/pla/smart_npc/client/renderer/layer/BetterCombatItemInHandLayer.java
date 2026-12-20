@@ -2,18 +2,16 @@ package com.pla.smart_npc.client.renderer.layer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.pla.smart_npc.clazz.FakePlayer;
+import com.pla.smart_npc.client.renderer.FakePlayerRenderState;
 import com.pla.smart_npc.client.compat.BetterCombatClientCompat;
-import com.pla.smart_npc.entity.PlayerNpcEntity;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 
 /**
  * Vanilla ItemInHandLayer with PlayerAnimator's held-item transform hook added
@@ -25,55 +23,13 @@ import net.minecraft.world.item.ItemStack;
  * Player interface. PlayerNpcEntity is a PathfinderMob, so that injection does
  * not run for it and the weapon keeps the vanilla grip/rotation.
  */
-public final class BetterCombatItemInHandLayer<T extends FakePlayer> extends ItemInHandLayer<T, PlayerModel<T>> {
-    private final ItemInHandRenderer itemInHandRenderer;
-    private float currentPartialTick;
-
-    public BetterCombatItemInHandLayer(
-            RenderLayerParent<T, PlayerModel<T>> parent,
-            ItemInHandRenderer itemInHandRenderer
-    ) {
-        super(parent, itemInHandRenderer);
-        this.itemInHandRenderer = itemInHandRenderer;
+public final class BetterCombatItemInHandLayer extends ItemInHandLayer<PlayerRenderState, PlayerModel> {
+    public BetterCombatItemInHandLayer(RenderLayerParent<PlayerRenderState, PlayerModel> parent) {
+        super(parent);
     }
 
     @Override
-    public void render(
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight,
-            T entity,
-            float limbSwing,
-            float limbSwingAmount,
-            float partialTick,
-            float ageInTicks,
-            float netHeadYaw,
-            float headPitch
-    ) {
-        this.currentPartialTick = partialTick;
-        super.render(
-                poseStack,
-                bufferSource,
-                packedLight,
-                entity,
-                limbSwing,
-                limbSwingAmount,
-                partialTick,
-                ageInTicks,
-                netHeadYaw,
-                headPitch);
-    }
-
-    @Override
-    protected void renderArmWithItem(
-            LivingEntity livingEntity,
-            ItemStack itemStack,
-            ItemDisplayContext displayContext,
-            HumanoidArm arm,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight
-    ) {
+    protected void renderArmWithItem(PlayerRenderState state, ItemStackRenderState itemStack, HumanoidArm arm, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         if (itemStack.isEmpty()) {
             return;
         }
@@ -87,25 +43,13 @@ public final class BetterCombatItemInHandLayer<T extends FakePlayer> extends Ite
         poseStack.translate((leftHand ? -1.0F : 1.0F) / 16.0F, 0.125F, -0.625F);
 
         // PlayerAnimator's HeldItemMixin applies attack/pose rightItem/leftItem here,
-        // immediately before ItemInHandRenderer#renderItem. Keeping the same
+        // immediately before ItemStackRenderState#render. Keeping the same
         // transform order is important because the animation was authored in
         // this post-vanilla-item-transform coordinate space.
-        if (livingEntity instanceof PlayerNpcEntity playerNpc) {
-            BetterCombatClientCompat.applyHeldItemTransform(
-                    poseStack,
-                    playerNpc,
-                    arm,
-                    this.currentPartialTick);
+        if (state instanceof FakePlayerRenderState npcState && npcState.npc != null) {
+            BetterCombatClientCompat.applyHeldItemTransform(poseStack, npcState.npc, arm, npcState.partialTick);
         }
-
-        this.itemInHandRenderer.renderItem(
-                livingEntity,
-                itemStack,
-                displayContext,
-                leftHand,
-                poseStack,
-                bufferSource,
-                packedLight);
+        itemStack.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }
 }

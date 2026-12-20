@@ -124,7 +124,7 @@ public final class ChestAi {
                 && serverLevel.hasChunkAt(pos)
                 && serverLevel.getBlockState(pos).isAir()
                 && serverLevel.getBlockState(pos.above()).isAir()
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 
     public static boolean isAtStand(PlayerNpcEntity playerNpc, BlockPos standPos) {
@@ -272,13 +272,13 @@ public final class ChestAi {
 
             ItemStack remainder = addToContainer(newChest, stack.copy());
             if (!remainder.isEmpty()) {
-                playerNpc.spawnAtLocation(remainder);
+                playerNpc.dropCarriedItem(remainder);
             }
             oldChest.setItem(slot, ItemStack.EMPTY);
         }
         ItemStack chestRemainder = addToContainer(newChest, new ItemStack(Items.CHEST));
         if (!chestRemainder.isEmpty()) {
-            playerNpc.spawnAtLocation(chestRemainder);
+            playerNpc.dropCarriedItem(chestRemainder);
         }
         oldChest.setChanged();
         newChest.setChanged();

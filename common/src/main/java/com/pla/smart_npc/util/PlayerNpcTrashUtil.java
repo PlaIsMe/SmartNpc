@@ -3,6 +3,11 @@ package com.pla.smart_npc.util;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.*;
+import com.pla.smart_npc.platform.NpcPlatform;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.component.CustomData;
 
 /** Conservative inventory cleanup; a stack marker also prevents merging with ordinary loot. */
@@ -166,13 +171,13 @@ public final class PlayerNpcTrashUtil {
 
     private static boolean isUpgrade(ItemStack oldStack, ItemStack replacement) {
         if (replacement.isEmpty() || isDiscarded(replacement) || toolKind(oldStack) != toolKind(replacement)
-                || !(oldStack.getItem() instanceof TieredItem oldTool)
-                || !(replacement.getItem() instanceof TieredItem newTool)) return false;
-        // Never throw away a working tool for a nearly broken replacement, or guess modded tier ordering.
-        if (!(oldTool.getTier() instanceof Tiers) || !(newTool.getTier() instanceof Tiers)) return false;
+                || !oldStack.has(DataComponents.TOOL) || !replacement.has(DataComponents.TOOL)) return false;
+        if (!BuiltInRegistries.ITEM.getKey(oldStack.getItem()).getNamespace().equals("minecraft")
+                || !BuiltInRegistries.ITEM.getKey(replacement.getItem()).getNamespace().equals("minecraft")) return false;
         if (replacement.getMaxDamage() - replacement.getDamageValue() < Math.max(16, replacement.getMaxDamage() / 10)) return false;
-        return newTool.getTier().getAttackDamageBonus() > oldTool.getTier().getAttackDamageBonus()
-                && newTool.getTier().getUses() > oldTool.getTier().getUses();
+        var oldDamage = SmartNpcItemUtil.attackDamage(oldStack);
+        var newDamage = SmartNpcItemUtil.attackDamage(replacement);
+        return newDamage > oldDamage && replacement.getMaxDamage() > oldStack.getMaxDamage();
     }
 
     private static int toolKind(ItemStack stack) {

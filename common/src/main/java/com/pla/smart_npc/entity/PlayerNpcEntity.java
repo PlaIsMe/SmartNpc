@@ -25,7 +25,6 @@ import com.pla.smart_npc.entity.ai.WaterTravelAi;
 import com.pla.smart_npc.entity.ai.ItemApproachAi;
 import com.pla.smart_npc.entity.ai.SocialNoticeAi;
 import com.pla.smart_npc.compat.YesSteveModelCompat;
-import com.pla.smart_npc.entity.goal.YsmIdleEmoteGoal;
 import com.pla.smart_npc.entity.goal.PlayerNpcFloatGoal;
 import com.pla.smart_npc.entity.goal.NoticeNearbyPlayerGoal;
 import com.pla.smart_npc.entity.goal.AiBudgetWaitingStrollGoal;
@@ -1002,11 +1001,6 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         return this.teamId.equals(otherNpc.getTeamId());
     }
 
-    @Override
-    public boolean isAlliedTo(@NotNull Entity entity) {
-        return this.isTeamAlliedWith(entity) || super.isAlliedTo(entity);
-    }
-
     public void setGapCooldown() {
         this.gapCooldown = random.nextInt(100, 300);
     }
@@ -1641,7 +1635,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         }
         ItemStack copy = stack.copy();
         if (!InventoryUtils.addItem(this.inventory, copy)) {
-            this.spawnAtLocation(copy);
+            this.dropCarriedItem(copy);
         }
     }
 
@@ -1746,8 +1740,8 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     @Override
-    protected int getBaseExperienceReward() {
-        long reward = (long) super.getBaseExperienceReward() + this.storedExperience;
+    protected int getBaseExperienceReward(ServerLevel level) {
+        long reward = (long) super.getBaseExperienceReward(level) + this.storedExperience;
         return reward > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.max(0L, reward);
     }
 
@@ -2016,7 +2010,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
             for (int index = 0; index < supportCount; index++) {
                 CompoundTag supportTag = temporarySupports.getCompound(index);
                 ResourceLocation blockId = ResourceLocation.tryParse(supportTag.getString("Block"));
-                Block block = blockId == null ? null : BuiltInRegistries.BLOCK.get(blockId);
+                Block block = blockId == null ? null : BuiltInRegistries.BLOCK.getValue(blockId);
                 if (block != null && block != Blocks.AIR) {
                     BlockPos supportPos = BlockPos.of(supportTag.getLong("Pos")).immutable();
                     this.temporaryPillarSupports.put(supportPos, block);
@@ -2074,7 +2068,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     @Override
     protected void dropAllDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource source) {
         if (SmartNpcConfig.PLAYER_NPC_NO_DROP.get()) {
-            this.dropExperience(source.getEntity());
+            this.dropExperience(level, source.getEntity());
             return;
         }
         super.dropAllDeathLoot(level, source);
@@ -2088,9 +2082,13 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         for (int i = 0; i < this.inventory.getContainerSize(); i++) {
             ItemStack stack = this.inventory.getItem(i);
             if (!stack.isEmpty()) {
-                this.spawnAtLocation(stack);
+                this.spawnAtLocation(level, stack);
             }
         }
+    }
+
+    public ItemEntity dropCarriedItem(ItemStack stack) {
+        return this.level() instanceof ServerLevel level ? this.spawnAtLocation(level, stack) : null;
     }
 
     private void dropEquipmentAsIs(ServerLevel level, DamageSource source, boolean recentlyHit) {
@@ -2115,7 +2113,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                 }
             }
             this.setItemSlot(slot, ItemStack.EMPTY);
-            this.spawnAtLocation(equipped);
+            this.spawnAtLocation(level, equipped);
         }
     }
 
@@ -2127,7 +2125,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         EquipmentSlot slot = this.getEquipmentSlotForItem(stack);
 
         if (slot.isArmor()) {
-            return !this.wantsToPickUp(stack);
+            return this.level() instanceof ServerLevel level && !this.wantsToPickUp(level, stack);
         }
 
         return !isRecoverableWeapon(stack)
@@ -2148,7 +2146,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     @Override
-    public boolean wantsToPickUp(@NotNull ItemStack stack) {
+    public boolean wantsToPickUp(ServerLevel level, @NotNull ItemStack stack) {
         if (this.isItemPickupSuppressed() || stack.isEmpty() || stack.is(Items.ELYTRA) || PlayerNpcTrashUtil.isDiscarded(stack)) {
             return false;
         }
@@ -2159,7 +2157,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                 || slot == EquipmentSlot.CHEST && (this.isMaceAttacking() || this.getItemBySlot(slot).is(Items.ELYTRA))) {
             return false;
         }
-        return super.wantsToPickUp(stack);
+        return super.wantsToPickUp(level, stack);
     }
 
     public boolean isSmartNpcCompatPlayerLikeTarget(LivingEntity target) {
@@ -2252,7 +2250,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         this.goalSelector.addGoal(3, this.gated(new RareSneakGoal(this), PlayerNpcInterest.CAUTIOUS));
         this.addWorkGoal(4, this.gated(new ReturnHomeGoal(this, 1.0D), PlayerNpcInterest.BUILDING));
         this.addWorkGoal(5, this.gated(terraformBuildSiteGoal, PlayerNpcInterest.BUILDING));
-        if (!Platform.isModLoaded("epicfight")) {
+        if (!EpicFightHooks.isAvailable()) {
             this.goalSelector.addGoal(6, new PlayerNpcMeleeAttackGoal(this));
         }
         this.addWorkGoal(5, this.gated(new BuildHouseGoal(this), PlayerNpcInterest.BUILDING));
@@ -2418,7 +2416,6 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         // item, and return work still pre-empts it; equal-priority 5 work is not displaced.
         this.addWorkGoal(5, new CleanupTemporaryPillarGoal(this, 1.0D));
         this.goalSelector.addGoal(9, new AiBudgetWaitingStrollGoal(this, 0.55D));
-        this.addWorkGoal(8, new YsmIdleEmoteGoal(this));
         this.addWorkGoal(4, this.gated(new BeingAtHomeGoal(this, 1.0D), PlayerNpcInterest.BUILDING));
         this.goalSelector.addGoal(5, new OpenDoorGoal(this, true));
         ((GroundPathNavigation) this.getNavigation()).setCanOpenDoors(true);
@@ -2523,7 +2520,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         this.goalSelector.addGoal(2, new UseWaterBucketGoal(this));
         this.goalSelector.addGoal(2, new PlayerNpcProjectileBlockGoal(this));
         this.goalSelector.addGoal(2, new WaterEnderPearlEscapeGoal(this));
-        if (Platform.isModLoaded("epicfight")) {
+        if (EpicFightHooks.isAvailable()) {
             this.goalSelector.addGoal(2, new RandomCombatJumpGoal(this));
         }
         this.goalSelector.addGoal(2, new PlayerNpcRangedBowAttackGoal(this, 1.0D, 20, 18.0F));
@@ -2544,11 +2541,11 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     public @NotNull SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
-        return Objects.requireNonNull(BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.fromNamespaceAndPath("minecraft", "entity.generic.hurt")));
+        return Objects.requireNonNull(BuiltInRegistries.SOUND_EVENT.getValue(ResourceLocation.fromNamespaceAndPath("minecraft", "entity.generic.hurt")));
     }
 
     public @NotNull SoundEvent getDeathSound() {
-        return Objects.requireNonNull(BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.fromNamespaceAndPath("minecraft", "entity.generic.death")));
+        return Objects.requireNonNull(BuiltInRegistries.SOUND_EVENT.getValue(ResourceLocation.fromNamespaceAndPath("minecraft", "entity.generic.death")));
     }
 
     public void jump() {
@@ -2584,9 +2581,9 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     @Override
-    protected void actuallyHurt(@NotNull DamageSource source, float amount) {
+    protected void actuallyHurt(ServerLevel level, @NotNull DamageSource source, float amount) {
         float before = this.getHealth();
-        super.actuallyHurt(source, amount);
+        super.actuallyHurt(level, source, amount);
         // LivingEntity.hurt checks both hands for death protection after actual damage and
         // absorption. Let it consume the stack, run loader hooks and broadcast the event.
         if (!this.level().isClientSide && before > this.getHealth() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
@@ -2620,12 +2617,12 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     @Override
-    public boolean hurt(@NotNull DamageSource damageSource, float f) {
+    public boolean hurtServer(ServerLevel level, @NotNull DamageSource damageSource, float f) {
         if (this.isTeamAlliedWith(damageSource.getEntity())) {
             return false;
         }
         float previousHealth = this.getHealth();
-        boolean hurt = super.hurt(damageSource, f);
+        boolean hurt = super.hurtServer(level, damageSource, f);
         if (hurt && !this.level().isClientSide()) {
             AiChatService service = AiChatService.get(this.getServer());
             if (service != null) {
@@ -2687,7 +2684,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     @Override
-    public boolean doHurtTarget(@NotNull Entity target) {
+    public boolean doHurtTarget(ServerLevel level, @NotNull Entity target) {
         if (this.isHealing() || this.hasInterest(PlayerNpcInterest.CAUTIOUS)) {
             return false;
         }
@@ -2697,11 +2694,11 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         }
         this.setCurrentAiState("ai.player_npc.melee_attacking");
         // Epic Fight calls this damage callback from inside its running attack animation.
-        if (!Platform.isModLoaded("epicfight")) {
+        if (!EpicFightHooks.isAvailable()) {
             this.triggerMainHandAttackAnimation();
             this.triggerBetterCombatAttackAnimation();
         }
-        boolean hurtTarget = super.doHurtTarget(target);
+        boolean hurtTarget = super.doHurtTarget(level, target);
         if (hurtTarget) {
             this.lastCombatProgressTick = this.tickCount;
             this.staleTargetTicks = 0;
@@ -2931,7 +2928,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
             } else if (goal instanceof MiningNightCampGoal camp) {
                 if (!camp.isRelaxingForYsm()) return false;
             } else if (!(goal instanceof ExploreAroundGoal) && !(goal instanceof AiBudgetWaitingStrollGoal)
-                    && !(goal instanceof YsmIdleEmoteGoal) && !(goal instanceof NoticeNearbyPlayerGoal)
+                    && !(goal instanceof NoticeNearbyPlayerGoal)
                     && !(goal instanceof OpenDoorGoal)) {
                 return false;
             }
@@ -3079,7 +3076,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         ItemStack previous = this.getItemBySlot(equipmentSlot).copy();
         this.setItemSlot(equipmentSlot, replacement);
         if (!previous.isEmpty() && !InventoryUtils.addItem(this.inventory, previous)) {
-            this.spawnAtLocation(previous);
+            this.dropCarriedItem(previous);
         }
     }
 
@@ -3111,9 +3108,9 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         }
 
         double score = 0.0D;
-        if (stack.getItem() instanceof ArmorItem armorItem) {
-            score += armorItem.getDefense() * 3.0D;
-            score += armorItem.getToughness() * 1.5D;
+        if (SmartNpcItemUtil.isArmor(stack)) {
+            score += SmartNpcItemUtil.armor(stack) * 3.0D;
+            score += SmartNpcItemUtil.toughness(stack) * 1.5D;
         } else if (stack.getItem() instanceof SwordItem || stack.getItem() instanceof AxeItem) {
             score += com.pla.smart_npc.platform.NpcPlatform.itemAttributes(stack).compute(
                     this.getAttributeBaseValue(Attributes.ATTACK_DAMAGE), EquipmentSlot.MAINHAND);
@@ -3155,7 +3152,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         if (this.entityData.get(MAIN_HAND_ATTACK_ANIMATION_TICKS) <= 0) {
             this.entityData.set(MAIN_HAND_ATTACK_ANIMATION_TICKS, MAIN_HAND_USE_ANIMATION_DURATION);
         }
-        if (!Platform.isModLoaded("epicfight") || !EpicFightHooks.playMainHandUseAnimation(this)) {
+        if (!EpicFightHooks.isAvailable() || !EpicFightHooks.playMainHandUseAnimation(this)) {
             this.swing(InteractionHand.MAIN_HAND, true);
         }
     }
@@ -3477,7 +3474,6 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     public void tick() {
         if (this.level() instanceof ServerLevel) {
             if (this.tickCount == 0 || Math.floorMod(this.tickCount + this.getId(), 20) == 0) {
-                YesSteveModelCompat.initializeSpawn(this);
                 YesSteveModelCompat.refreshAvailability(this);
             }
             if (this.ysmEmoteTicks > 0 && (--this.ysmEmoteTicks == 0 || !this.canSociallyNotice())) {
@@ -4269,7 +4265,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         BlockState support = serverLevel.getBlockState(pos.below());
         return serverLevel.getBlockState(pos).getCollisionShape(serverLevel, pos).isEmpty()
                 && serverLevel.getBlockState(pos.above()).getCollisionShape(serverLevel, pos.above()).isEmpty()
-                && (support.isSolidRender(serverLevel, pos.below()) || support.is(BlockTags.LEAVES))
+                && (support.isSolidRender() || support.is(BlockTags.LEAVES))
                 && !support.getCollisionShape(serverLevel, pos.below()).isEmpty()
                 && serverLevel.getFluidState(pos).isEmpty()
                 && serverLevel.getFluidState(pos.above()).isEmpty();
@@ -5099,7 +5095,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                 || "ai.player_npc.protecting_chest".equals(state);
     }
 
-    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor serverLevelAccessor, @NotNull DifficultyInstance difficultyInstance, @NotNull MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawngroupdata) {
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor serverLevelAccessor, @NotNull DifficultyInstance difficultyInstance, @NotNull EntitySpawnReason mobSpawnType, @Nullable SpawnGroupData spawngroupdata) {
         SpawnGroupData returnSpawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawngroupdata);
 
         if (this.isRemoved()) {
@@ -5136,14 +5132,12 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
             return;
         }
 
-        YesSteveModelCompat.initializeSpawn(this);
-
         List<String> commands = EquipmentDataLoader.getEquipCommands(0.85f, this);
         for (String cmd : commands) {
             try {
                 Objects.requireNonNull(this.getServer()).getCommands().getDispatcher().execute(
                         cmd,
-                        this.createCommandSourceStack().withSuppressedOutput().withPermission(4)
+                        this.createCommandSourceStackForNameResolution((ServerLevel) this.level()).withSuppressedOutput().withPermission(4)
                 );
             } catch (CommandSyntaxException ignored) {
             }
@@ -5197,8 +5191,8 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     @Override
-    public void awardKillScore(@NotNull Entity entity, int i, @NotNull DamageSource damageSource) {
-        super.awardKillScore(entity, i, damageSource);
+    public void awardKillScore(@NotNull Entity entity, @NotNull DamageSource damageSource) {
+        super.awardKillScore(entity, damageSource);
         if (entity instanceof LivingEntity livingEntity) {
             if (this.level() instanceof ServerLevel serverLevel) {
                 this.awardStoredExperience(livingEntity.getExperienceReward(serverLevel, this));
@@ -5224,17 +5218,17 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     public static boolean canSpawn(EntityType<PlayerNpcEntity> entityType, ServerLevelAccessor level,
-                                   MobSpawnType spawnType, BlockPos position, RandomSource random) {
+                                   EntitySpawnReason spawnType, BlockPos position, RandomSource random) {
         ServerLevel serverLevel = level.getLevel();
         boolean naturalSpawn = PlayerNpcNaturalSpawnCap.isNaturalSpawnType(spawnType);
-        if ((spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION)
+        if ((spawnType == EntitySpawnReason.NATURAL || spawnType == EntitySpawnReason.CHUNK_GENERATION)
                 && !PlayerNpcNaturalSpawnCap.isNaturalSpawningEnabled(serverLevel)) {
             return false;
         }
         if (naturalSpawn && !PlayerNpcNaturalSpawnCap.mayAttemptNaturalSpawn(serverLevel.getServer())) {
             return false;
         }
-        if (spawnType == MobSpawnType.CHUNK_GENERATION
+        if (spawnType == EntitySpawnReason.CHUNK_GENERATION
                 ? !hasConfiguredNames()
                 : !hasAvailableConfiguredName(serverLevel.getServer())) {
             return false;

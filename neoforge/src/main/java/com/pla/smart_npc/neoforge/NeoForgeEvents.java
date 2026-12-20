@@ -38,7 +38,7 @@ public final class NeoForgeEvents {
     }
 
     @net.neoforged.bus.api.SubscribeEvent
-    public static void onNpcGearLoadEvent_onAddReloadListeners(net.neoforged.neoforge.event.AddReloadListenerEvent event) {
+    public static void onNpcGearLoadEvent_onAddReloadListeners(net.neoforged.neoforge.event.AddServerReloadListenersEvent event) {
         var shared=new NpcEvents.AddReloadListenerEvent(event::addListener);
         new com.pla.smart_npc.event.NpcGearLoadEvent().onAddReloadListeners(shared);
     }

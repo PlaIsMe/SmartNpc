@@ -91,7 +91,7 @@ public final class PlayerNpcBlueprintLayoutReader {
         List<BlockState> palette = new ArrayList<>(paletteTag.size());
         for (int i = 0; i < paletteTag.size(); i++) {
             try {
-                palette.add(NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), paletteTag.getCompound(i)));
+                palette.add(NbtUtils.readBlockState(BuiltInRegistries.BLOCK, paletteTag.getCompound(i)));
             } catch (RuntimeException exception) {
                 LOGGER.warn("Blueprint reader replaced invalid palette entry {} with air: {}", i, exception.getMessage());
                 palette.add(Blocks.AIR.defaultBlockState());

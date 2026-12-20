@@ -1,6 +1,5 @@
 package com.pla.smart_npc.util;
 
-import com.google.common.collect.Multimap;
 import com.pla.smart_npc.mixin.RecipeManagerAccessor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.NonNullList;
@@ -13,15 +12,16 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -152,9 +152,6 @@ public final class PlayerNpcCraftingUtil {
         CraftingPlan craftingPlan = plan.get();
         ItemStack crafted = craftingPlan.recipe().assemble(craftingPlan.grid(), serverLevel.registryAccess());
         if (crafted.isEmpty()) {
-            crafted = craftingPlan.recipe().getResultItem(serverLevel.registryAccess()).copy();
-        }
-        if (crafted.isEmpty()) {
             return Optional.empty();
         }
 
@@ -211,34 +208,43 @@ public final class PlayerNpcCraftingUtil {
 
     private static Optional<CraftingPlan> findCraftingPlan(ServerLevel serverLevel, SimpleContainer inventory, ItemLike result, boolean craftingTable) {
         Item targetItem = result.asItem();
-        List<CraftingRecipe> candidates = craftingRecipeIndex(serverLevel).byOutput().getOrDefault(targetItem, List.of());
+        List<CraftingRecipe> candidates = craftingRecipeIndex(serverLevel).candidatesFor(targetItem);
         return findCraftingPlan(serverLevel, inventory, candidates, stack -> stack.is(targetItem), craftingTable);
     }
 
     private static CraftingRecipeIndex craftingRecipeIndex(ServerLevel serverLevel) {
-        RecipeManager manager = serverLevel.getRecipeManager();
-        Multimap<RecipeType<?>, RecipeHolder<?>> recipes =
-                ((RecipeManagerAccessor) manager).smartNpc$getRecipesByType();
+        RecipeManager manager = serverLevel.getServer().getRecipeManager();
+        RecipeMap recipes = ((RecipeManagerAccessor) manager).smartNpc$getRecipes();
         CraftingRecipeIndex cached = CRAFTING_RECIPE_INDEXES.get(manager);
-        // Both datapack apply and replaceRecipes publish a new multimap, including same-size reloads.
+        // Datapack apply publishes a new RecipeMap, including same-size reloads.
         // Checking identity avoids copying/scanning every recipe just to validate the index.
         if (cached != null && cached.recipeSnapshot() == recipes) {
             return cached;
         }
 
-        List<CraftingRecipe> craftingRecipes = manager.getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .map(RecipeHolder::value)
-                .toList();
-        Map<Item, List<CraftingRecipe>> byOutput = new IdentityHashMap<>();
-        for (CraftingRecipe recipe : craftingRecipes) {
-            ItemStack result = recipe.getResultItem(serverLevel.registryAccess());
-            if (!result.isEmpty()) {
-                byOutput.computeIfAbsent(result.getItem(), ignored -> new ArrayList<>()).add(recipe);
+        List<CraftingRecipe> craftingRecipes = new ArrayList<>();
+        Map<Item, List<IndexedCraftingRecipe>> byOutput = new IdentityHashMap<>();
+        List<IndexedCraftingRecipe> dynamicRecipes = new ArrayList<>();
+        for (var holder : recipes.values()) {
+            if (!(holder.value() instanceof CraftingRecipe recipe)) {
+                continue;
+            }
+            IndexedCraftingRecipe indexed = new IndexedCraftingRecipe(craftingRecipes.size(), recipe);
+            craftingRecipes.add(recipe);
+            // Only these exact vanilla classes have input-independent assembly. Subclasses and
+            // custom recipes must keep their normal ingredient-dependent matching/assembly path.
+            if (recipe.getClass() == ShapedRecipe.class || recipe.getClass() == ShapelessRecipe.class) {
+                ItemStack result = recipe.assemble(CraftingInput.EMPTY, serverLevel.registryAccess());
+                if (!result.isEmpty()) {
+                    byOutput.computeIfAbsent(result.getItem(), ignored -> new ArrayList<>()).add(indexed);
+                }
+            } else {
+                dynamicRecipes.add(indexed);
             }
         }
-        // Retain recipe-manager iteration order so alternative recipes keep their precedence.
         byOutput.replaceAll((item, candidates) -> List.copyOf(candidates));
-        CraftingRecipeIndex index = new CraftingRecipeIndex(recipes, craftingRecipes, byOutput);
+        CraftingRecipeIndex index = new CraftingRecipeIndex(
+                recipes, List.copyOf(craftingRecipes), byOutput, List.copyOf(dynamicRecipes), new IdentityHashMap<>());
         CRAFTING_RECIPE_INDEXES.put(manager, index);
         return index;
     }
@@ -262,18 +268,17 @@ public final class PlayerNpcCraftingUtil {
         int width = craftingTable ? 3 : 2;
         int height = craftingTable ? 3 : 2;
         for (CraftingRecipe recipe : candidates) {
-            ItemStack recipeResult = recipe.getResultItem(serverLevel.registryAccess());
-            if (recipeResult.isEmpty()
-                    || !resultMatcher.test(recipeResult)
-                    || recipe.isIncomplete()
-                    || !recipe.canCraftInDimensions(width, height)) {
+            if (recipe.placementInfo().isImpossibleToPlace()
+                    || recipe.placementInfo().slotsToIngredientIndex().size() > width * height
+                    || recipe instanceof ShapedRecipe shaped
+                    && (shaped.getWidth() > width || shaped.getHeight() > height)) {
                 continue;
             }
 
             Optional<CraftingPlan> plan = recipe instanceof ShapedRecipe shapedRecipe
                     ? createShapedPlan(serverLevel, inventory, shapedRecipe, width, height)
                     : createIngredientPlan(serverLevel, inventory, recipe, width, height);
-            if (plan.isPresent()) {
+            if (plan.isPresent() && resultMatcher.test(recipe.assemble(plan.get().grid(), serverLevel.registryAccess()))) {
                 return plan;
             }
         }
@@ -289,14 +294,15 @@ public final class PlayerNpcCraftingUtil {
         int[] inventorySlots = new int[gridWidth * gridHeight];
         Arrays.fill(inventorySlots, -1);
         int[] remainingCounts = copyInventoryCounts(inventory);
-        NonNullList<Ingredient> ingredients = recipe.getIngredients();
+        List<Optional<Ingredient>> ingredients = recipe.getIngredients();
 
         for (int y = 0; y < recipe.getHeight(); y++) {
             for (int x = 0; x < recipe.getWidth(); x++) {
-                Ingredient ingredient = ingredients.get(x + y * recipe.getWidth());
-                if (ingredient.isEmpty()) {
+                Optional<Ingredient> optionalIngredient = ingredients.get(x + y * recipe.getWidth());
+                if (optionalIngredient.isEmpty()) {
                     continue;
                 }
+                Ingredient ingredient = optionalIngredient.get();
 
                 int inventorySlot = findIngredientSlot(inventory, remainingCounts, ingredient);
                 if (inventorySlot < 0) {
@@ -314,7 +320,7 @@ public final class PlayerNpcCraftingUtil {
     }
 
     private static Optional<CraftingPlan> createIngredientPlan(ServerLevel serverLevel, SimpleContainer inventory, CraftingRecipe recipe, int gridWidth, int gridHeight) {
-        NonNullList<Ingredient> ingredients = recipe.getIngredients();
+        List<Ingredient> ingredients = recipe.placementInfo().ingredients();
         if (ingredients.size() > gridWidth * gridHeight) {
             return Optional.empty();
         }
@@ -783,7 +789,7 @@ public final class PlayerNpcCraftingUtil {
             return null;
         }
 
-        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(key.getNamespace(), plankPath));
+        return BuiltInRegistries.ITEM.getValue(ResourceLocation.fromNamespaceAndPath(key.getNamespace(), plankPath));
     }
 
     private static Item getBedForWool(Item wool) {
@@ -793,14 +799,28 @@ public final class PlayerNpcCraftingUtil {
         }
 
         String bedPath = key.getPath().substring(0, key.getPath().length() - "_wool".length()) + "_bed";
-        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(key.getNamespace(), bedPath));
+        return BuiltInRegistries.ITEM.getValue(ResourceLocation.fromNamespaceAndPath(key.getNamespace(), bedPath));
+    }
+
+    private record IndexedCraftingRecipe(int order, CraftingRecipe recipe) {
     }
 
     private record CraftingRecipeIndex(
-            Multimap<RecipeType<?>, RecipeHolder<?>> recipeSnapshot,
+            RecipeMap recipeSnapshot,
             List<CraftingRecipe> recipes,
-            Map<Item, List<CraftingRecipe>> byOutput
+            Map<Item, List<IndexedCraftingRecipe>> byOutput,
+            List<IndexedCraftingRecipe> dynamicRecipes,
+            Map<Item, List<CraftingRecipe>> candidatesByOutput
     ) {
+        private List<CraftingRecipe> candidatesFor(Item targetItem) {
+            return this.candidatesByOutput.computeIfAbsent(targetItem, item -> {
+                List<IndexedCraftingRecipe> candidates = new ArrayList<>(this.byOutput.getOrDefault(item, List.of()));
+                candidates.addAll(this.dynamicRecipes);
+                // Merge only the relevant bucket and custom recipes, preserving original precedence.
+                candidates.sort(Comparator.comparingInt(IndexedCraftingRecipe::order));
+                return candidates.stream().map(IndexedCraftingRecipe::recipe).toList();
+            });
+        }
     }
 
     private record CraftingPlan(CraftingRecipe recipe, CraftingInput grid, int[] inventorySlots) {

@@ -149,7 +149,7 @@ public final class PlacingBlockAi {
         }
 
         if (!InventoryUtils.addItem(this.playerNpc, previous)) {
-            this.playerNpc.spawnAtLocation(previous);
+            this.playerNpc.dropCarriedItem(previous);
         }
     }
 

@@ -30,7 +30,7 @@ public class InventoryViewerScreen extends AbstractContainerScreen<InventoryView
         int left = this.leftPos;
         int top = this.topPos;
 
-        guiGraphics.blit(ARMOR_EDITOR_TEXTURE, left, top, 0, 0, this.imageWidth, InventoryViewerMenu.TOP_PANEL_HEIGHT);
+        guiGraphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, ARMOR_EDITOR_TEXTURE, left, top, 0, 0, this.imageWidth, InventoryViewerMenu.TOP_PANEL_HEIGHT, 256, 256);
         guiGraphics.fill(left, top + InventoryViewerMenu.TOP_PANEL_HEIGHT, left + this.imageWidth, top + this.imageHeight, 0xFFC6C6C6);
         guiGraphics.fill(left, top + this.imageHeight - 1, left + this.imageWidth, top + this.imageHeight, 0xFF555555);
         guiGraphics.fill(left, top + InventoryViewerMenu.TOP_PANEL_HEIGHT, left + 1, top + this.imageHeight, 0xFF555555);

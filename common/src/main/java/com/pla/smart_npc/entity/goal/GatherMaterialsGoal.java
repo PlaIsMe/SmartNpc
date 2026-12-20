@@ -1796,7 +1796,7 @@ public class GatherMaterialsGoal extends Goal implements GatheringGoal {
                 && serverLevel.getBlockState(pos.above()).getCollisionShape(serverLevel, pos.above()).isEmpty()
                 && serverLevel.getFluidState(pos).isEmpty()
                 && serverLevel.getFluidState(pos.above()).isEmpty()
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 
     private boolean canReachStand(ServerLevel serverLevel, BlockPos pos) {
@@ -2081,7 +2081,7 @@ public class GatherMaterialsGoal extends Goal implements GatheringGoal {
 
         for (BlockPos candidate : candidates) {
             if (serverLevel.getBlockState(candidate).isAir()
-                    && serverLevel.getBlockState(candidate.below()).isSolidRender(serverLevel, candidate.below())) {
+                    && serverLevel.getBlockState(candidate.below()).isSolidRender()) {
                 return candidate.immutable();
             }
         }
@@ -2298,7 +2298,7 @@ public class GatherMaterialsGoal extends Goal implements GatheringGoal {
         } else if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, stack);
@@ -2313,7 +2313,7 @@ public class GatherMaterialsGoal extends Goal implements GatheringGoal {
         if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, this.previousMainHand.copy());
@@ -2331,7 +2331,7 @@ public class GatherMaterialsGoal extends Goal implements GatheringGoal {
         if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)) {
             if (!InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-                this.playerNpc.spawnAtLocation(currentMainHand);
+                this.playerNpc.dropCarriedItem(currentMainHand);
             }
         }
 
@@ -2470,7 +2470,7 @@ public class GatherMaterialsGoal extends Goal implements GatheringGoal {
     }
 
     private boolean hasFuel() {
-        return InventoryUtils.hasItem(this.playerNpc, stack -> !stack.isEmpty() && AbstractFurnaceBlockEntity.isFuel(stack));
+        return InventoryUtils.hasItem(this.playerNpc, stack -> !stack.isEmpty() && this.playerNpc.level().fuelValues().isFuel(stack));
     }
 
     private boolean hasNearbyCraftingTable(ServerLevel serverLevel) {

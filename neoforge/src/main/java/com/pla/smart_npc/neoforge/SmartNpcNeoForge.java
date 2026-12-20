@@ -2,12 +2,7 @@ package com.pla.smart_npc.neoforge;
 import com.pla.smart_npc.SmartNpc;
 
 import com.mojang.serialization.MapCodec;
-import com.pla.smart_npc.client.SmartNpcClientItemProperties;
 import com.pla.smart_npc.client.gui.InventoryViewerScreen;
-import com.pla.smart_npc.compat.epicfight.EpicFight;
-import com.pla.smart_npc.compat.epicfight.EpicFightCloneAnimations;
-import com.pla.smart_npc.compat.epicfight.EpicFightSmartNpcPatchedRenderer;
-import com.pla.smart_npc.compat.epicfight.EpicFightSmartNpcPatches;
 import com.pla.smart_npc.config.SmartNpcConfig;
 import com.pla.smart_npc.config.SmartNpcConfigFiles;
 import com.pla.smart_npc.config.SmartNpcCompatConfig;
@@ -27,9 +22,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -59,31 +51,11 @@ public class SmartNpcNeoForge {
         modContainer.registerConfig(ModConfig.Type.COMMON, SmartNpcConfig.SPEC, SmartNpcConfigFiles.COMMON);
         modContainer.registerConfig(ModConfig.Type.COMMON, SmartNpcCompatConfig.SPEC, SmartNpcConfigFiles.COMPATIBILITY);
         modContainer.registerConfig(ModConfig.Type.COMMON, SmartNpcNamesConfig.SPEC, SmartNpcConfigFiles.NAMES);
-        if (ModList.get().isLoaded("epicfight")) {
-            modEventBus.register(EpicFightCloneAnimations.class);
-            modEventBus.register(EpicFightSmartNpcPatches.class);
-            EpicFightSmartNpcPatches.registerPatchHook();
-            if (FMLEnvironment.dist.isClient()) {
-                EpicFightSmartNpcPatchedRenderer.registerRendererHook();
-            }
-        }
 
         if (FMLEnvironment.dist.isClient()) {
             modEventBus.register(SmartNpcModEntityRenderers.class);
-            modEventBus.addListener(this::clientSetup);
             modEventBus.addListener(this::registerScreens);
         }
-        modEventBus.addListener(this::commonSetup);
-    }
-
-    private void commonSetup(final FMLCommonSetupEvent event) {
-        if (ModList.get().isLoaded("epicfight")) {
-            event.enqueueWork(EpicFight::registerArmatures);
-        }
-    }
-
-    private void clientSetup(final FMLClientSetupEvent event) {
-        event.enqueueWork(SmartNpcClientItemProperties::register);
     }
 
     private void registerScreens(final RegisterMenuScreensEvent event) {

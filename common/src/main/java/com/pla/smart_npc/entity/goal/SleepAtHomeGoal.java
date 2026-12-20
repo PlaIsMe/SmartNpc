@@ -10,7 +10,6 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
-import dev.architectury.platform.Platform;
 
 import java.util.EnumSet;
 import java.util.Optional;
@@ -100,7 +99,7 @@ public class SleepAtHomeGoal extends Goal {
             this.startSleepingInBed(serverLevel);
         }
         if (this.playerNpc.isSleeping()) {
-            if (Platform.isModLoaded("epicfight")) EpicFightHooks.keepSleepingState(this.playerNpc);
+            if (EpicFightHooks.isAvailable()) EpicFightHooks.keepSleepingState(this.playerNpc);
         }
         this.sleepTicks--;
     }
@@ -154,7 +153,7 @@ public class SleepAtHomeGoal extends Goal {
         this.playerNpc.yHeadRot = facing.toYRot();
         this.playerNpc.startSleeping(headPos);
         if (this.playerNpc.isSleeping()) {
-            if (Platform.isModLoaded("epicfight")) EpicFightHooks.playSleepingAnimation(this.playerNpc);
+            if (EpicFightHooks.isAvailable()) EpicFightHooks.playSleepingAnimation(this.playerNpc);
         }
     }
 
@@ -162,7 +161,7 @@ public class SleepAtHomeGoal extends Goal {
         if (this.playerNpc.isSleeping()) {
             this.playerNpc.stopSleeping();
         }
-        if (Platform.isModLoaded("epicfight")) EpicFightHooks.stopSleepingAnimation(this.playerNpc);
+        if (EpicFightHooks.isAvailable()) EpicFightHooks.stopSleepingAnimation(this.playerNpc);
     }
 
     private BlockPos findHomeBed(ServerLevel serverLevel) {

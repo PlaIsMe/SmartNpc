@@ -1,10 +1,11 @@
 package com.pla.smart_npc.util;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -26,14 +27,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class PlayerNpcBuildLayoutLoader extends SimpleJsonResourceReloadListener {
+public class PlayerNpcBuildLayoutLoader extends SimpleJsonResourceReloadListener<JsonElement> {
     public static final String FORMAT = "smart_npc:structure_v1";
-    private static final Gson GSON = new Gson();
     private static final Logger LOGGER = LogManager.getLogger();
     private static List<PlayerNpcBuildLayout> layouts = List.of();
 
     public PlayerNpcBuildLayoutLoader() {
-        super(GSON, "builds");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("builds"));
     }
 
     @Override
@@ -181,7 +181,7 @@ public class PlayerNpcBuildLayoutLoader extends SimpleJsonResourceReloadListener
             throw new IllegalArgumentException("invalid block id " + blockName);
         }
 
-        Block parsedBlock = BuiltInRegistries.BLOCK.get(blockId);
+        Block parsedBlock = BuiltInRegistries.BLOCK.getValue(blockId);
         if (parsedBlock == null) {
             throw new IllegalArgumentException("unknown block " + blockName);
         }

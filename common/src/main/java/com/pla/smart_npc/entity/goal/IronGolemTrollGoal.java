@@ -116,7 +116,7 @@ public class IronGolemTrollGoal extends Goal {
         BlockPos center = this.playerNpc.blockPosition();
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-3, 0, -3), center.offset(3, 1, 3))) {
             BlockPos base = pos.immutable();
-            if (serverLevel.getBlockState(base.below()).isSolidRender(serverLevel, base.below())
+            if (serverLevel.getBlockState(base.below()).isSolidRender()
                     && serverLevel.getBlockState(base).isAir()
                     && serverLevel.getBlockState(base.above()).isAir()
                     && serverLevel.getBlockState(base.above(2)).isAir()
@@ -150,7 +150,7 @@ public class IronGolemTrollGoal extends Goal {
 
     private void returnStack(ItemStack stack) {
         if (!stack.isEmpty() && !InventoryUtils.addItem(this.playerNpc, stack)) {
-            this.playerNpc.spawnAtLocation(stack);
+            this.playerNpc.dropCarriedItem(stack);
         }
     }
 }

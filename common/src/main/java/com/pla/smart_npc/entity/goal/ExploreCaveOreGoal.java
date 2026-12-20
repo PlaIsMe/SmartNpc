@@ -731,7 +731,7 @@ public class ExploreCaveOreGoal extends Goal {
 
     private boolean isTreeCanopyColumn(ServerLevel serverLevel, BlockPos feet, BlockPos surfaceTarget) {
         boolean foundTreeBlock = false;
-        int topY = Math.min(surfaceTarget.getY(), serverLevel.getMaxBuildHeight() - 1);
+        int topY = Math.min(surfaceTarget.getY(), serverLevel.getMaxY());
         for (int y = feet.getY() + 1; y <= topY; y++) {
             BlockPos pos = new BlockPos(feet.getX(), y, feet.getZ());
             BlockState state = serverLevel.getBlockState(pos);
@@ -754,7 +754,7 @@ public class ExploreCaveOreGoal extends Goal {
     }
 
     private BlockPos findSurfaceEscapeTarget(ServerLevel serverLevel, BlockPos feet) {
-        int scanTop = Math.min(serverLevel.getMaxBuildHeight() - 3, feet.getY() + SURFACE_ESCAPE_SCAN_UP);
+        int scanTop = Math.min(serverLevel.getMaxY() + 1 - 3, feet.getY() + SURFACE_ESCAPE_SCAN_UP);
         for (int y = feet.getY() + 3; y <= scanTop; y++) {
             BlockPos target = new BlockPos(feet.getX(), y, feet.getZ());
             if (serverLevel.canSeeSky(target.above())) {
@@ -1089,7 +1089,7 @@ public class ExploreCaveOreGoal extends Goal {
             return false;
         }
 
-        return serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below())
+        return serverLevel.getBlockState(pos.below()).isSolidRender()
                 && this.canClearBodySpace(serverLevel, pos)
                 && this.canClearBodySpace(serverLevel, pos.above());
     }
@@ -1758,7 +1758,7 @@ public class ExploreCaveOreGoal extends Goal {
         } else if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, pickaxe);
@@ -1853,7 +1853,7 @@ public class ExploreCaveOreGoal extends Goal {
         if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, this.previousMainHand.copy());

@@ -55,6 +55,12 @@ public final class FakePlayerTextureUtils {
         return getTexture(entity, MinecraftProfileTexture.Type.CAPE);
     }
 
+    public static PlayerSkin getRenderSkin(FakePlayer entity) {
+        PlayerSkin.Model model = getPlayerSkinType(entity.getProfile()) == SkinType.SLIM ? PlayerSkin.Model.SLIM : PlayerSkin.Model.WIDE;
+        return new PlayerSkin(getPlayerSkin(entity), null, getPlayerCape(entity).orElse(null),
+                getTexture(entity, MinecraftProfileTexture.Type.ELYTRA).orElse(null), model, false);
+    }
+
     private static Optional<ResourceLocation> getTexture(FakePlayer entity, MinecraftProfileTexture.Type type) {
         if (entity.isTextureAvailable(type)) {
             return Optional.ofNullable(entity.getTexture(type));
@@ -83,8 +89,8 @@ public final class FakePlayerTextureUtils {
     }
 
     private static Optional<PlayerSkin> getResolvedSkin(GameProfile profile) {
-        CompletableFuture<PlayerSkin> lookup = Minecraft.getInstance().getSkinManager().getOrLoad(profile);
-        return Optional.ofNullable(lookup.getNow(null));
+        CompletableFuture<Optional<PlayerSkin>> lookup = Minecraft.getInstance().getSkinManager().getOrLoad(profile);
+        return lookup.getNow(Optional.empty());
     }
 
     private static boolean isComplete(GameProfile profile) {

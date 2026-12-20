@@ -19,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
-import dev.architectury.platform.Platform;
 
 import java.util.EnumSet;
 
@@ -112,7 +111,7 @@ public class EatHealingFoodGoal extends Goal {
         this.playerNpc.setCurrentAiState("ai.player_npc.eating");
         this.playerNpc.setMainHandItemForAi(this.foodStack);
         this.playerNpc.startUsingItem(InteractionHand.MAIN_HAND);
-        if (Platform.isModLoaded("epicfight")) {
+        if (EpicFightHooks.isAvailable()) {
             EpicFightHooks.playEatingAnimation(this.playerNpc);
         }
         this.updateEatingMovement();
@@ -125,7 +124,7 @@ public class EatHealingFoodGoal extends Goal {
         }
         boolean shouldApplyCooldown = this.usingTemporaryFood || this.finishedEating;
         this.playerNpc.stopUsingItem();
-        if (Platform.isModLoaded("epicfight")) {
+        if (EpicFightHooks.isAvailable()) {
             EpicFightHooks.stopEatingAnimation(this.playerNpc);
         }
         if (this.usingTemporaryFood) {
@@ -168,12 +167,12 @@ public class EatHealingFoodGoal extends Goal {
             this.stop();
             return;
         }
-        if (Platform.isModLoaded("epicfight")) {
+        if (EpicFightHooks.isAvailable()) {
             EpicFightHooks.keepEatingAnimation(this.playerNpc);
         }
 
         if (this.eatTicks % 8 == 0) {
-            this.playerNpc.level().playSound(null, this.playerNpc.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.HOSTILE, 0.8F, 1.0F);
+            this.playerNpc.level().playSound(null, this.playerNpc.blockPosition(), SoundEvents.GENERIC_EAT.value(), SoundSource.HOSTILE, 0.8F, 1.0F);
         }
 
         this.updateEatingMovement();
@@ -250,7 +249,7 @@ public class EatHealingFoodGoal extends Goal {
     private void giveOrDrop(ItemStack stack) {
         ItemStack remainder = InventoryUtils.addItemAndReturnRemainder(this.playerNpc, stack);
         if (!remainder.isEmpty()) {
-            this.playerNpc.spawnAtLocation(remainder);
+            this.playerNpc.dropCarriedItem(remainder);
         }
     }
 

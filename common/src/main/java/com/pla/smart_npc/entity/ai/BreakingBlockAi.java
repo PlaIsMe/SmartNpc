@@ -13,7 +13,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
-import dev.architectury.platform.Platform;
 
 import java.util.function.Predicate;
 
@@ -127,7 +126,7 @@ public final class BreakingBlockAi {
         this.sneakingAi.tickHeldSneak();
         this.breakTicks++;
 
-        if (Platform.isModLoaded("epicfight")) {
+        if (EpicFightHooks.isAvailable()) {
             EpicFightHooks.keepDiggingState(this.playerNpc);
         }
         this.tickMiningSwing();
@@ -252,7 +251,7 @@ public final class BreakingBlockAi {
         this.paused = true;
         this.playerNpc.clearBlockBreakProgress(this.targetPos);
         this.sneakingAi.stopSneaking();
-        if (Platform.isModLoaded("epicfight")) {
+        if (EpicFightHooks.isAvailable()) {
             EpicFightHooks.stopDiggingAnimation(this.playerNpc);
         }
     }
@@ -267,7 +266,7 @@ public final class BreakingBlockAi {
         this.detail = "breaking block";
         this.toolDetail = "";
         this.paused = false;
-        if (Platform.isModLoaded("epicfight")) {
+        if (EpicFightHooks.isAvailable()) {
             EpicFightHooks.stopDiggingAnimation(this.playerNpc);
         }
     }
@@ -332,7 +331,7 @@ public final class BreakingBlockAi {
 
         this.playerNpc.triggerMainHandAttackAnimation();
 
-        if (Platform.isModLoaded("epicfight")) {
+        if (EpicFightHooks.isAvailable()) {
             EpicFightHooks.playDiggingAnimation(this.playerNpc);
         }
     }

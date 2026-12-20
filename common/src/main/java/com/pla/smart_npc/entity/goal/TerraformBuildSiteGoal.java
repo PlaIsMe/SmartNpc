@@ -39,7 +39,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import dev.architectury.platform.Platform;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -1098,15 +1097,15 @@ public class TerraformBuildSiteGoal extends Goal {
     }
 
     private void keepEpicFightDiggingAnimation() {
-        if (Platform.isModLoaded("epicfight")) EpicFightHooks.keepDiggingState(this.playerNpc);
+        if (EpicFightHooks.isAvailable()) EpicFightHooks.keepDiggingState(this.playerNpc);
     }
 
     private void playEpicFightDiggingAnimation() {
-        if (Platform.isModLoaded("epicfight")) EpicFightHooks.playDiggingAnimation(this.playerNpc);
+        if (EpicFightHooks.isAvailable()) EpicFightHooks.playDiggingAnimation(this.playerNpc);
     }
 
     private void stopEpicFightDiggingAnimation() {
-        if (Platform.isModLoaded("epicfight")) EpicFightHooks.stopDiggingAnimation(this.playerNpc);
+        if (EpicFightHooks.isAvailable()) EpicFightHooks.stopDiggingAnimation(this.playerNpc);
     }
 
     private void clearScaffoldPlacement() {
@@ -1418,8 +1417,8 @@ public class TerraformBuildSiteGoal extends Goal {
 
         BlockPos current = this.playerNpc.blockPosition();
         List<BlockPos> candidates = new ArrayList<>();
-        int minY = Math.max(serverLevel.getMinBuildHeight(), current.getY() - 2);
-        int maxY = Math.min(serverLevel.getMaxBuildHeight() - 2, current.getY() + 2);
+        int minY = Math.max(serverLevel.getMinY(), current.getY() - 2);
+        int maxY = Math.min(serverLevel.getMaxY() + 1 - 2, current.getY() + 2);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 for (int y = minY; y <= maxY; y++) {
@@ -1933,7 +1932,7 @@ public class TerraformBuildSiteGoal extends Goal {
     private static boolean isGoodFloorBlock(ServerLevel serverLevel, BlockPos pos, BlockState state) {
         return !state.isAir()
                 && state.getFluidState().isEmpty()
-                && (state.isFaceSturdy(serverLevel, pos, Direction.UP) || state.isSolidRender(serverLevel, pos))
+                && (state.isFaceSturdy(serverLevel, pos, Direction.UP) || state.isSolidRender())
                 && !state.is(Blocks.BEDROCK);
     }
 
@@ -2347,7 +2346,7 @@ public class TerraformBuildSiteGoal extends Goal {
         } else if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, stack);
@@ -2362,7 +2361,7 @@ public class TerraformBuildSiteGoal extends Goal {
         if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, this.previousMainHand.copy());
@@ -2380,7 +2379,7 @@ public class TerraformBuildSiteGoal extends Goal {
         if (!currentMainHand.isEmpty()
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, this.previousMainHand.copy());

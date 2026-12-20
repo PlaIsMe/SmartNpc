@@ -977,7 +977,7 @@ public class ManageHomeBaseGoal extends Goal {
                 && serverLevel.getWorldBorder().isWithinBounds(pos)
                 && !this.isInsideBuildFootprint(pos)
                 && PlayerNpcHomeUtil.isReplaceableForNpcBuild(serverLevel, pos)
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 
     private boolean isInsideBuildSiteCraftingTableSearchArea(BlockPos pos) {
@@ -1033,7 +1033,7 @@ public class ManageHomeBaseGoal extends Goal {
                 && serverLevel.getWorldBorder().isWithinBounds(pos)
                 && serverLevel.getBlockState(pos).isAir()
                 && serverLevel.getBlockState(pos.above()).isAir()
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 
     private boolean isAtCraftingTableStand() {
@@ -1112,7 +1112,7 @@ public class ManageHomeBaseGoal extends Goal {
                 && serverLevel.getWorldBorder().isWithinBounds(pos)
                 && serverLevel.hasChunkAt(pos)
                 && PlayerNpcHomeUtil.isReplaceableForNpcBuild(serverLevel, pos)
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below())
+                && serverLevel.getBlockState(pos.below()).isSolidRender()
                 && !PlayerNpcHomeUtil.isInsideBuildFootprint(this.playerNpc, pos)
                 && !FarmAi.isProtectedFarmBlock(this.playerNpc, pos)
                 && !FarmAi.isInsideOwnedFarmWorkOrEntranceFootprint(this.playerNpc, pos);
@@ -1145,7 +1145,7 @@ public class ManageHomeBaseGoal extends Goal {
     private boolean canPlaceUtilityAt(ServerLevel serverLevel, BlockPos pos) {
         return PlayerNpcHomeUtil.isInside(this.homeArea, pos)
                 && PlayerNpcHomeUtil.isReplaceableForNpcBuild(serverLevel, pos)
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 
     private BlockPos findBlock(ServerLevel serverLevel, Block block) {
@@ -1226,7 +1226,7 @@ public class ManageHomeBaseGoal extends Goal {
 
     private void returnStack(ItemStack stack) {
         if (!stack.isEmpty() && !InventoryUtils.addItem(this.playerNpc, stack)) {
-            this.playerNpc.spawnAtLocation(stack);
+            this.playerNpc.dropCarriedItem(stack);
         }
     }
 
@@ -1248,7 +1248,7 @@ public class ManageHomeBaseGoal extends Goal {
                 && this.returnTemporaryMainHandOnRestore
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         ItemStack held = stack.copy();
@@ -1266,7 +1266,7 @@ public class ManageHomeBaseGoal extends Goal {
                 && this.returnTemporaryMainHandOnRestore
                 && !ItemStack.isSameItemSameComponents(currentMainHand, this.previousMainHand)
                 && !InventoryUtils.addItem(this.playerNpc, currentMainHand)) {
-            this.playerNpc.spawnAtLocation(currentMainHand);
+            this.playerNpc.dropCarriedItem(currentMainHand);
         }
 
         this.playerNpc.setItemSlot(EquipmentSlot.MAINHAND, this.previousMainHand.copy());

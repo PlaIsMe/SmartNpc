@@ -160,7 +160,7 @@ public final class AiWorldInteractions {
     }
     void augment(PlayerNpcEntity npc, Entity speaker, JsonObject context) {
         JsonObject world = context.getAsJsonObject("world");
-        Biome.Precipitation precipitation = npc.level().getBiome(npc.blockPosition()).value().getPrecipitationAt(npc.blockPosition());
+        Biome.Precipitation precipitation = npc.level().getBiome(npc.blockPosition()).value().getPrecipitationAt(npc.blockPosition(), npc.level().getSeaLevel());
         boolean exposed = npc.level().canSeeSky(npc.blockPosition());
         String weather = npc.level().isRaining() && precipitation != Biome.Precipitation.NONE
                 ? precipitation == Biome.Precipitation.SNOW ? "snow" : "rain" : "clear";

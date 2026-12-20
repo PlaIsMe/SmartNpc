@@ -1,12 +1,15 @@
 package com.pla.smart_npc.entity.ai;
 
+import com.pla.smart_npc.util.SmartNpcItemUtil;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.util.InventoryUtils;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.TieredItem;
+import com.pla.smart_npc.platform.NpcPlatform;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public final class WeaponAi {
     private final PlayerNpcEntity playerNpc;
@@ -144,7 +147,7 @@ public final class WeaponAi {
             this.playerNpc.setOffWeaponItem(stack);
         } else if (!this.playerNpc.promoteMainWeaponItem(stack)
                 && !InventoryUtils.addItem(this.playerNpc.getInventory(), stack.copy())) {
-            this.playerNpc.spawnAtLocation(stack.copy());
+            this.playerNpc.dropCarriedItem(stack.copy());
         }
         this.currentMainHandSource = MainHandSource.NONE;
     }
@@ -178,7 +181,7 @@ public final class WeaponAi {
     }
 
     private static double tierBonus(ItemStack stack) {
-        return stack.getItem() instanceof TieredItem tieredItem ? tieredItem.getTier().getAttackDamageBonus() * 0.25D : 0.0D;
+        return SmartNpcItemUtil.attackDamage(stack) * 0.25D;
     }
 
     private enum MainHandSource {

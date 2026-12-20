@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.ai;
 
+import com.pla.smart_npc.compat.EpicFightHooks;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,7 +15,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
-import dev.architectury.platform.Platform;
 
 /** Vanilla damage keeps enchantments, armor, hurt immunity, and held-weapon durability. */
 public final class VanillaMeleeAttackAi {
@@ -54,7 +54,7 @@ public final class VanillaMeleeAttackAi {
     }
 
     public static boolean attack(PlayerNpcEntity npc, LivingEntity target, boolean critical) {
-        if (Platform.isModLoaded("epicfight") || !(npc.level() instanceof ServerLevel serverLevel)
+        if (EpicFightHooks.isAvailable() || !(npc.level() instanceof ServerLevel serverLevel)
                 || !npc.isAlive() || npc.isNoAi() || npc.isPassenger() || npc.isHealing() || npc.isUsingItem()
                 || npc.hasInterest(PlayerNpcInterest.CAUTIOUS)
                 || target instanceof Player player && (player.isCreative() || player.isSpectator())
@@ -66,7 +66,7 @@ public final class VanillaMeleeAttackAi {
         boolean modified = critical && damage != null;
         if (critical && target.isBlocking() && target.getUseItem().getItem() instanceof ShieldItem) {
             if (target instanceof Player player) {
-                player.disableShield();
+                player.disableShield(player.getUseItem());
             } else {
                 if (target instanceof PlayerNpcEntity otherNpc) {
                     otherNpc.setShieldGuardCooldown(Math.max(otherNpc.getShieldGuardCooldown(), SHIELD_DISABLE_TICKS));
@@ -82,7 +82,7 @@ public final class VanillaMeleeAttackAi {
         }
         boolean hit;
         try {
-            hit = npc.doHurtTarget(target);
+            hit = npc.doHurtTarget(serverLevel, target);
         } finally {
             if (modified) {
                 damage.removeModifier(CRITICAL_DAMAGE_ID);

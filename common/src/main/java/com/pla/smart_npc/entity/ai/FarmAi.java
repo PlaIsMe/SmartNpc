@@ -635,7 +635,7 @@ public final class FarmAi {
         if (facing == null
                 || !state.hasProperty(FenceGateBlock.FACING)
                 || state.getValue(FenceGateBlock.FACING) != facing
-                || !serverLevel.getBlockState(plan.gatePos().below()).isSolidRender(serverLevel, plan.gatePos().below())) {
+                || !serverLevel.getBlockState(plan.gatePos().below()).isSolidRender()) {
             return false;
         }
         Direction firstSide = facing.getClockWise();
@@ -722,12 +722,12 @@ public final class FarmAi {
             }
         }
         for (BlockPos fence : plan.fencePositions()) {
-            if (!serverLevel.getBlockState(fence.below()).isSolidRender(serverLevel, fence.below())
+            if (!serverLevel.getBlockState(fence.below()).isSolidRender()
                     || !canClearSurfaceAt(serverLevel, fence)) {
                 return false;
             }
         }
-        return serverLevel.getBlockState(plan.gatePos().below()).isSolidRender(serverLevel, plan.gatePos().below())
+        return serverLevel.getBlockState(plan.gatePos().below()).isSolidRender()
                 && canClearSurfaceAt(serverLevel, plan.gatePos())
                 && hasReachableEntry(playerNpc, serverLevel, plan);
     }

@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ArmorItem;
+import com.pla.smart_npc.util.SmartNpcItemUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -155,7 +156,7 @@ public class CraftIronGearGoal extends Goal {
 
         ItemStack previous = this.playerNpc.getItemBySlot(slot);
         if (!previous.isEmpty() && !InventoryUtils.addItem(this.playerNpc, previous.copy())) {
-            this.playerNpc.spawnAtLocation(previous.copy());
+            this.playerNpc.dropCarriedItem(previous.copy());
         }
         ItemStack equipped = crafted.copy();
         equipped.setCount(1);
@@ -193,7 +194,8 @@ public class CraftIronGearGoal extends Goal {
             return true;
         }
 
-        return newArmor.getDefense() + newArmor.getToughness() > currentArmor.getDefense() + currentArmor.getToughness();
+        return SmartNpcItemUtil.armor(item.getDefaultInstance()) + SmartNpcItemUtil.toughness(item.getDefaultInstance())
+                > SmartNpcItemUtil.armor(currentStack) + SmartNpcItemUtil.toughness(currentStack);
     }
 
     private int countMaterial(ItemLike material) {

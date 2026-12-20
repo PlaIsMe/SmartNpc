@@ -332,7 +332,7 @@ public class GatherMissingBuildMaterialGoal extends Goal implements GatheringGoa
 
         this.playerNpc.swing(InteractionHand.MAIN_HAND, true);
         this.playerNpc.triggerMainHandAttackAnimation();
-        this.playerNpc.doHurtTarget(this.sheepTarget);
+        if (this.playerNpc.level() instanceof ServerLevel attackLevel) this.playerNpc.doHurtTarget(attackLevel, this.sheepTarget);
         int interval = this.playerNpc.getMainHandItem().isEmpty()
                 ? UNARMED_SHEEP_ATTACK_INTERVAL_TICKS
                 : VanillaMeleeAttackAi.weaponAttackIntervalTicks(this.playerNpc.getMainHandItem());

@@ -2517,11 +2517,11 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
         }
         int playerY = playerNpc.blockPosition().getY();
         int minY = Math.max(
-                serverLevel.getMinBuildHeight() + 1,
+                serverLevel.getMinY() + 1,
                 Math.min(playerY, side.getY()) - STAND_SCAN_BELOW_TARGET
         );
         int maxY = Math.min(
-                serverLevel.getMaxBuildHeight() - 2,
+                serverLevel.getMaxY() + 1 - 2,
                 Math.max(playerY, side.getY()) + STAND_SCAN_ABOVE_TARGET
         );
         for (int y = maxY; y >= minY; y--) {

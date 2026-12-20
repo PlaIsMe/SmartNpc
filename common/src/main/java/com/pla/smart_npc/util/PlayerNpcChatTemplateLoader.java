@@ -1,6 +1,5 @@
 package com.pla.smart_npc.util;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.pla.smart_npc.SmartNpc;
@@ -8,6 +7,8 @@ import com.pla.smart_npc.config.SmartNpcConfig;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -25,7 +26,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Loads selector-aware Player NPC chat from data/smart_npc/chat/&lt;locale&gt;/&lt;event&gt;.json. */
-public class PlayerNpcChatTemplateLoader extends SimpleJsonResourceReloadListener {
+public class PlayerNpcChatTemplateLoader extends SimpleJsonResourceReloadListener<JsonElement> {
     public static final String CALL_HELP = "call_help";
     public static final String TEAMUP_REQUEST = "teamup_request";
     public static final String WARN_DEATH = "warn_death";
@@ -59,11 +60,10 @@ public class PlayerNpcChatTemplateLoader extends SimpleJsonResourceReloadListene
             THROW_TRASH, TEAMUP_ACCEPT, JOINED_GAME, LEAVING_GAME, HURT_REACTION,
             LOW_HEALTH, CHEST_LOOT, CHEST_EMPTY, OWNED_CHEST_OPENED, OWNED_CHEST_BROKEN
     );
-    private static final Gson GSON = new Gson();
     private static volatile Map<String, Map<String, List<ChatEntry>>> entriesByLocale = Map.of();
 
     public PlayerNpcChatTemplateLoader() {
-        super(GSON, "chat");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("chat"));
     }
 
     @Override

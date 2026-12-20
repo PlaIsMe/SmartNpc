@@ -141,7 +141,7 @@ public class FillWaterBucketGoal extends Goal {
         ItemStack filledStack = new ItemStack(this.filledBucket);
         ItemStack remainder = InventoryUtils.addItemAndReturnRemainder(this.mob, filledStack);
         if (!remainder.isEmpty()) {
-            this.mob.spawnAtLocation(remainder);
+            if (mob.level() instanceof ServerLevel dropLevel) mob.spawnAtLocation(dropLevel, remainder);
         }
         serverLevel.playSound(null, this.fluidPos, SoundEvents.BUCKET_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
         this.stop();

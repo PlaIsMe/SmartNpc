@@ -659,7 +659,7 @@ public class ReturnHomeGoal extends Goal {
                 && serverLevel.getBlockState(feet).getFluidState().isEmpty()
                 && serverLevel.getBlockState(head).canBeReplaced()
                 && serverLevel.getBlockState(head).getFluidState().isEmpty()
-                && serverLevel.getBlockState(floor).isSolidRender(serverLevel, floor);
+                && serverLevel.getBlockState(floor).isSolidRender();
     }
 
     private boolean hasReachedHomeCenter() {
@@ -997,7 +997,7 @@ public class ReturnHomeGoal extends Goal {
     }
 
     private boolean isFuel(ItemStack stack) {
-        return !stack.isEmpty() && AbstractFurnaceBlockEntity.isFuel(stack);
+        return !stack.isEmpty() && this.playerNpc.level().fuelValues().isFuel(stack);
     }
 
     private BlockPos findBlock(ServerLevel serverLevel, PlayerNpcHomeUtil.HomeArea homeArea, Block block) {

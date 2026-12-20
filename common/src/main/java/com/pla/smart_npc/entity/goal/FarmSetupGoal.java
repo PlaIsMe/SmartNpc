@@ -39,7 +39,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import dev.architectury.platform.Platform;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -511,7 +510,7 @@ public final class FarmSetupGoal extends Goal {
         this.restoreActionItem();
         this.placingBlockAi.resetDelay();
         if (this.playerNpc.isEpicFightDigging()) {
-            if (Platform.isModLoaded("epicfight")) EpicFightHooks.stopDiggingAnimation(this.playerNpc);
+            if (EpicFightHooks.isAvailable()) EpicFightHooks.stopDiggingAnimation(this.playerNpc);
         }
         this.playerNpc.getNavigation().stop();
         this.playerNpc.setCurrentAiState(PlayerNpcEntity.AI_IDLE);
@@ -1519,7 +1518,7 @@ public final class FarmSetupGoal extends Goal {
                 || !(fence.getItem() instanceof BlockItem blockItem)
                 || !(blockItem.getBlock() instanceof FenceBlock)
                 || !serverLevel.getBlockState(this.targetPos).canBeReplaced()
-                || !serverLevel.getBlockState(this.targetPos.below()).isSolidRender(serverLevel, this.targetPos.below())) {
+                || !serverLevel.getBlockState(this.targetPos.below()).isSolidRender()) {
             this.returnStack(fence);
             return false;
         }
@@ -1542,7 +1541,7 @@ public final class FarmSetupGoal extends Goal {
                 || !(gate.getItem() instanceof BlockItem blockItem)
                 || !(blockItem.getBlock() instanceof FenceGateBlock gateBlock)
                 || !serverLevel.getBlockState(this.targetPos).canBeReplaced()
-                || !serverLevel.getBlockState(this.targetPos.below()).isSolidRender(serverLevel, this.targetPos.below())) {
+                || !serverLevel.getBlockState(this.targetPos.below()).isSolidRender()) {
             this.returnStack(gate);
             return false;
         }
@@ -1564,7 +1563,7 @@ public final class FarmSetupGoal extends Goal {
                 || facing == null
                 || !this.gateSidesReady(serverLevel)
                 || !serverLevel.getBlockState(this.plan.gatePos().below())
-                .isSolidRender(serverLevel, this.plan.gatePos().below())) {
+                .isSolidRender()) {
             return false;
         }
         BlockState repaired = state
@@ -2004,7 +2003,7 @@ public final class FarmSetupGoal extends Goal {
         }
         ItemStack remainder = InventoryUtils.addItemAndReturnRemainder(this.playerNpc, stack);
         if (!remainder.isEmpty()) {
-            this.playerNpc.spawnAtLocation(remainder);
+            this.playerNpc.dropCarriedItem(remainder);
         }
     }
 

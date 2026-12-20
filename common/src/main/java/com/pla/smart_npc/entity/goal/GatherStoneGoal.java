@@ -864,7 +864,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
             return false;
         }
 
-        return serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below())
+        return serverLevel.getBlockState(pos.below()).isSolidRender()
                 && canClearBodySpace(serverLevel, pos)
                 && canClearBodySpace(serverLevel, pos.above());
     }

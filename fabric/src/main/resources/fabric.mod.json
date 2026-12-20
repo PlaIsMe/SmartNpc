@@ -23,15 +23,14 @@
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
-    "minecraft": "1.21.1",
+    "minecraft": "${minecraft_version}",
     "java": ">=21",
     "fabric-api": "*",
     "architectury": ">=${architectury_version}",
     "forgeconfigapiport": ">=${config_port_version}"
   },
   "suggests": {
-    "bettercombat": "*",
-    "yes_steve_model": "2.6.5-fabric+mc1.21.1"
+    "bettercombat": "*"
   },
   "accessWidener": "smart_npc.accesswidener"
 }

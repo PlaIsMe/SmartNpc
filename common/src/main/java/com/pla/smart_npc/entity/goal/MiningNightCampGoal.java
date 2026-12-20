@@ -1187,7 +1187,7 @@ public class MiningNightCampGoal extends Goal {
                 && !this.isInsideOwnedFarmFurnaceExclusion(pos)
                 && serverLevel.getBlockState(pos).canBeReplaced()
                 && serverLevel.getFluidState(pos).isEmpty()
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below())
+                && serverLevel.getBlockState(pos.below()).isSolidRender()
                 && this.placingBlockAi.canPlaceWithoutClipping(serverLevel, pos, furnaceState);
     }
 
@@ -1564,7 +1564,7 @@ public class MiningNightCampGoal extends Goal {
                 .orElse(false)) {
             return false;
         }
-        return serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below())
+        return serverLevel.getBlockState(pos.below()).isSolidRender()
                 && serverLevel.getFluidState(pos).isEmpty()
                 && serverLevel.getFluidState(pos.above()).isEmpty()
                 && serverLevel.getBlockEntity(pos) == null
@@ -2202,7 +2202,7 @@ public class MiningNightCampGoal extends Goal {
         }
         ItemStack remaining = this.playerNpc.getInventory().addItem(stack.copy());
         if (!remaining.isEmpty()) {
-            this.playerNpc.spawnAtLocation(remaining);
+            this.playerNpc.dropCarriedItem(remaining);
         }
     }
 

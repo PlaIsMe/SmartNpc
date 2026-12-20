@@ -21,9 +21,9 @@ public abstract class CameraMixin {
     @Shadow
     protected abstract void setRotation(float yRot, float xRot);
 
-    @ModifyConstant(method = "setup", constant = @Constant(doubleValue = 4.0D))
-    private double player_npc$inspectatorCameraDistance(double vanillaDistance) {
-        return SmartNpcInspectorOverlay.getInspectatorCameraDistance(vanillaDistance);
+    @ModifyConstant(method = "setup", constant = @Constant(floatValue = 4.0F))
+    private float player_npc$inspectatorCameraDistance(float vanillaDistance) {
+        return (float) SmartNpcInspectorOverlay.getInspectatorCameraDistance(vanillaDistance);
     }
 
     @Inject(method = "setup", at = @At("TAIL"))

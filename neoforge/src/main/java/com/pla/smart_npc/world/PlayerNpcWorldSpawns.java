@@ -26,7 +26,7 @@ public final class PlayerNpcWorldSpawns {
                                  SmartNpcConfig.SpawnConfig spawnConfig) {
 
         if (spawnConfig.weight() <= 0) return;
-        EntityType<?> rawType = BuiltInRegistries.ENTITY_TYPE.get(entityId);
+        EntityType<?> rawType = BuiltInRegistries.ENTITY_TYPE.getValue(entityId);
         if (rawType == null) {
             LOGGER.warn("Spawn config refers to missing entity type: {}", entityId);
             return;

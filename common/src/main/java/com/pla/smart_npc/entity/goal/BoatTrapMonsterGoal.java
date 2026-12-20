@@ -68,12 +68,13 @@ public class BoatTrapMonsterGoal extends Goal {
             return;
         }
 
-        Boat boat = new Boat(serverLevel, this.target.getX(), this.target.getY(), this.target.getZ());
+        Boat boat = net.minecraft.world.entity.EntityType.OAK_BOAT.create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        if (boat == null) return;
+        boat.setPos(this.target.position());
         boat.setYRot(this.target.getYRot());
-        boat.setVariant(Boat.Type.OAK);
         if (!serverLevel.noCollision(boat, boat.getBoundingBox())) {
             if (!InventoryUtils.addItem(this.playerNpc, boatStack)) {
-                this.playerNpc.spawnAtLocation(boatStack);
+                this.playerNpc.dropCarriedItem(boatStack);
             }
             this.target = null;
             return;

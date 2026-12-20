@@ -8,15 +8,15 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.FishingHookRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 
-public class PlayerNpcFishingBobberRenderer extends EntityRenderer<PlayerNpcFishingBobberEntity> {
+public class PlayerNpcFishingBobberRenderer extends EntityRenderer<PlayerNpcFishingBobberEntity, FishingHookRenderState> {
     private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/fishing_hook.png");
     private static final RenderType RENDER_TYPE = RenderType.entityCutout(TEXTURE_LOCATION);
 
@@ -25,16 +25,15 @@ public class PlayerNpcFishingBobberRenderer extends EntityRenderer<PlayerNpcFish
     }
 
     @Override
-    public void render(@NotNull PlayerNpcFishingBobberEntity entity, float entityYaw, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
-        PlayerNpcEntity angler = entity.getAngler();
-        if (angler == null) {
+    public void render(FishingHookRenderState state, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        if (state.lineOriginOffset == null) {
             return;
         }
 
         poseStack.pushPose();
         poseStack.pushPose();
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        // In 1.21.1 the camera orientation already faces the quad toward the viewer.
+        // The camera orientation already faces the quad toward the viewer.
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
         PoseStack.Pose pose = poseStack.last();
         VertexConsumer hookConsumer = buffer.getBuffer(RENDER_TYPE);
@@ -44,13 +43,9 @@ public class PlayerNpcFishingBobberRenderer extends EntityRenderer<PlayerNpcFish
         vertex(hookConsumer, pose, packedLight, 0.0F, 1, 0, 0);
         poseStack.popPose();
 
-        Vec3 handPosition = getHandPosition(angler, entity.getCastHand(), partialTicks);
-        double bobberX = Mth.lerp((double) partialTicks, entity.xo, entity.getX());
-        double bobberY = Mth.lerp((double) partialTicks, entity.yo, entity.getY()) + 0.25D;
-        double bobberZ = Mth.lerp((double) partialTicks, entity.zo, entity.getZ());
-        float xOffset = (float) (handPosition.x - bobberX);
-        float yOffset = (float) (handPosition.y - bobberY) + (angler.isCrouching() ? -0.1875F : 0.0F);
-        float zOffset = (float) (handPosition.z - bobberZ);
+        float xOffset = (float) state.lineOriginOffset.x;
+        float yOffset = (float) state.lineOriginOffset.y;
+        float zOffset = (float) state.lineOriginOffset.z;
         VertexConsumer lineConsumer = buffer.getBuffer(RenderType.lineStrip());
         PoseStack.Pose linePose = poseStack.last();
 
@@ -59,7 +54,7 @@ public class PlayerNpcFishingBobberRenderer extends EntityRenderer<PlayerNpcFish
         }
 
         poseStack.popPose();
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        super.render(state, poseStack, buffer, packedLight);
     }
 
     private static Vec3 getHandPosition(PlayerNpcEntity angler, InteractionHand hand, float partialTicks) {
@@ -112,7 +107,17 @@ public class PlayerNpcFishingBobberRenderer extends EntityRenderer<PlayerNpcFish
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull PlayerNpcFishingBobberEntity entity) {
-        return TEXTURE_LOCATION;
+    public FishingHookRenderState createRenderState() {
+        return new FishingHookRenderState();
+    }
+
+    @Override
+    public void extractRenderState(PlayerNpcFishingBobberEntity entity, FishingHookRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        PlayerNpcEntity angler = entity.getAngler();
+        state.lineOriginOffset = angler == null ? null
+                : getHandPosition(angler, entity.getCastHand(), partialTick)
+                        .subtract(entity.getPosition(partialTick))
+                        .add(0, angler.isCrouching() ? -0.4375 : -0.25, 0);
     }
 }

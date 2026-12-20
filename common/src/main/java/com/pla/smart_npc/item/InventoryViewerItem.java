@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -23,8 +22,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class InventoryViewerItem extends Item {
-    public InventoryViewerItem() {
-        super(new Properties().stacksTo(1));
+    public InventoryViewerItem(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     @Override
@@ -39,7 +38,7 @@ public class InventoryViewerItem extends Item {
                 player.displayClientMessage(Component.translatable("message.player_npc.inspector.unsupported")
                         .withStyle(ChatFormatting.GRAY), true);
             }
-            return InteractionResult.sidedSuccess(player.level().isClientSide());
+            return player.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
 
         if (player instanceof ServerPlayer serverPlayer) {
@@ -58,11 +57,11 @@ public class InventoryViewerItem extends Item {
             );
         }
 
-        return InteractionResult.sidedSuccess(player.level().isClientSide());
+        return player.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
+    public @NotNull InteractionResult use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer serverPlayer) {
             boolean overall = player.isShiftKeyDown();
@@ -77,7 +76,7 @@ public class InventoryViewerItem extends Item {
                             : PlayerNpcInspectorPacket.clear()
             );
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }
 
     @Override

@@ -12,17 +12,14 @@ dependencies {
     modImplementation "dev.architectury:architectury-neoforge:${rootProject.architectury_version}"
     // Forge resolves the nested API without a separate player download.
     include "dev.architectury:architectury-neoforge:${rootProject.architectury_version}"
-    modCompileOnly 'maven.modrinth:yes-steve-model:HZWaR0LY'
-    modCompileOnly 'curse.maven:epic-fight-mod-405076:8175609'
-    modCompileOnly 'curse.maven:cloth-config-348521:5729127'
-    modCompileOnly 'curse.maven:playeranimator-658587:7389814'
-    modCompileOnly 'curse.maven:better-combat-by-daedelus-639842:8430183'
     include 'io.github.llamalad7:mixinextras-neoforge:0.5.0'
     implementation 'io.github.llamalad7:mixinextras-common:0.5.0'
     implementation 'io.github.llamalad7:mixinextras-neoforge:0.5.0'
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowCommon(project(path: ':common', configuration: 'transformProductionNeoForge')) { transitive = false }
 }
+// These adapters target optional mods that are unavailable on Minecraft 1.21.4.
+sourceSets.main.java.exclude '**/compat/ysm/neoforge/**', '**/compat/epicfight/**', '**/compat/epicysm/**', '**/mixin/epicfight/**', '**/mixin/plugin/SmartNpcMixinPlugin.java'
 shadowJar { configurations = [project.configurations.shadowCommon]; archiveClassifier = 'dev-shadow' }
 remapJar {
     dependsOn shadowJar
@@ -53,11 +50,8 @@ loom {
 
 if (providers.gradleProperty('compatRuntime').map { it.toBoolean() }.getOrElse(false)) {
     dependencies {
-        modLocalRuntime 'maven.modrinth:tiny-config:3.1.0-neoforge'
-        modLocalRuntime 'maven.modrinth:yes-steve-model:HZWaR0LY'
-        modLocalRuntime 'curse.maven:epic-fight-mod-405076:8175609'
-        modLocalRuntime 'curse.maven:better-combat-by-daedelus-639842:8430183'
-        modLocalRuntime 'curse.maven:playeranimator-658587:7389814'
-        modLocalRuntime 'curse.maven:cloth-config-348521:5729127'
+        modLocalRuntime 'maven.modrinth:better-combat:ytvdpzua'
+        modLocalRuntime 'maven.modrinth:playeranimator:CSMvN349'
+        modLocalRuntime 'maven.modrinth:cloth-config:dWfheG9X'
     }
 }

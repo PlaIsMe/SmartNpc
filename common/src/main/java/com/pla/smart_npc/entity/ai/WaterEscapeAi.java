@@ -969,7 +969,7 @@ public final class WaterEscapeAi {
 
     private void returnStack(ItemStack stack) {
         if (!stack.isEmpty() && !InventoryUtils.addItem(this.playerNpc, stack)) {
-            this.playerNpc.spawnAtLocation(stack);
+            this.playerNpc.dropCarriedItem(stack);
         }
     }
 

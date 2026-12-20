@@ -187,10 +187,10 @@ public class JukeboxDanceGoal extends Goal {
                 this.playerNpc.getLookControl().setLookAt(placement.getX() + 0.5D, placement.getY() + 0.5D, placement.getZ() + 0.5D, 40.0F, 40.0F);
                 this.playerNpc.setCurrentAiState("ai.player_npc.setting_up_jukebox");
             } else if (!InventoryUtils.addItem(this.playerNpc, jukebox)) {
-                this.playerNpc.spawnAtLocation(jukebox);
+                this.playerNpc.dropCarriedItem(jukebox);
             }
         } else if (!jukebox.isEmpty() && !InventoryUtils.addItem(this.playerNpc, jukebox)) {
-            this.playerNpc.spawnAtLocation(jukebox);
+            this.playerNpc.dropCarriedItem(jukebox);
         }
         this.finishInstantAction();
     }
@@ -307,7 +307,7 @@ public class JukeboxDanceGoal extends Goal {
     private boolean canPlaceAt(ServerLevel serverLevel, PlayerNpcHomeUtil.HomeArea home, BlockPos pos) {
         return PlayerNpcHomeUtil.isInside(home, pos)
                 && serverLevel.getBlockState(pos).isAir()
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 
     private boolean hasRecord(ServerLevel serverLevel, BlockPos pos) {
@@ -342,7 +342,7 @@ public class JukeboxDanceGoal extends Goal {
     private boolean canDanceAt(ServerLevel serverLevel, BlockPos pos) {
         return serverLevel.getBlockState(pos).isAir()
                 && serverLevel.getBlockState(pos.above()).isAir()
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 
     private enum Action {

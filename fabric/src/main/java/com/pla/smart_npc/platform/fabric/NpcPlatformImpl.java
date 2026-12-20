@@ -3,6 +3,9 @@ import com.pla.smart_npc.platform.NpcPlatform;
 import com.mojang.authlib.GameProfile;
 import com.pla.smart_npc.fabric.PersistentEntityData;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -12,7 +15,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.FishingRodItem;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 
 public final class NpcPlatformImpl {
     public static <T extends Entity> EntityType<T> createEntityType(String id, EntityType.EntityFactory<T> factory,
@@ -22,7 +25,7 @@ public final class NpcPlatformImpl {
                 .dimensions(EntityDimensions.scalable(width, height))
                 .trackRangeChunks(trackingRangeChunks)
                 .trackedUpdateRate(updateInterval)
-                .build();
+                .build(ResourceKey.create(Registries.ENTITY_TYPE, ResourceLocation.parse(id)));
     }
 
     public static CompoundTag persistentData(net.minecraft.world.level.block.entity.BlockEntity blockEntity) { return ((PersistentEntityData) blockEntity).smartNpc$persistentData(); }
@@ -37,7 +40,7 @@ public final class NpcPlatformImpl {
     public static net.minecraft.world.level.block.SoundType soundType(net.minecraft.world.level.block.state.BlockState state, ServerLevel level, net.minecraft.core.BlockPos pos, Entity entity) { return state.getSoundType(); }
     public static boolean canPerformAction(ItemStack stack, String action) {
         return !stack.isEmpty() && switch (action) {
-            case "SHIELD_BLOCK" -> stack.getUseAnimation() == UseAnim.BLOCK;
+            case "SHIELD_BLOCK" -> stack.getUseAnimation() == ItemUseAnimation.BLOCK;
             case "FISHING_ROD_CAST" -> stack.getItem() instanceof FishingRodItem;
             default -> false;
         };
@@ -54,7 +57,7 @@ public final class NpcPlatformImpl {
     public static boolean projectileImpact(net.minecraft.world.entity.projectile.Projectile entity, net.minecraft.world.phys.HitResult hit) { return false; }
     public static void hurtAndBreak(ItemStack stack, int amount, ServerLevel level, net.minecraft.world.entity.LivingEntity entity, java.util.function.Consumer<net.minecraft.world.item.Item> broken) { stack.hurtAndBreak(amount, level, null, broken); }
     public static net.minecraft.world.item.component.ItemAttributeModifiers itemAttributes(ItemStack stack) { return stack.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY); }
-    public static net.minecraft.world.entity.EquipmentSlot equipmentSlot(ItemStack stack) { var equipable = net.minecraft.world.item.Equipable.get(stack); return equipable == null ? null : equipable.getEquipmentSlot(); }
+    public static net.minecraft.world.entity.EquipmentSlot equipmentSlot(ItemStack stack) { var equippable = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE); return equippable == null ? null : equippable.slot(); }
     public static net.minecraft.world.InteractionHand bowHand(com.pla.smart_npc.entity.PlayerNpcEntity npc) { return npc.canFireProjectileWeapon(npc.getMainHandItem().getItem()) ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND; }
     public static net.minecraft.world.entity.ai.goal.Goal rangedBowGoal(com.pla.smart_npc.entity.PlayerNpcEntity npc, double speed, int interval, float radius) { return new com.pla.smart_npc.fabric.ai.FabricNpcRangedBowGoal(npc, speed, interval, radius); }
     public static <T extends net.minecraft.world.level.saveddata.SavedData> net.minecraft.world.level.saveddata.SavedData.Factory<T> savedDataFactory(java.util.function.Supplier<T> constructor, java.util.function.BiFunction<CompoundTag, net.minecraft.core.HolderLookup.Provider, T> load) { return new net.minecraft.world.level.saveddata.SavedData.Factory<>(constructor, load, net.minecraft.util.datafix.DataFixTypes.LEVEL); }

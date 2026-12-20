@@ -218,7 +218,7 @@ public class UseWaterBucketGoal extends Goal {
 
     private void giveOrDrop(ItemStack stack) {
         if (!InventoryUtils.addItem(this.playerNpc, stack)) {
-            this.playerNpc.spawnAtLocation(stack);
+            this.playerNpc.dropCarriedItem(stack);
         }
     }
 }

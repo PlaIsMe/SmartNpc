@@ -7,6 +7,7 @@
     "RecipeManagerAccessor",
     "ServerChunkCacheAccessor",
     "MonsterMixin",
+    "EntityAllianceMixin",
     "BoatMixin",
     "MinecartMixin"
   ],
@@ -15,7 +16,8 @@
     "ClientPacketListenerMixin",
     "ClientSuggestionProviderMixin",
     "GuiMixin",
-    "PlayerRendererMixin"
+    "PlayerRendererMixin",
+    "FishingRodCastMixin"
   ],
   "minVersion": "0.8"
 }

@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.util.SmartNpcItemUtil;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import com.pla.smart_npc.ai.AiChatService;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
@@ -298,8 +299,8 @@ public class RespondToNpcAlertGoal extends Goal {
         } else if (stack.getItem() instanceof AxeItem axeItem) {
             score += stack.getDamageValue();
         }
-        if (stack.getItem() instanceof ArmorItem armorItem) {
-            score += armorItem.getDefense() + armorItem.getToughness();
+        if (SmartNpcItemUtil.isArmor(stack)) {
+            score += SmartNpcItemUtil.armor(stack) + SmartNpcItemUtil.toughness(stack);
         }
         if (stack.isEnchanted()) {
             score += 2.0D;

@@ -120,7 +120,7 @@ public class ShieldGuardGoal extends Goal {
             if (!shield.isEmpty() && NpcPlatform.canPerformAction(shield, "SHIELD_BLOCK")) {
                 ItemStack remainder = InventoryUtils.addItemAndReturnRemainder(this.playerNpc, shield);
                 if (!remainder.isEmpty()) {
-                    this.playerNpc.spawnAtLocation(remainder);
+                    this.playerNpc.dropCarriedItem(remainder);
                 }
             }
             this.playerNpc.setItemInHand(InteractionHand.OFF_HAND, this.previousOffhand.copy());

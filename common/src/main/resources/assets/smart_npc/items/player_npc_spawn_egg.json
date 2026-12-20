@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "smart_npc:item/player_npc_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16773444
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 6938586
+      }
+    ]
+  }
+}

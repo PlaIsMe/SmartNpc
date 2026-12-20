@@ -261,12 +261,7 @@ public class SmartNpcInspectorOverlay {
         if (inspectatorActive) {
             event.getInput().leftImpulse = 0.0F;
             event.getInput().forwardImpulse = 0.0F;
-            event.getInput().up = false;
-            event.getInput().down = false;
-            event.getInput().left = false;
-            event.getInput().right = false;
-            event.getInput().jumping = false;
-            event.getInput().shiftKeyDown = false;
+            event.getInput().keyPresses = net.minecraft.world.entity.player.Input.EMPTY;
         }
     }
     public static void onRenderGuiOverlayPre(RenderGuiLayerEvent.Pre event) {
@@ -868,7 +863,7 @@ public class SmartNpcInspectorOverlay {
                 continue;
             }
 
-            Item item = BuiltInRegistries.ITEM.get(itemId);
+            Item item = BuiltInRegistries.ITEM.getValue(itemId);
             if (item == null) {
                 continue;
             }
@@ -1434,8 +1429,7 @@ public class SmartNpcInspectorOverlay {
         if (minecraft.player != null && minecraft.player.input != null) {
             minecraft.player.input.forwardImpulse = 0.0F;
             minecraft.player.input.leftImpulse = 0.0F;
-            minecraft.player.input.jumping = false;
-            minecraft.player.input.shiftKeyDown = false;
+            minecraft.player.input.keyPresses = net.minecraft.world.entity.player.Input.EMPTY;
         }
     }
 

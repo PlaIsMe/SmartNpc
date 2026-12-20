@@ -81,7 +81,7 @@ public class WaterEnderPearlEscapeGoal extends Goal {
         this.playerNpc.setCurrentAiState("ai.player_npc.water_ender_pearl");
         this.playerNpc.swing(InteractionHand.OFF_HAND, true);
 
-        ThrownEnderpearl thrownPearl = new ThrownEnderpearl(serverLevel, this.playerNpc);
+        ThrownEnderpearl thrownPearl = new ThrownEnderpearl(serverLevel, this.playerNpc, displayPearl);
         thrownPearl.setPos(this.playerNpc.getX(), this.playerNpc.getEyeY() - 0.1D, this.playerNpc.getZ());
         double x = this.pearlTarget.x - thrownPearl.getX();
         double y = this.pearlTarget.y - thrownPearl.getY();
@@ -135,6 +135,6 @@ public class WaterEnderPearlEscapeGoal extends Goal {
                 && serverLevel.getBlockState(pos.above()).isAir()
                 && serverLevel.getFluidState(pos).isEmpty()
                 && serverLevel.getFluidState(pos.above()).isEmpty()
-                && serverLevel.getBlockState(pos.below()).isSolidRender(serverLevel, pos.below());
+                && serverLevel.getBlockState(pos.below()).isSolidRender();
     }
 }

@@ -1,12 +1,13 @@
 package com.pla.smart_npc.util;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.pla.smart_npc.clazz.Difficulty;
 import com.pla.smart_npc.config.SmartNpcConfig;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -32,8 +33,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 
-public class EquipmentDataLoader extends SimpleJsonResourceReloadListener {
-    private static final Gson GSON = new Gson();
+public class EquipmentDataLoader extends SimpleJsonResourceReloadListener<JsonElement> {
     private static final Random RANDOM = new Random();
     private static final Map<String, List<EquipmentEntry>> EQUIP_ITEMS = new HashMap<>();
     private static final Logger LOGGER = LogManager.getLogger();
@@ -59,7 +59,7 @@ public class EquipmentDataLoader extends SimpleJsonResourceReloadListener {
     );
 
     public EquipmentDataLoader() {
-        super(GSON, "mobs_equipment");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("mobs_equipment"));
     }
 
     @Override
@@ -137,7 +137,7 @@ public class EquipmentDataLoader extends SimpleJsonResourceReloadListener {
         }
 
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(parts[0], parts[1]);
-        return BuiltInRegistries.ITEM.containsKey(id) ? BuiltInRegistries.ITEM.get(id) : null;
+        return BuiltInRegistries.ITEM.containsKey(id) ? BuiltInRegistries.ITEM.getValue(id) : null;
     }
 
     public static String getItemId(ItemStack stack) {
@@ -411,7 +411,7 @@ public class EquipmentDataLoader extends SimpleJsonResourceReloadListener {
             }
 
             String[] parts = itemId.split(":", 2);
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(parts[0], parts[1]));
+            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.fromNamespaceAndPath(parts[0], parts[1]));
             if (item == null) continue;
 
             ItemStack itemStack = new ItemStack(item);
@@ -439,7 +439,7 @@ public class EquipmentDataLoader extends SimpleJsonResourceReloadListener {
 
         String itemId = pool.get(RANDOM.nextInt(pool.size()));
         String[] parts = itemId.split(":", 2);
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(parts[0], parts[1]));
+        Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.fromNamespaceAndPath(parts[0], parts[1]));
         if (item == null) return Optional.empty();
 
         ItemStack itemStack = new ItemStack(item);

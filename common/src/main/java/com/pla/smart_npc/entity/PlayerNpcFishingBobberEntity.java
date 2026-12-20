@@ -84,7 +84,6 @@ public class PlayerNpcFishingBobberEntity extends Projectile {
 
     public PlayerNpcFishingBobberEntity(EntityType<? extends PlayerNpcFishingBobberEntity> entityType, Level level) {
         super(entityType, level);
-        this.noCulling = true;
     }
 
     public void castFrom(PlayerNpcEntity angler, BlockPos waterPos, int luck, int lureSpeed) {
@@ -587,7 +586,7 @@ public class PlayerNpcFishingBobberEntity extends Projectile {
                 .withParameter(LootContextParams.THIS_ENTITY, this)
                 .withLuck(this.luck);
         // NeoForge allows the angler; vanilla/Fabric rejects this extra fishing parameter.
-        if (LootContextParamSets.FISHING.isAllowed(LootContextParams.ATTACKING_ENTITY)) {
+        if (LootContextParamSets.FISHING.allowed().contains(LootContextParams.ATTACKING_ENTITY)) {
             lootParamsBuilder.withParameter(LootContextParams.ATTACKING_ENTITY, currentAngler);
         }
         LootParams lootParams = lootParamsBuilder.create(LootContextParamSets.FISHING);
@@ -639,7 +638,7 @@ public class PlayerNpcFishingBobberEntity extends Projectile {
     }
 
     @Override
-    public boolean canChangeDimensions(Level oldLevel, Level newLevel) {
+    public boolean canTeleport(Level oldLevel, Level newLevel) {
         return false;
     }
 

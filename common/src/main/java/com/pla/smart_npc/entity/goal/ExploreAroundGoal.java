@@ -1821,7 +1821,7 @@ public class ExploreAroundGoal extends Goal {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos side = floor.relative(direction);
             if (serverLevel.hasChunkAt(side)
-                    && serverLevel.getBlockState(side).isSolidRender(serverLevel, side)) {
+                    && serverLevel.getBlockState(side).isSolidRender()) {
                 solidSides++;
             }
         }

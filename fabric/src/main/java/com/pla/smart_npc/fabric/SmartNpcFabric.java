@@ -31,7 +31,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -59,7 +58,7 @@ public final class SmartNpcFabric implements ModInitializer {
         SmartNpcConfig.SpawnConfig spawn = SmartNpcConfig.getPlayerNpcSpawnConfig();
         if (spawn.weight() > 0) BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_OVERWORLD), SmartNpcModEntities.PLAYER_NPC.get().getCategory(), SmartNpcModEntities.PLAYER_NPC.get(), spawn.weight(), spawn.minCount(), spawn.maxCount());
         registerEvents();
-        NpcEventHooks.fire(new NpcEvents.AddReloadListenerEvent(listener -> ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new ReloadAdapter(listener))));
+        NpcEventHooks.fire(new NpcEvents.AddReloadListenerEvent((id, listener) -> ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new ReloadAdapter(id, listener))));
     }
 
     private static void registerEvents() {
@@ -100,10 +99,10 @@ public final class SmartNpcFabric implements ModInitializer {
         });
     }
 
-    private record ReloadAdapter(PreparableReloadListener delegate) implements IdentifiableResourceReloadListener {
-        @Override public ResourceLocation getFabricId() { return ResourceLocation.fromNamespaceAndPath(SmartNpc.MODID, delegate.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT)); }
-        @Override public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager resources, ProfilerFiller preparation, ProfilerFiller apply, Executor prepareExecutor, Executor applyExecutor) {
-            return delegate.reload(barrier, resources, preparation, apply, prepareExecutor, applyExecutor);
+    private record ReloadAdapter(ResourceLocation id, PreparableReloadListener delegate) implements IdentifiableResourceReloadListener {
+        @Override public ResourceLocation getFabricId() { return id; }
+        @Override public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager resources, Executor prepareExecutor, Executor applyExecutor) {
+            return delegate.reload(barrier, resources, prepareExecutor, applyExecutor);
         }
     }
 }

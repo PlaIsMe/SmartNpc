@@ -27,7 +27,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
@@ -104,7 +104,7 @@ public final class PlayerNpcCommandEvent {
 
     private static int spawnPlayer(CommandSourceStack source, String name) {
         ServerLevel level = source.getLevel();
-        PlayerNpcEntity entity = SmartNpcModEntities.PLAYER_NPC.get().create(level);
+        PlayerNpcEntity entity = SmartNpcModEntities.PLAYER_NPC.get().create(level, EntitySpawnReason.COMMAND);
         if (entity == null) {
             source.sendFailure(Component.literal("Failed to create player NPC"));
             return 0;
@@ -115,7 +115,7 @@ public final class PlayerNpcCommandEvent {
         entity.moveTo(position.x, position.y, position.z, rotation.y, rotation.x);
         entity.setUsername(name);
         DifficultyInstance difficulty = level.getCurrentDifficultyAt(entity.blockPosition());
-        entity.finalizeSpawn(level, difficulty, MobSpawnType.COMMAND, null);
+        entity.finalizeSpawn(level, difficulty, EntitySpawnReason.COMMAND, null);
         level.addFreshEntity(entity);
         source.sendSuccess(() -> Component.literal("Spawned player NPC " + entity.getName().getString()), true);
         return 1;
@@ -134,7 +134,7 @@ public final class PlayerNpcCommandEvent {
             return 0;
         }
 
-        player.teleportTo(targetLevel, npc.getX(), npc.getY(), npc.getZ(), npc.getYRot(), npc.getXRot());
+        player.teleportTo(targetLevel, npc.getX(), npc.getY(), npc.getZ(), Set.of(), npc.getYRot(), npc.getXRot(), false);
         var chat = AiChatService.get(source.getServer());
         if (chat != null) chat.playerTeleportedTo(npc, player);
         source.sendSuccess(() -> Component.literal("Teleported to player NPC " + npc.getName().getString()), true);
@@ -168,7 +168,7 @@ public final class PlayerNpcCommandEvent {
         String npcName = npc.getName().getString();
         npc.getNavigation().stop();
         npc.stopRiding();
-        if (!npc.teleportTo(targetLevel, event.getTargetX(), event.getTargetY(), event.getTargetZ(), Set.of(), destination.getYRot(), destination.getXRot())) {
+        if (!npc.teleportTo(targetLevel, event.getTargetX(), event.getTargetY(), event.getTargetZ(), Set.of(), destination.getYRot(), destination.getXRot(), false)) {
             source.sendFailure(Component.literal("Failed to teleport player NPC " + npcName));
             return 0;
         }

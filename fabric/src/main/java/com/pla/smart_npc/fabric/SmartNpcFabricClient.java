@@ -1,7 +1,6 @@
 package com.pla.smart_npc.fabric;
 
 import com.pla.smart_npc.client.gui.AiConfigButton;
-import com.pla.smart_npc.client.SmartNpcClientItemProperties;
 import com.pla.smart_npc.client.gui.InventoryViewerScreen;
 import com.pla.smart_npc.client.renderer.FakePlayerRenderer;
 import com.pla.smart_npc.client.renderer.PlayerNpcFishingBobberRenderer;
@@ -23,7 +22,6 @@ public final class SmartNpcFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(SmartNpcModEntities.PLAYER_NPC.get(), FakePlayerRenderer::new);
         EntityRendererRegistry.register(SmartNpcModEntities.PLAYER_NPC_FISHING_BOBBER.get(), PlayerNpcFishingBobberRenderer::new);
         MenuRegistry.registerScreenFactory(SmartNpcModMenus.INVENTORY_VIEWER.get(), InventoryViewerScreen::new);
-        SmartNpcClientItemProperties.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> NpcClientEventHooks.fire(new NpcClientEvents.ClientTickEvent.Post()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> NpcClientEventHooks.fire(new NpcClientEvents.ClientPlayerNetworkEvent.LoggingOut()));
         HudRenderCallback.EVENT.register((graphics, partialTick) -> NpcClientEventHooks.fire(new NpcClientEvents.RenderGuiEvent.Post(graphics)));
