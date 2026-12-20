@@ -716,14 +716,15 @@ public class EscapeHoleWithBlockGoal extends Goal {
         this.combatRecoveryEpisode = true;
         this.teamFollowerRecoveryEpisode = false;
         if (target.getY() - this.playerNpc.getY() <= 2.0D
-                || this.playerNpc.distanceToSqr(target) > 28.0D * 28.0D
+                || this.horizontalDistanceSqr(feet, target.blockPosition()) > 28.0D * 28.0D
+                || !this.playerNpc.canAttack(target) || this.playerNpc.isAlliedTo(target)
+                || this.playerNpc.getElytraFlight().active() || this.playerNpc.onClimbable()
                 || !this.playerNpc.onGround()
                 || this.playerNpc.tickCount < this.nextPillarPlanTick
                 || !this.combatTrapProbeThrottle.canCheck(this.playerNpc)
                 || this.countEscapeBlocks() <= 0
                 || !serverLevel.hasChunkAt(target.blockPosition())
-                || !this.canStandAt(serverLevel, feet)
-                || !this.isActuallyTrapped(serverLevel, feet)) {
+                || !this.canStandAt(serverLevel, feet)) {
             return false;
         }
         Path currentPath = this.playerNpc.getNavigation().getPath();
@@ -737,10 +738,17 @@ public class EscapeHoleWithBlockGoal extends Goal {
             return false;
         }
         Path path = this.createBoundedDiagnosticPath(target.blockPosition());
-        // The loaded corridor and admission were checked explicitly. A confined stand may
-        // produce no path at all; that is a failed local route, not unknown unloaded terrain.
         if (path != null && path.canReach()) {
             return false;
+        }
+        // Follow the useful part of a partial path before building. A cliff can block
+        // pursuit even when the NPC has plenty of open ground behind it.
+        if (!this.isActuallyTrapped(serverLevel, feet)) {
+            if (path != null && path.getEndNode() != null
+                    && this.horizontalDistanceSqr(feet, path.getEndNode().asBlockPos()) > 2) return false;
+            if (this.horizontalDistanceSqr(feet, target.blockPosition()) > 4
+                    && !this.playerNpc.horizontalCollision
+                    && !this.hasCliffAhead(serverLevel, feet, target.blockPosition())) return false;
         }
         BlockPos climbTarget = target.blockPosition().immutable();
         int limit = Math.min(MAX_ROUTE_ESCAPE_BLOCKS,
@@ -766,9 +774,20 @@ public class EscapeHoleWithBlockGoal extends Goal {
         return true;
     }
 
+    private boolean hasCliffAhead(ServerLevel level, BlockPos feet, BlockPos target) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos next = feet.relative(direction);
+            if (this.horizontalDistanceSqr(next, target) < this.horizontalDistanceSqr(feet, target)
+                    && level.hasChunkAt(next) && this.hasBlockingCollision(level, next.above())) return true;
+        }
+        return false;
+    }
+
     @Override
     public boolean canContinueToUse() {
         LivingEntity liveCombatTarget = this.playerNpc.getTarget();
+        if (this.heightDirectedCombatEpisode && (liveCombatTarget == null || !liveCombatTarget.isAlive()
+                || !this.playerNpc.canAttack(liveCombatTarget) || this.playerNpc.isAlliedTo(liveCombatTarget))) return false;
         if (this.combatRecoveryEpisode && liveCombatTarget != null && liveCombatTarget.isAlive()
                 && liveCombatTarget.getY() <= this.playerNpc.getY()
                 && this.playerNpc.onGround() && this.placePos == null

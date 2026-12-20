@@ -1,19 +1,23 @@
 package com.pla.smart_npc.entity;
 
+import com.pla.smart_npc.config.SmartNpcConfig;
+
 import com.pla.smart_npc.entity.goal.AISocialInteractionGoal;
 import com.pla.smart_npc.entity.goal.AiObserveEntityGoal;
 import com.pla.smart_npc.ai.NpcGoalBridge;
 import com.pla.smart_npc.ai.AiChatService;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.pla.smart_npc.clazz.Difficulty;
 import com.pla.smart_npc.clazz.FakePlayer;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import com.pla.smart_npc.compat.BetterCombatCompat;
 import com.pla.smart_npc.compat.EpicFightHooks;
 import com.pla.smart_npc.entity.ai.BreakingBlockAi;
 import com.pla.smart_npc.entity.ai.ClearBlockAi;
+import com.pla.smart_npc.entity.ai.ElytraFlightAi;
+import com.pla.smart_npc.entity.ai.InventoryEquipmentSwap;
 import com.pla.smart_npc.entity.ai.PathNavigationAi;
+import com.pla.smart_npc.entity.ai.PlayerNpcGroundNavigation;
 import com.pla.smart_npc.entity.ai.PathStuckFallbackAi;
 import com.pla.smart_npc.entity.ai.ResourceAi;
 import com.pla.smart_npc.entity.ai.ToolAi;
@@ -45,6 +49,8 @@ import com.pla.smart_npc.entity.goal.DangerousReactionGoal;
 import com.pla.smart_npc.entity.goal.DescendHighColumnGoal;
 import com.pla.smart_npc.entity.goal.DigDownForStoneGoal;
 import com.pla.smart_npc.entity.goal.EatHealingFoodGoal;
+import com.pla.smart_npc.entity.goal.ElytraFlightGoal;
+import com.pla.smart_npc.entity.goal.MaceCombatGoal;
 import com.pla.smart_npc.entity.goal.EscapeHoleWithBlockGoal;
 import com.pla.smart_npc.entity.goal.EscapeWallGoal;
 import com.pla.smart_npc.entity.goal.ExploreAroundGoal;
@@ -116,6 +122,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -129,12 +136,15 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -268,52 +278,6 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
             PlayerNpcInterest.EXPLORING
     );
     public static final String AI_IDLE = "ai.player_npc.idle";
-    private static final List<ItemLike> REGULAR_FOODS = List.of(
-            Items.COOKED_BEEF,
-            Items.BREAD,
-            Items.COOKED_PORKCHOP,
-            Items.COOKED_CHICKEN,
-            Items.COOKED_MUTTON,
-            Items.COOKED_COD,
-            Items.COOKED_SALMON,
-            Items.BAKED_POTATO,
-            Items.CARROT,
-            Items.APPLE
-    );
-    private static final List<ItemLike> PLACEABLE_BLOCKS = List.of(
-            Items.COBBLESTONE,
-            Items.MOSSY_COBBLESTONE,
-            Items.DIRT,
-            Items.OAK_LOG,
-            Items.BIRCH_LOG,
-            Items.SPRUCE_LOG,
-            Items.OAK_PLANKS,
-            Items.DARK_OAK_PLANKS,
-            Items.STONE,
-            Items.COBBLED_DEEPSLATE,
-            Items.DEEPSLATE,
-            Items.GRAVEL,
-            Items.SAND
-    );
-    private static final List<ItemLike> MUSIC_DISCS = List.of(
-            Items.MUSIC_DISC_13,
-            Items.MUSIC_DISC_CAT,
-            Items.MUSIC_DISC_BLOCKS,
-            Items.MUSIC_DISC_CHIRP,
-            Items.MUSIC_DISC_FAR,
-            Items.MUSIC_DISC_MALL,
-            Items.MUSIC_DISC_MELLOHI,
-            Items.MUSIC_DISC_STAL,
-            Items.MUSIC_DISC_STRAD,
-            Items.MUSIC_DISC_WARD,
-            Items.MUSIC_DISC_11,
-            Items.MUSIC_DISC_WAIT,
-            Items.MUSIC_DISC_OTHERSIDE,
-            Items.MUSIC_DISC_RELIC,
-            Items.MUSIC_DISC_5,
-            Items.MUSIC_DISC_PIGSTEP
-    );
-
     private final SimpleContainer inventory = new SimpleContainer(27);
     private BlockPos lastSentBlockBreakProgressPos;
     private int lastSentBlockBreakProgressStage = -1;
@@ -404,6 +368,9 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     private BlockPos explorationClimbSafeStandTarget;
     private int explorationClimbStuckTicks = 0;
     private final WaterTravelAi waterTravelAi = new WaterTravelAi(this);
+    private final ElytraFlightAi elytraFlight = new ElytraFlightAi(this);
+    private MaceCombatGoal maceCombat;
+    private final InventoryEquipmentSwap totemSwap = new InventoryEquipmentSwap(EquipmentSlot.OFFHAND, Items.TOTEM_OF_UNDYING);
     private final ItemApproachAi itemApproachAi = new ItemApproachAi(this);
     private final SocialNoticeAi socialNoticeAi = new SocialNoticeAi(this);
     private final ToolAi explorationClimbToolAi = new ToolAi(this);
@@ -1361,8 +1328,16 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                         && !item.getItem().isEmpty()
                         && !PlayerNpcTrashUtil.isDiscarded(item.getItem())
                         && InventoryUtils.isInventoryBackedSupplyDrop(item.getItem())
-                        && this.canAcceptInventoryStack(item.getItem())
+                        && this.canAcceptGroundPickup(item.getItem())
         ).isEmpty();
+    }
+
+    public boolean canAcceptGroundPickup(ItemStack stack) {
+        return stack.is(Items.ELYTRA) && this.canEquipPickedUpElytra() || this.canAcceptInventoryStack(stack);
+    }
+
+    private boolean canEquipPickedUpElytra() {
+        return !this.elytraFlight.active() && !this.isMaceAttacking() && this.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
     }
 
     public boolean canAcceptInventoryStack(ItemStack incoming) {
@@ -1733,6 +1708,11 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         return useBow;
     }
 
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new PlayerNpcGroundNavigation(this, level);
+    }
+
     public PlayerNpcEntity(EntityType<? extends PlayerNpcEntity> entitytype, Level level) {
         super(entitytype, level);
         // Resource predicates are queried by several goals in the same selector pass. Keep their
@@ -1795,6 +1775,9 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        this.totemSwap.save(this, tag, "TotemSwapSlot");
+        this.elytraFlight.save(tag);
+        if (maceCombat != null) maceCombat.save(tag);
         tag.putBoolean("YsmChoiceMade", this.ysmChoiceMade);
         if (this.ysmCustomModel != null) {
             tag.putBoolean("YsmCustomModel", this.ysmCustomModel);
@@ -2081,17 +2064,26 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         PlayerNpcHomeUtil.readHomeFromTag(this, tag);
         this.mainWeaponDisarmed = tag.getBoolean("MainWeaponDisarmed");
         this.restoreMainHandAfterTemporaryBow();
+        if (maceCombat != null) maceCombat.load(tag);
         this.repairLegacyRangedMainHandAfterLoad();
         this.materializeCachedMainWeaponAfterLoad();
+        this.totemSwap.load(this, tag, "TotemSwapSlot");
+        this.elytraFlight.load(tag);
+    }
+
+    @Override
+    protected void dropAllDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource source) {
+        if (SmartNpcConfig.PLAYER_NPC_NO_DROP.get()) {
+            this.dropExperience(source.getEntity());
+            return;
+        }
+        super.dropAllDeathLoot(level, source);
     }
 
     @Override
     protected void dropCustomDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource source, boolean recentlyHit) {
-        super.dropCustomDeathLoot(level, source, recentlyHit);
-
-        if (!com.pla.smart_npc.platform.NpcPlatform.persistentData(this).getBoolean("die_by_possess")) {
-            this.dropRandomlyDamagedEquipment();
-        }
+        // Mob's default equipment drop can reroll damage. Drop the actual gear at its current wear.
+        this.dropEquipmentAsIs(level, source, recentlyHit);
 
         for (int i = 0; i < this.inventory.getContainerSize(); i++) {
             ItemStack stack = this.inventory.getItem(i);
@@ -2101,35 +2093,29 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         }
     }
 
-    private void dropRandomlyDamagedEquipment() {
+    private void dropEquipmentAsIs(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        boolean possessed = NpcPlatform.persistentData(this).getBoolean("die_by_possess");
         for (EquipmentSlot slot : DEATH_LOOT_EQUIPMENT_SLOTS) {
             ItemStack equipped = this.getItemBySlot(slot);
             if (equipped.isEmpty()) {
                 continue;
             }
-
-            ItemStack dropped = equipped.copy();
-            dropped.setCount(1);
-            this.applyRandomDeathLootDamage(dropped);
-
+            if (possessed) {
+                // Possession deaths retain their vanilla equipment drop eligibility.
+                float chance = this.getEquipmentDropChance(slot);
+                if (chance <= 0 || !recentlyHit && chance <= 1.0F
+                        || EnchantmentHelper.has(equipped, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+                    continue;
+                }
+                if (source.getEntity() instanceof LivingEntity attacker) {
+                    chance = EnchantmentHelper.processEquipmentDropChance(level, attacker, source, chance);
+                }
+                if (this.getRandom().nextFloat() >= chance) {
+                    continue;
+                }
+            }
             this.setItemSlot(slot, ItemStack.EMPTY);
-            this.spawnAtLocation(dropped);
-        }
-    }
-
-    private void applyRandomDeathLootDamage(ItemStack stack) {
-        if (!stack.isDamageableItem()) {
-            return;
-        }
-
-        int maximumDamage = stack.getMaxDamage();
-        int minimumDamage = Math.max(
-                stack.getDamageValue(),
-                Math.max(1, maximumDamage * 25 / 100)
-        );
-        int maximumSurvivingDamage = maximumDamage - 1;
-        if (minimumDamage <= maximumSurvivingDamage) {
-            stack.setDamageValue(Mth.nextInt(this.getRandom(), minimumDamage, maximumSurvivingDamage));
+            this.spawnAtLocation(equipped);
         }
     }
 
@@ -2163,12 +2149,14 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
 
     @Override
     public boolean wantsToPickUp(@NotNull ItemStack stack) {
-        if (this.isItemPickupSuppressed() || stack.isEmpty() || PlayerNpcTrashUtil.isDiscarded(stack)) {
+        if (this.isItemPickupSuppressed() || stack.isEmpty() || stack.is(Items.ELYTRA) || PlayerNpcTrashUtil.isDiscarded(stack)) {
             return false;
         }
 
         EquipmentSlot slot = this.getEquipmentSlotForItem(stack);
-        if (!slot.isArmor()) {
+        // Chest armor goes through inventory first when it would displace wings.
+        if (!slot.isArmor()
+                || slot == EquipmentSlot.CHEST && (this.isMaceAttacking() || this.getItemBySlot(slot).is(Items.ELYTRA))) {
             return false;
         }
         return super.wantsToPickUp(stack);
@@ -2405,14 +2393,12 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                 true,
                 true
         ), PlayerNpcInterest.BUILDING));
+        this.addWorkGoal(6, this.gated(new ElytraFlightGoal(this, this::canExploreByElytra), PlayerNpcInterest.EXPLORING));
         this.addWorkGoal(7, this.gated(new ExploreAroundGoal(
                 this,
                 1.0D,
                 "exploring",
-                level -> this.isDailyJobActive(PlayerNpcInterest.EXPLORING)
-                        && !this.shouldPrioritizeLogGathering()
-                        && !this.shouldPrioritizeCobblestoneGathering()
-                        && !this.shouldStayHomeForWeather(level),
+                this::canExplore,
                 level -> false
         ), PlayerNpcInterest.EXPLORING));
         this.addWorkGoal(7, this.gated(new ExploreAroundGoal(
@@ -2437,7 +2423,15 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         this.goalSelector.addGoal(5, new OpenDoorGoal(this, true));
         ((GroundPathNavigation) this.getNavigation()).setCanOpenDoors(true);
         ((GroundPathNavigation) this.getNavigation()).setCanFloat(true);
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+            @Override
+            protected double getFollowDistance() {
+                if (elytraFlight.pursuing() || elytraFlight.awaitingRetaliationLaunch(getTarget())) {
+                    return Math.max(super.getFollowDistance(), ElytraFlightAi.MAX_PURSUIT_DISTANCE);
+                }
+                return super.getFollowDistance();
+            }
+        });
         this.targetSelector.addGoal(2, new RetargetCloserThreatGoal(this));
         // Alert avoidance owns MOVE/LOOK, so it belongs in the movement selector. Registering it
         // in targetSelector let the interrupted ExploreAround goal keep ticking and repeatedly
@@ -2456,6 +2450,20 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
 
     private void addWorkGoal(int priority, Goal goal) {
         this.goalSelector.addGoal(priority, new StartupWorkGatedGoal(this, goal, this.workGoalRegistrationIndex++));
+    }
+
+    private boolean canExploreByElytra(ServerLevel level) {
+        if (this.hasExplorationReturnHomeRequest()) return false;
+        // Let an explorer searching for supplies relocate once the local gathering goals have yielded.
+        return this.canExplore(level) || (ExploreAroundGoal.isSupplyExplorationActive(this)
+                && this.isDailyJobActive(PlayerNpcInterest.EXPLORING) && !this.shouldStayHomeForWeather(level));
+    }
+
+    private boolean canExplore(ServerLevel level) {
+        return this.isDailyJobActive(PlayerNpcInterest.EXPLORING)
+                && !this.shouldPrioritizeLogGathering()
+                && !this.shouldPrioritizeCobblestoneGathering()
+                && !this.shouldStayHomeForWeather(level);
     }
 
     private boolean shouldStayHomeForWeather(ServerLevel serverLevel) {
@@ -2506,8 +2514,11 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
 
     private void registerVanillaCombatReplacementGoals() {
         this.goalSelector.addGoal(0, new DangerousReactionGoal(this));
+        this.goalSelector.addGoal(1, new ElytraFlightGoal(this, null));
         this.goalSelector.addGoal(1, new LowHealthFleeGoal(this));
         this.goalSelector.addGoal(1, new EatHealingFoodGoal(this));
+        this.maceCombat = new MaceCombatGoal(this);
+        this.goalSelector.addGoal(1, this.maceCombat);
         this.goalSelector.addGoal(2, new ShieldGuardGoal(this));
         this.goalSelector.addGoal(2, new UseWaterBucketGoal(this));
         this.goalSelector.addGoal(2, new PlayerNpcProjectileBlockGoal(this));
@@ -2572,6 +2583,43 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         super.setTarget(this.hasInterest(PlayerNpcInterest.CAUTIOUS) ? null : target);
     }
 
+    @Override
+    protected void actuallyHurt(@NotNull DamageSource source, float amount) {
+        float before = this.getHealth();
+        super.actuallyHurt(source, amount);
+        // LivingEntity.hurt checks both hands for death protection after actual damage and
+        // absorption. Let it consume the stack, run loader hooks and broadcast the event.
+        if (!this.level().isClientSide && before > this.getHealth() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            this.updateSurvivalTotem();
+        }
+    }
+
+    public boolean holdsSurvivalTotem() {
+        return this.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
+    }
+
+    private void updateSurvivalTotem() {
+        if (!this.holdsSurvivalTotem() || this.getHealth() > this.getMaxHealth() * 0.30F) {
+            this.totemSwap.restore(this);
+        }
+        if (this.isNoAi() || this.getHealth() > this.getMaxHealth() * 0.30F || this.holdsSurvivalTotem()
+                || this.getMainHandItem().is(Items.TOTEM_OF_UNDYING) || !InventoryUtils.hasItem(this, Items.TOTEM_OF_UNDYING)) {
+            return;
+        }
+        // Return temporary offhand items before taking ownership, including a raised shield.
+        for (WrappedGoal running : this.goalSelector.getAvailableGoals()) {
+            if (!running.isRunning()) continue;
+            Goal goal = unwrapGoal(running.getGoal());
+            if (goal instanceof ShieldGuardGoal || goal instanceof ThrowEnderPearlGoal || goal instanceof CombatFishingRodGoal) {
+                running.stop();
+            }
+        }
+        if (this.isUsingItem() && this.getUsedItemHand() == InteractionHand.OFF_HAND) this.stopUsingItem();
+        this.elytraFlight.releaseRockets();
+        this.totemSwap.equip(this, stack -> stack.is(Items.TOTEM_OF_UNDYING));
+    }
+
+    @Override
     public boolean hurt(@NotNull DamageSource damageSource, float f) {
         if (this.isTeamAlliedWith(damageSource.getEntity())) {
             return false;
@@ -2932,7 +2980,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
 
     public boolean isMainHandReservedForAi() {
         String state = this.getCurrentAiState();
-        return this.temporaryBowEquipped
+        return this.isMaceAttacking() || this.temporaryBowEquipped
                 || this.isHealing()
                 || this.goalSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).anyMatch(wrapped -> {
                     Goal goal = wrapped.getGoal();
@@ -2964,15 +3012,16 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                 || "ai.player_npc.planting_sapling".equals(state);
     }
 
-    private boolean equipBestArmorFromInventory() {
+    public boolean equipBestArmorFromInventory() {
         boolean changed = false;
         for (int i = 0; i < this.inventory.getContainerSize(); i++) {
             ItemStack stack = this.inventory.getItem(i);
-            if (stack.isEmpty()) {
+            if (stack.isEmpty() || stack.is(Items.ELYTRA)) {
                 continue;
             }
 
             EquipmentSlot slot = this.getEquipmentSlotForItem(stack);
+            if (slot == EquipmentSlot.CHEST && (this.elytraFlight.active() || this.isMaceAttacking())) continue;
             if (!slot.isArmor()) {
                 continue;
             }
@@ -3374,39 +3423,15 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     private boolean tryPickup(ItemEntity itemEntity) {
         ItemStack remaining = itemEntity.getItem().copy();
         int originalCount = remaining.getCount();
-
-        for (int i = 0; i < inventory.getContainerSize() && !remaining.isEmpty(); i++) {
-            ItemStack slotStack = this.inventory.getItem(i);
-
-            if (!slotStack.isEmpty()
-                    && ItemStack.isSameItemSameComponents(slotStack, remaining) &&
-                    slotStack.getCount() < slotStack.getMaxStackSize()) {
-                int transferable = Math.min(
-                        remaining.getCount(),
-                        slotStack.getMaxStackSize() - slotStack.getCount()
-                );
-                slotStack.grow(transferable);
-                remaining.shrink(transferable);
-            }
+        if (remaining.is(Items.ELYTRA) && this.canEquipPickedUpElytra()) {
+            this.setItemSlot(EquipmentSlot.CHEST, remaining.split(1));
         }
-
-        for (int i = 0; i < inventory.getContainerSize() && !remaining.isEmpty(); i++) {
-            ItemStack slotStack = this.inventory.getItem(i);
-            if (!slotStack.isEmpty()) {
-                continue;
-            }
-
-            ItemStack inserted = remaining.copy();
-            inserted.setCount(Math.min(remaining.getCount(), remaining.getMaxStackSize()));
-            this.inventory.setItem(i, inserted);
-            remaining.shrink(inserted.getCount());
-        }
+        remaining = InventoryUtils.addItemAndReturnRemainder(this.inventory, remaining);
 
         if (remaining.getCount() == originalCount) {
             return false;
         }
 
-        this.inventory.setChanged();
         int pickedUpCount = originalCount - remaining.getCount();
         this.onItemPickup(itemEntity);
         this.take(itemEntity, pickedUpCount);
@@ -3477,6 +3502,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         long performanceStartNanos = measurePerformance ? System.nanoTime() : 0L;
         if (this.level() instanceof ServerLevel) {
             this.socialNoticeAi.validateActive();
+            if (this.isAlive()) this.updateSurvivalTotem();
         }
         super.tick();
         long performanceAfterSuperNanos = measurePerformance ? System.nanoTime() : 0L;
@@ -3502,7 +3528,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         this.tickStartupIdleWake();
         this.cleanupStaleCombatState();
         this.tickTasklessActivityWatchdog();
-        if (!this.socialNoticeAi.isActive()) {
+        if (!this.socialNoticeAi.isActive() && !this.elytraFlight.active() && !this.isMaceAttacking()) {
             this.tickExplorationClimbFallback(serverLevel);
             this.tickHighIdleDescentRecovery(serverLevel);
             this.tickIdleResourceStuckFallback(serverLevel);
@@ -3515,7 +3541,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         if (Math.floorMod(this.tickCount + this.getId(), 10) == 0) {
             this.pickupNearbyExperienceOrbs();
         }
-        if (Math.floorMod(this.tickCount + this.getId(), 4) == 0 && !this.isInventoryFull()) {
+        if (Math.floorMod(this.tickCount + this.getId(), 4) == 0 && (!this.isInventoryFull() || this.canEquipPickedUpElytra())) {
             this.pickupNearbyItems();
         }
         if (measurePerformance) {
@@ -3533,6 +3559,31 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         // Include each adjacent block horizontally and vertically, forming the
         // requested 3x3x3 pickup neighborhood around the NPC.
         return ITEM_PICKUP_REACH;
+    }
+
+    public ElytraFlightAi getElytraFlight() {
+        return this.elytraFlight;
+    }
+
+    public boolean isMaceAttacking() {
+        return maceCombat != null && maceCombat.active();
+    }
+
+    public void setElytraGliding(boolean gliding) {
+        this.setSharedFlag(7, gliding);
+        if (gliding) this.setPose(Pose.FALL_FLYING);
+        else if (this.getPose() == Pose.FALL_FLYING) this.setPose(Pose.STANDING);
+    }
+
+    @Override
+    public void travel(@NotNull Vec3 input) {
+        // LookControl has run by now. Apply the chosen pitch and yaw just before vanilla physics.
+        if (this.level() instanceof ServerLevel level) {
+            if (this.isMaceAttacking()) maceCombat.aim();
+            else if (!this.elytraFlight.active() && (maceCombat == null || !maceCombat.ownsFall())) this.elytraFlight.tryFallRescue(level);
+            if (this.elytraFlight.active()) this.elytraFlight.steer(level);
+        }
+        super.travel(input);
     }
 
     public WaterTravelAi getWaterTravelAi() {
@@ -3553,7 +3604,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
 
     @Override
     protected EntityDimensions getDefaultDimensions(Pose pose) {
-        return pose == Pose.SWIMMING ? EntityDimensions.scalable(0.6F, 0.6F).withEyeHeight(0.4F) : super.getDefaultDimensions(pose);
+        return pose == Pose.SWIMMING || pose == Pose.FALL_FLYING ? EntityDimensions.scalable(0.6F, 0.6F).withEyeHeight(0.4F) : super.getDefaultDimensions(pose);
     }
 
     private void tickAiCooldowns() {
@@ -5029,6 +5080,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
 
     private boolean isCombatAiState(String state) {
         return "ai.player_npc.retaliating".equals(state)
+                || "ai.player_npc.mace_attack".equals(state)
                 || "ai.player_npc.melee_attacking".equals(state)
                 || "ai.player_npc.ranged_bow".equals(state)
                 || "ai.player_npc.throwing_ender_pearl".equals(state)
@@ -5100,7 +5152,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         this.mainWeaponItem = this.getMainHandItem().copy();
         this.offWeaponItem = this.getOffWeaponItem().copy();
         this.seedInventory();
-        this.completeFishingStarterStringMigration();
+        this.fishingStarterStringVersion = FISHING_STARTER_STRING_VERSION;
 
         ChatUtil.joinGame(this);
 
@@ -5114,138 +5166,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
             return false;
         }
 
-        Random random = new Random();
-        boolean isHard = ProgressionUtil.isAtLeastDifficulty(Difficulty.HARD);
-        boolean isMedium = ProgressionUtil.isAtLeastDifficulty(Difficulty.MEDIUM);
-
-        if (this.hasInterest(PlayerNpcInterest.FISHING)) {
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.STRING, new Random().nextInt(3, 8)));
-        }
-        if (this.hasInterest(PlayerNpcInterest.FARMING)) {
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.WATER_BUCKET));
-            if (random.nextFloat() < 0.72F) {
-                ItemLike starterCrop = random.nextBoolean() ? Items.CARROT : Items.POTATO;
-                InventoryUtils.addItem(this.inventory, new ItemStack(starterCrop, random.nextInt(2, 6)));
-            } else if (random.nextFloat() < 0.65F) {
-                InventoryUtils.addItem(this.inventory, new ItemStack(Items.WHEAT_SEEDS, random.nextInt(2, 6)));
-            }
-        }
-
-        int goldenAppleCount = isHard ? random.nextInt(2, 4)
-                : isMedium ? random.nextInt(1, 3)
-                : 0;
-        if (goldenAppleCount > 0) {
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.GOLDEN_APPLE, goldenAppleCount));
-        }
-        if (isHard) {
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, random.nextInt(0, 4)));
-        }
-
-        List<ItemLike> foods = new ArrayList<>(REGULAR_FOODS);
-        for (int i = 0; i < random.nextInt(isHard ? 2 : (isMedium ? 1 : 0), isHard ? 3 : (isMedium ? 2 : 1)) && !foods.isEmpty(); i++) {
-            ItemLike food = foods.remove(random.nextInt(foods.size()));
-            int foodCount = isHard ? random.nextInt(4, 12)
-                    : isMedium ? random.nextInt(3, 6)
-                    : random.nextInt(2, 4);
-            InventoryUtils.addItem(this.inventory, new ItemStack(food, foodCount));
-        }
-
-        int arrowCount = isHard ? random.nextInt(6, 12)
-                : isMedium ? random.nextInt(4, 8)
-                : 0;
-        if (arrowCount > 0) {
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.BOW));
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.ARROW, arrowCount));
-        }
-
-        int enderPearlCount = isHard ? random.nextInt(16, 33)
-                : isMedium ? random.nextInt(0, 13)
-                : 0;
-        if (enderPearlCount > 0) {
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.ENDER_PEARL, enderPearlCount));
-        }
-
-        if (isMedium && !InventoryUtils.hasItem(this.inventory, Items.WATER_BUCKET)) {
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.WATER_BUCKET));
-        }
-        if ((isHard && random.nextFloat() < 0.50F) || (!isHard && isMedium && random.nextFloat() < 0.30F)) {
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.FLINT_AND_STEEL));
-        }
-        if (isHard && random.nextFloat() < 0.08F) {
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.SPYGLASS));
-        }
-        if (isHard && random.nextFloat() < 0.04F) {
-            InventoryUtils.addItem(this.inventory, new ItemStack(Items.JUKEBOX));
-            ItemLike disc = MUSIC_DISCS.get(random.nextInt(MUSIC_DISCS.size()));
-            InventoryUtils.addItem(this.inventory, new ItemStack(disc));
-        }
-
-        List<ItemLike> blocks = new ArrayList<>(PLACEABLE_BLOCKS);
-        int blockStacks = random.nextInt(1, 2);
-        for (int i = 0; i < blockStacks && !blocks.isEmpty(); i++) {
-            ItemLike block = blocks.remove(random.nextInt(blocks.size()));
-            int blockCount = isHard ? random.nextInt(8, 12)
-                    : isMedium ? random.nextInt(4, 8)
-                    : random.nextInt(0, 6);
-            InventoryUtils.addItem(this.inventory, new ItemStack(block, blockCount));
-        }
-
-        List<ItemStack> materials = new ArrayList<>();
-        if (isHard) {
-            if (new Random().nextBoolean()) {
-                materials.add(new ItemStack(Items.COAL, random.nextInt(0, 5)));
-
-            }
-            if (new Random().nextBoolean()) {
-                materials.add(new ItemStack(Items.IRON_INGOT, random.nextInt(0, 3)));
-
-            }
-            if (new Random().nextBoolean()) {
-                materials.add(new ItemStack(Items.GOLD_INGOT, random.nextInt(0, 4)));
-
-            }
-            if (new Random().nextBoolean()) {
-                materials.add(new ItemStack(Items.REDSTONE, random.nextInt(0, 6)));
-
-            }
-            if (new Random().nextBoolean()) {
-                materials.add(new ItemStack(Items.LAPIS_LAZULI, random.nextInt(0, 4)));
-
-            }
-            if (new Random().nextBoolean()) {
-                materials.add(new ItemStack(Items.DIAMOND, random.nextInt(0, 1)));
-            }
-            if (new Random().nextBoolean()) {
-                materials.add(new ItemStack(Items.EMERALD, random.nextInt(0, 1)));
-            }
-        } else if (isMedium) {
-            if (new Random().nextBoolean()) {
-                materials.add(new ItemStack(Items.COAL, random.nextInt(0, 2)));
-            }
-            if (random.nextFloat() < 0.70F) {
-                materials.add(new ItemStack(Items.IRON_INGOT, random.nextInt(0, 2)));
-            }
-            if (random.nextFloat() < 0.70F) {
-                materials.add(new ItemStack(Items.GOLD_INGOT, random.nextInt(0, 3)));
-            }
-            if (new Random().nextBoolean()) {
-                materials.add(new ItemStack(Items.REDSTONE, random.nextInt(0, 4)));
-            }
-        } else if (random.nextFloat() >= 0.55F) {
-            if (random.nextFloat() < 0.30F) {
-                materials.add(new ItemStack(Items.COAL, random.nextInt(0, 1)));
-            }
-            if (random.nextFloat() < 0.15F) {
-                materials.add(new ItemStack(Items.IRON_INGOT, random.nextInt(0, 1)));
-            }
-        }
-
-        int materialTypes = random.nextInt(0, Math.min(2, materials.size()) + 1);
-        for (int i = 0; i < materialTypes; i++) {
-            ItemStack material = materials.remove(random.nextInt(materials.size()));
-            InventoryUtils.addItem(this.inventory, material);
-        }
-
+        GeneratedInventoryDataLoader.seed(this);
         return true;
     }
 

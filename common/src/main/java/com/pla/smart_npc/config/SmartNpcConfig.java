@@ -9,6 +9,8 @@ public class SmartNpcConfig {
 
     public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue PLAYER_NPC_NO_DROP;
+    public static final ModConfigSpec.BooleanValue PLAYER_NPC_NO_GRIEFING;
     public static ModConfigSpec.BooleanValue REMOTE_NPC_DEPARTURE_ENABLED;
     public static ModConfigSpec.IntValue REMOTE_NPC_DEPARTURE_MIN_MINUTES;
     public static ModConfigSpec.IntValue REMOTE_NPC_DEPARTURE_MAX_MINUTES;
@@ -27,6 +29,11 @@ public class SmartNpcConfig {
     public static ModConfigSpec.ConfigValue<Boolean> PERFORMANCE_MONITOR_ENABLED;
 
     static {
+        PLAYER_NPC_NO_DROP = BUILDER.comment("Suppress Player NPC item drops on death.")
+                .define("player_npc_no_drop", false);
+        PLAYER_NPC_NO_GRIEFING = BUILDER.comment("Gather logs only from detected trees and mine only vanilla stone for stone supplies. Limit mining access clearing to vanilla stone.")
+                .define("player_npc_no_griefing", false);
+
         BUILDER.push("remoteNpcDeparture");
         REMOTE_NPC_DEPARTURE_ENABLED = BUILDER.comment("Allow force-ticked NPCs to leave when no external chunk loader covers them.")
                 .define("enabled", true);

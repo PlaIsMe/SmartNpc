@@ -624,7 +624,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
                 break;
             }
             if (!serverLevel.hasChunkAt(candidate)
-                    || !StoneAi.isStone(serverLevel.getBlockState(candidate))
+                    || !StoneAi.isGatherableStone(serverLevel.getBlockState(candidate))
                     || isCurrentFeetColumnTarget(this.playerNpc, candidate)
                     || isInsideProtectedStoneTarget(this.playerNpc, candidate)) {
                 continue;
@@ -695,7 +695,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
                     return Optional.empty();
                 }
                 if (serverLevel.hasChunkAt(candidate)
-                        && StoneAi.isStone(serverLevel.getBlockState(candidate))
+                        && StoneAi.isGatherableStone(serverLevel.getBlockState(candidate))
                         && !isInsideProtectedStoneTarget(playerNpc, candidate)
                         && (canMineFromCurrentPosition(serverLevel, playerNpc, candidate)
                         || findStandPos(playerNpc, serverLevel, candidate, pathNavigationAi, pathBudget).isPresent())) {
@@ -805,13 +805,13 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
             return false;
         }
         BlockState state = serverLevel.getBlockState(pos);
-        return StoneAi.isStone(state)
+        return StoneAi.isGatherableStone(state)
                 && !isCurrentFeetColumnTarget(this.playerNpc, pos)
                 && !isInsideProtectedStoneTarget(this.playerNpc, pos);
     }
 
     private boolean isMineableTargetState(BlockState state) {
-        return StoneAi.isStone(state);
+        return StoneAi.isGatherableStone(state);
     }
 
     private static boolean canStandAt(ServerLevel serverLevel, BlockPos pos) {
@@ -875,7 +875,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
             return serverLevel.getFluidState(pos).isEmpty();
         }
 
-        return ClearBlockAi.isBreakablePathObstruction(serverLevel, pos, state);
+        return StoneAi.canClearMiningBlock(state) && ClearBlockAi.isBreakablePathObstruction(serverLevel, pos, state);
     }
 
     private static boolean isActionableStoneTarget(
@@ -888,7 +888,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
             return false;
         }
         Optional<BlockPos> stand = findStandPos(playerNpc, serverLevel, pos, pathNavigationAi);
-        if (!StoneAi.isStone(serverLevel.getBlockState(pos))
+        if (!StoneAi.isGatherableStone(serverLevel.getBlockState(pos))
                 || isCurrentFeetColumnTarget(playerNpc, pos)
                 || isInsideProtectedStoneTarget(playerNpc, pos)) {
             return false;
@@ -1679,7 +1679,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
                 // bounding the expensive checks, otherwise the first sixteen slots can all be
                 // empty space and hide the actual dirt/grass obstruction just beyond them.
                 .filter(pos -> serverLevel.hasChunkAt(pos)
-                        && !serverLevel.getBlockState(pos).isAir())
+                        && StoneAi.canClearMiningBlock(serverLevel.getBlockState(pos)))
                 .sorted(Comparator.comparingDouble(pos -> pos.distSqr(this.playerNpc.blockPosition())))
                 // Forced recovery can still contribute hundreds of solid positions. Only the
                 // nearest small prefix may run protection/shape/raycast checks in one tick.
@@ -1696,7 +1696,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
         boolean started = nearest != null && this.clearBlockAi.start(
                 serverLevel,
                 nearest,
-                this::isClearablePathState,
+                StoneAi::canClearMiningBlock,
                 "clearing stone path",
                 CLEAR_OBSTRUCTION_TICKS,
                 FORCED_CLEAR_DISTANCE_SQR
@@ -1759,10 +1759,6 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
                     + ",thunder=" + serverLevel.isThundering();
         }
         return phaseStillActive;
-    }
-
-    private boolean isClearablePathState(BlockState state) {
-        return isClearablePathStateStatic(state);
     }
 
     private void markStoneAccessClearing() {
@@ -1876,14 +1872,14 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
                 serverLevel,
                 playerNpc,
                 candidates,
-                GatherStoneGoal::isClearablePathStateStatic,
+                StoneAi::canClearMiningBlock,
                 FORCED_CLEAR_DISTANCE_SQR
         );
         return requested.flatMap(pos -> ClearBlockAi.resolveInitialClearTarget(
                         serverLevel,
                         playerNpc,
                         pos,
-                        GatherStoneGoal::isClearablePathStateStatic,
+                        StoneAi::canClearMiningBlock,
                         FORCED_CLEAR_DISTANCE_SQR,
                         false
                 ))
@@ -1899,10 +1895,6 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
     ) {
         return isSafeStoneStandAt(playerNpc, serverLevel, stand)
                 && pathNavigationAi.canReachOrSafelyDropTo(serverLevel, stand, MAX_STAND_SAFE_DROP_BLOCKS);
-    }
-
-    private static boolean isClearablePathStateStatic(BlockState state) {
-        return state != null && !state.isAir();
     }
 
     private static BlockPos nearestSideTarget(BlockPos feet, BlockPos target) {

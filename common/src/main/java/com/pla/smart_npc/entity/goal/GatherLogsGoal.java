@@ -2,6 +2,7 @@ package com.pla.smart_npc.entity.goal;
 
 import com.pla.smart_npc.ai.NpcGoalBridge;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
+import com.pla.smart_npc.config.SmartNpcConfig;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.BreakingBlockAi;
 import com.pla.smart_npc.entity.ai.ClearBlockAi;
@@ -41,10 +42,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
@@ -102,6 +105,7 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
     private final PlayerNpcEntity playerNpc;
     private final double speed;
     private final Queue<BlockPos> logQueue = new ArrayDeque<>();
+    private final Map<BlockPos, BlockState> verifiedTreeLogs = new HashMap<>();
     private final Set<BlockPos> protectedPillarBlocks = new LinkedHashSet<>();
     private final Set<BlockPos> ignoredClearBlocks = new LinkedHashSet<>();
     private final Set<BlockPos> ignoredLogTargets = new LinkedHashSet<>();
@@ -341,7 +345,7 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
         );
         this.logQueueSearchColumnIndex = localSlice.nextColumnIndex();
         this.logQueueSearchPending = localSlice.tree().isEmpty() && !localSlice.complete();
-        localSlice.tree().ifPresent(tree -> this.logQueue.addAll(tree.logsNearestFirst(searchFeet)));
+        localSlice.tree().ifPresent(tree -> this.enqueueTreeLogs(serverLevel, tree, searchFeet));
         if (this.logQueueSearchPending) {
             this.canUseThrottle.retryIn(this.playerNpc, 1);
             this.traceCanUseBlocked("gather logs search " + this.logQueueSearchColumnIndex
@@ -651,6 +655,7 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
             this.playerNpc.setGatherCooldown(20);
         }
         this.logQueue.clear();
+        this.verifiedTreeLogs.clear();
         this.resetLogQueueSearch();
         this.targetPos = null;
         this.standPos = null;
@@ -1031,7 +1036,8 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
         this.pruneIgnoredLogTargets(serverLevel);
         this.logQueue.clear();
         BlockPos feet = this.playerNpc.blockPosition();
-        if (this.nearbyUsableLogTargetCacheResult
+        if (!SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get()
+                && this.nearbyUsableLogTargetCacheResult
                 && this.nearbyUsableLogTargetCachePos != null
                 && this.playerNpc.tickCount < this.nearbyUsableLogTargetCacheUntilTick
                 && this.nearbyUsableLogTargetCachePos.distSqr(feet) <= 4.0D * 4.0D
@@ -1066,7 +1072,7 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
                     + "; queued for next shared expensive-work slice";
         }
         treeSlice.tree().ifPresent(value -> {
-            this.logQueue.addAll(value.logsNearestFirst(feet));
+            this.enqueueTreeLogs(serverLevel, value, feet);
             this.logQueueSearchOrigin = null;
             this.logQueueSearchColumnIndex = 0;
             this.logQueueSearchRadius = 0;
@@ -1077,6 +1083,17 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
             this.logQueueSearchColumnIndex = 0;
             this.logQueueSearchRadius = 0;
         }
+    }
+
+    private void enqueueTreeLogs(ServerLevel level, Tree tree, BlockPos origin) {
+        List<BlockPos> logs = tree.logsNearestFirst(origin);
+        this.verifiedTreeLogs.clear();
+        if (SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get() && tree.isTree()) {
+            for (BlockPos log : logs) {
+                this.verifiedTreeLogs.put(log, level.getBlockState(log));
+            }
+        }
+        this.logQueue.addAll(logs);
     }
 
     private boolean shouldStayHomeForWeather(ServerLevel serverLevel) {
@@ -1586,7 +1603,8 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
         }
 
         BlockState blockerState = serverLevel.getBlockState(blockerPos);
-        if (blockerState.is(BlockTags.LOGS) && !this.isProtectedHomeLogTarget(blockerPos)) {
+        if (blockerState.is(BlockTags.LOGS) && !this.isProtectedHomeLogTarget(blockerPos)
+                && (!SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get() || this.isValidLog(serverLevel, blockerPos))) {
             this.targetPos = blockerPos.immutable();
             this.standPos = this.playerNpc.blockPosition().immutable();
             this.resetTargetRouteRecovery();
@@ -1645,7 +1663,8 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
     }
 
     private static boolean isPillarCollisionState(BlockState state) {
-        return state != null && !state.isAir();
+        return state != null && !state.isAir()
+                && (!SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get() || isPillarClearBlock(state));
     }
 
     private boolean tryMoveToBetterPillarBase(ServerLevel serverLevel, BlockPos blockedFeet, String blocker) {
@@ -2538,11 +2557,13 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
     }
 
     private boolean isValidLog(ServerLevel serverLevel, BlockPos pos) {
-        return pos != null
-                && serverLevel.hasChunkAt(pos)
-                && !this.isProtectedHomeLogTarget(pos)
-                && serverLevel.getBlockState(pos).is(BlockTags.LOGS)
-                && NpcGoalBridge.acceptsLog(this.playerNpc, serverLevel.getBlockState(pos));
+        if (pos == null || !serverLevel.hasChunkAt(pos) || this.isProtectedHomeLogTarget(pos)) {
+            return false;
+        }
+        BlockState state = serverLevel.getBlockState(pos);
+        return state.is(BlockTags.LOGS)
+                && (!SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get() || state == this.verifiedTreeLogs.get(pos))
+                && NpcGoalBridge.acceptsLog(this.playerNpc, state);
     }
 
     private boolean isProtectedHomeLogTarget(BlockPos pos) {

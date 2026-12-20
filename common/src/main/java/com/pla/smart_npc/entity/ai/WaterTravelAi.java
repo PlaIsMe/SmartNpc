@@ -32,6 +32,7 @@ public final class WaterTravelAi {
     private double diveY;
     private boolean clearSurface;
     private boolean swimming;
+    private int waterTicks;
 
     public WaterTravelAi(PlayerNpcEntity npc) {
         this.npc = npc;
@@ -67,6 +68,10 @@ public final class WaterTravelAi {
         return this.swimming;
     }
 
+    public boolean needsDistantShore() {
+        return waterTicks >= 30 && !npc.isUnderWater() && !isInBubbleColumn();
+    }
+
     public double swimAcceleration() {
         return this.npc.isUnderWater() ? UNDERWATER_ACCELERATION : SURFACE_ACCELERATION;
     }
@@ -80,8 +85,10 @@ public final class WaterTravelAi {
     }
 
     public void tick(ServerLevel level) {
+        waterTicks = npc.isInWater() ? Math.min(30, waterTicks + 1) : 0;
         if (!this.npc.isAlive() || this.npc.isNoAi() || this.npc.isPassenger() || this.npc.isSleeping()
-                || !this.npc.isInWaterOrBubble() || this.npc.isInLava() || this.isInBubbleColumn()) {
+                || !this.npc.isInWaterOrBubble() || this.npc.isInLava() || this.isInBubbleColumn()
+                || this.npc.getElytraFlight().active()) {
             this.resetMotion();
             return;
         }

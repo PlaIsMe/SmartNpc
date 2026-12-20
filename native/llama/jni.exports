@@ -1,0 +1,8 @@
+{
+    global:
+        Java_com_pla_smart_1npc_ai_EmbeddedLlamaBridge_open;
+        Java_com_pla_smart_1npc_ai_EmbeddedLlamaBridge_generate;
+        Java_com_pla_smart_1npc_ai_EmbeddedLlamaBridge_close;
+    local:
+        *;
+};

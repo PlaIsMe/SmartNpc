@@ -6,3 +6,8 @@ accessible method net/minecraft/world/entity/projectile/Projectile <init> (Lnet/
 accessible field net/minecraft/world/entity/Mob goalSelector Lnet/minecraft/world/entity/ai/goal/GoalSelector;
 accessible field net/minecraft/world/entity/Mob targetSelector Lnet/minecraft/world/entity/ai/goal/GoalSelector;
 accessible method net/minecraft/client/renderer/item/ItemProperties register (Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/renderer/item/ClampedItemPropertyFunction;)V
+
+# Installing a route selected by a side-effect-free probe must also set vanilla's repath state.
+accessible field net/minecraft/world/entity/ai/navigation/PathNavigation targetPos Lnet/minecraft/core/BlockPos;
+accessible field net/minecraft/world/entity/ai/navigation/PathNavigation reachRange I
+accessible method net/minecraft/world/entity/ai/navigation/PathNavigation resetStuckTimeout ()V
