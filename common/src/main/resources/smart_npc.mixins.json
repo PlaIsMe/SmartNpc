@@ -16,6 +16,7 @@
     "ClientPacketListenerMixin",
     "ClientSuggestionProviderMixin",
     "GuiMixin",
+    "OptionsScreenMixin",
     "PlayerRendererMixin",
     "FishingRodCastMixin"
   ],

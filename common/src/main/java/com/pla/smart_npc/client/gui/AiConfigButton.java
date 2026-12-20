@@ -1,6 +1,5 @@
 package com.pla.smart_npc.client.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.pla.smart_npc.SmartNpc;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -9,8 +8,9 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.LockIconButton;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -23,8 +23,8 @@ public final class AiConfigButton extends Button {
     private static final ResourceLocation LOGO = ResourceLocation.fromNamespaceAndPath(SmartNpc.MODID, "textures/gui/smart_npc_logo.png");
     private static final Component LABEL = Component.translatable("smart_npc.ai.settings");
 
-    private AiConfigButton(Screen parent, int x, int y) {
-        super(x, y, SIZE, SIZE, LABEL, button -> Minecraft.getInstance().setScreen(AiSetupClient.screen(parent)), DEFAULT_NARRATION);
+    private AiConfigButton(Screen parent) {
+        super(0, 0, SIZE, SIZE, LABEL, button -> Minecraft.getInstance().setScreen(AiSetupClient.screen(parent)), DEFAULT_NARRATION);
         setTooltip(Tooltip.create(LABEL));
     }
 
@@ -36,9 +36,15 @@ public final class AiConfigButton extends Button {
         if (screen.children().stream().anyMatch(AiConfigButton.class::isInstance)) {
             return null;
         }
+        AiConfigButton button = new AiConfigButton(screen);
+        button.updatePosition(screen);
+        return button;
+    }
+
+    public void updatePosition(Screen screen) {
         var widgets = screen.children().stream()
                 .filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
-                .filter(widget -> widget.visible).toList();
+                .filter(widget -> widget != this && widget.visible).toList();
         // Outside a local world the right-hand Options button takes the lock's place.
         AbstractWidget anchor = widgets.stream().filter(LockIconButton.class::isInstance).findFirst()
                 .orElseGet(() -> widgets.stream()
@@ -51,7 +57,7 @@ public final class AiConfigButton extends Button {
             x = Math.min(x - GAP, screen.width - 4) - SIZE;
             y += SIZE + 4;
         }
-        return new AiConfigButton(screen, x, y);
+        setPosition(x, y);
     }
 
     private static boolean overlaps(Iterable<AbstractWidget> widgets, int x, int y) {
@@ -66,8 +72,7 @@ public final class AiConfigButton extends Button {
 
     @Override
     public void renderString(GuiGraphics graphics, Font font, int color) {
-        // Keep vanilla's button background and render the centered, opaque part of the supplied logo.
-        RenderSystem.enableBlend();
-        graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, LOGO, getX() + 2, getY() + 2, 16, 16, 60, 60, 280, 280, 400, 400);
+        // AbstractButton has already drawn the vanilla background. Sample the logo into its inset.
+        graphics.blit(RenderType::guiTextured, LOGO, getX() + 2, getY() + 2, 60.0F, 60.0F, 16, 16, 280, 280, 400, 400);
     }
 }
