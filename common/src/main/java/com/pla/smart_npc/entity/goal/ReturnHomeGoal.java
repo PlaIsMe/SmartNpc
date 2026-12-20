@@ -51,6 +51,8 @@ public class ReturnHomeGoal extends Goal {
     private boolean explorationRecoveryReturn;
     private boolean homeSurfaceRecoveryReturn;
     private boolean constructionHandoff;
+    private BlockPos flightStart;
+    private int nextFlightCheck;
 
     public ReturnHomeGoal(PlayerNpcEntity playerNpc, double speed) {
         this.playerNpc = playerNpc;
@@ -166,7 +168,7 @@ public class ReturnHomeGoal extends Goal {
         }
 
         this.homeArea = homeArea;
-        this.homeCenter = homeArea.origin().offset(homeArea.width() / 2, 1, homeArea.depth() / 2);
+        this.homeCenter = PlayerNpcHomeUtil.center(homeArea);
         double distanceSqr = this.playerNpc.distanceToSqr(this.homeCenter.getX() + 0.5D, this.homeCenter.getY(), this.homeCenter.getZ() + 0.5D);
         boolean inventoryHalfFull = this.inventoryMoreThanHalfFull();
         boolean inventoryMostlyFull = this.inventoryMostlyFull();
@@ -355,6 +357,7 @@ public class ReturnHomeGoal extends Goal {
         if (!(this.playerNpc.level() instanceof ServerLevel serverLevel)) {
             return false;
         }
+        if (this.flightStart != null && this.playerNpc.getElytraFlight().active()) return true;
         if (this.shelterReturn && !this.shouldShelterAtHome(serverLevel)) {
             return false;
         }
@@ -396,6 +399,11 @@ public class ReturnHomeGoal extends Goal {
     }
 
     @Override
+    public boolean isInterruptable() {
+        return this.flightStart == null || !this.playerNpc.getElytraFlight().active();
+    }
+
+    @Override
     public boolean requiresUpdateEveryTick() {
         return true;
     }
@@ -403,6 +411,22 @@ public class ReturnHomeGoal extends Goal {
     @Override
     public void start() {
         this.returnTicks = MAX_RETURN_TICKS;
+        if (this.tryFlight()) return;
+        this.startGroundReturn();
+    }
+
+    private boolean tryFlight() {
+        // A failed takeoff or blocked flight should fall back to the ground route.
+        boolean madeProgress = this.flightStart == null || this.playerNpc.blockPosition().distSqr(this.flightStart) >= 16 * 16;
+        boolean launched = madeProgress && !this.homeSurfaceRecoveryReturn && this.homeArea != null
+                && this.playerNpc.level() instanceof ServerLevel level
+                && this.playerNpc.getElytraFlight().tryReturnHome(level, this.homeArea);
+        this.flightStart = launched ? this.playerNpc.blockPosition() : null;
+        return launched;
+    }
+
+    private void startGroundReturn() {
+        this.nextFlightCheck = this.playerNpc.tickCount + 25;
         this.playerNpc.setCurrentAiState("ai.player_npc.returning_home");
         if (this.homeSurfaceRecoveryReturn && this.homeCenter != null
                 && this.playerNpc.level() instanceof ServerLevel serverLevel) {
@@ -418,6 +442,18 @@ public class ReturnHomeGoal extends Goal {
     public void tick() {
         if (!(this.playerNpc.level() instanceof ServerLevel serverLevel)) {
             return;
+        }
+        if (this.flightStart != null) {
+            if (this.playerNpc.getElytraFlight().active() || this.playerNpc.getTarget() != null) return;
+            if (this.tryFlight()) return;
+            this.startGroundReturn();
+        } else if (this.playerNpc.tickCount >= this.nextFlightCheck) {
+            // A ground route can emerge from a cave or leave an overhang.
+            this.nextFlightCheck = this.playerNpc.tickCount + 40;
+            if (this.returnPositionAi.canSwitchToFlight() && this.tryFlight()) {
+                this.returnPositionAi.stop();
+                return;
+            }
         }
         this.returnTicks--;
         if (this.homeCenter != null) {
@@ -443,7 +479,8 @@ public class ReturnHomeGoal extends Goal {
 
     @Override
     public void stop() {
-        boolean arrivedAtHome = this.homeCenter != null
+        this.flightStart = null;
+        boolean arrivedAtHome = !this.playerNpc.getElytraFlight().active() && this.homeCenter != null
                 && (this.buildReturn
                 || this.completedStoneTripReturn
                 || this.homeSurfaceRecoveryReturn

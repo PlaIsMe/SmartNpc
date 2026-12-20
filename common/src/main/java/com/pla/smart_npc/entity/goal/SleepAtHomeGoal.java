@@ -170,6 +170,8 @@ public class SleepAtHomeGoal extends Goal {
         }
 
         PlayerNpcHomeUtil.HomeArea homeArea = home.get();
+        // ReturnHomeGoal owns the flight to a distant bed. Pick up the local walk after landing.
+        if (this.playerNpc.getElytraFlight().canFlyHome(serverLevel, homeArea)) return null;
         for (BlockPos pos : BlockPos.betweenClosed(
                 homeArea.origin(),
                 homeArea.origin().offset(homeArea.width() - 1, 3, homeArea.depth() - 1))) {

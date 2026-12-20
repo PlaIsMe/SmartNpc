@@ -220,6 +220,7 @@ public class InventoryUtils {
     public static boolean isInventoryBackedSupplyDrop(ItemStack stack) {
         return !stack.isEmpty()
                 && (isArrowStack(stack)
+                || stack.is(Items.ELYTRA)
                 || stack.is(Items.ENDER_PEARL)
                 || stack.is(Items.BUCKET)
                 || stack.is(Items.WATER_BUCKET)

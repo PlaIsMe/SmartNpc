@@ -4,6 +4,7 @@ import net.minecraft.core.component.DataComponents;
 
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.PathNavigationAi;
+import com.pla.smart_npc.entity.ai.PlayerNpcGroundNavigation;
 import com.pla.smart_npc.util.InventoryUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -46,6 +47,8 @@ public class ShieldGuardGoal extends Goal {
                 || this.playerNpc.isNoAi()
                 || this.playerNpc.isPassenger()
                 || this.playerNpc.isHealing()
+                || this.playerNpc.getNavigation() instanceof PlayerNpcGroundNavigation navigation && navigation.isTraversingLadder()
+                || this.playerNpc.holdsSurvivalTotem()
                 || this.playerNpc.isClearingCombatObstruction()
                 || this.playerNpc.getShieldGuardCooldown() > 0
                 || !this.hasShield()) {
@@ -53,7 +56,7 @@ public class ShieldGuardGoal extends Goal {
         }
 
         LivingEntity currentTarget = this.playerNpc.getTarget();
-        if (currentTarget == null || !currentTarget.isAlive()) {
+        if (currentTarget == null || !currentTarget.isAlive() || !this.shouldGuard(currentTarget)) {
             return false;
         }
 
@@ -73,6 +76,7 @@ public class ShieldGuardGoal extends Goal {
                 && this.playerNpc.getShieldGuardCooldown() <= 0
                 && this.target != null
                 && this.target.isAlive()
+                && this.shouldGuard(this.target)
                 && this.playerNpc.isAlive()
                 && this.isHoldingShield();
     }
@@ -158,6 +162,11 @@ public class ShieldGuardGoal extends Goal {
             this.playerNpc.getNavigation().stop();
             this.movementRepathTicks = 0;
         }
+    }
+
+    private boolean shouldGuard(LivingEntity threat) {
+        // A fleeing melee opponent can get out of pursuit range during a full guard.
+        return this.playerNpc.distanceToSqr(threat) <= APPROACH_DISTANCE_SQR || this.isRangedThreat(threat);
     }
 
     private boolean hasShield() {

@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import com.pla.smart_npc.ai.AiChatService;
 import com.pla.smart_npc.SmartNpc;
+import com.pla.smart_npc.config.SmartNpcConfigFiles;
 import com.pla.smart_npc.config.*;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.init.SmartNpcModEntities;
@@ -47,10 +48,11 @@ public final class SmartNpcFabric implements ModInitializer {
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, parameters) -> {
             if (message.filterMask().isEmpty()) AiChatService.chat(sender, message.decoratedContent().getString());
         });
+        SmartNpcConfigFiles.migrate();
         ModConfigEvents.loading(SmartNpc.MODID).register(SmartNpcNamesConfig::onConfigLoading);
         ModConfigEvents.reloading(SmartNpc.MODID).register(SmartNpcNamesConfig::onConfigReloading);
-        ConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcConfig.SPEC, "smart_npc-server.toml");
-        ConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcNamesConfig.SPEC, "smart_npc-names.toml");
+        ConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcConfig.SPEC, SmartNpcConfigFiles.COMMON);
+        ConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcNamesConfig.SPEC, SmartNpcConfigFiles.NAMES);
         SmartNpc.init();
         FabricDefaultAttributeRegistry.register(SmartNpcModEntities.PLAYER_NPC.get(), PlayerNpcEntity.createAttributes());
         SpawnPlacementsInvoker.smartNpc$register(SmartNpcModEntities.PLAYER_NPC.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PlayerNpcEntity::canSpawn);

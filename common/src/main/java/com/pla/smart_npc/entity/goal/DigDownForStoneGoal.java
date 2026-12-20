@@ -3,11 +3,13 @@ package com.pla.smart_npc.entity.goal;
 import net.minecraft.tags.ItemTags;
 
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
+import com.pla.smart_npc.config.SmartNpcConfig;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.BreakingBlockAi;
 import com.pla.smart_npc.entity.ai.ClearBlockAi;
 import com.pla.smart_npc.entity.ai.FarmAi;
 import com.pla.smart_npc.entity.ai.PathNavigationAi;
+import com.pla.smart_npc.entity.ai.StoneAi;
 import com.pla.smart_npc.entity.ai.ToolAi;
 import com.pla.smart_npc.util.InventoryUtils;
 import com.pla.smart_npc.util.PlayerNpcCraftingUtil;
@@ -859,7 +861,7 @@ public class DigDownForStoneGoal extends Goal implements GatheringGoal {
     private boolean isDiggable(ServerLevel serverLevel, BlockPos pos, BlockState state) {
         return serverLevel.isInWorldBounds(pos)
                 && serverLevel.getWorldBorder().isWithinBounds(pos)
-                && !state.isAir()
+                && StoneAi.canClearMiningBlock(state)
                 && state.getDestroySpeed(serverLevel, pos) >= 0.0F
                 && state.getFluidState().isEmpty()
                 && serverLevel.getBlockEntity(pos) == null
@@ -892,13 +894,13 @@ public class DigDownForStoneGoal extends Goal implements GatheringGoal {
         }
 
         BlockPos clearTarget = this.clearBlockAi.targetPos();
-        if (this.abortProtectedClearTarget(clearTarget)) {
+        if (this.abortInvalidClearTarget(serverLevel, clearTarget)) {
             return true;
         }
         this.trackActiveClearTarget(clearTarget);
         ClearBlockAi.TickResult result = this.clearBlockAi.tick(serverLevel);
         BlockPos resolvedTarget = this.clearBlockAi.targetPos();
-        if (this.abortProtectedClearTarget(resolvedTarget)) {
+        if (this.abortInvalidClearTarget(serverLevel, resolvedTarget)) {
             return true;
         }
         if (result == ClearBlockAi.TickResult.RUNNING) {
@@ -918,8 +920,14 @@ public class DigDownForStoneGoal extends Goal implements GatheringGoal {
         return false;
     }
 
-    private boolean abortProtectedClearTarget(BlockPos clearTarget) {
-        if (clearTarget == null || !this.isProtectedHomeBlock(clearTarget)) {
+    private boolean abortInvalidClearTarget(ServerLevel serverLevel, BlockPos clearTarget) {
+        if (clearTarget == null) {
+            return false;
+        }
+        boolean restrictedBlock = SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get()
+                && serverLevel.hasChunkAt(clearTarget)
+                && !StoneAi.canClearMiningBlock(serverLevel.getBlockState(clearTarget));
+        if (!restrictedBlock && !this.isProtectedHomeBlock(clearTarget)) {
             return false;
         }
 
@@ -980,16 +988,12 @@ public class DigDownForStoneGoal extends Goal implements GatheringGoal {
         return this.clearBlockAi.startNearest(
                 serverLevel,
                 candidates,
-                this::isClearablePathState,
+                StoneAi::canClearMiningBlock,
                 this.prospectingOre ? "clearing ore prospect path" : "clearing dig path",
                 CLEAR_OBSTRUCTION_TICKS,
                 CLEAR_OBSTRUCTION_DISTANCE_SQR,
-                true
+                !SmartNpcConfig.PLAYER_NPC_NO_GRIEFING.get()
         );
-    }
-
-    private boolean isClearablePathState(BlockState state) {
-        return state != null && !state.isAir();
     }
 
     private boolean moveTo(ServerLevel serverLevel, BlockPos pos) {

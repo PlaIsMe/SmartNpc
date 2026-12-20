@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 
 import java.util.ArrayList;
@@ -23,8 +24,8 @@ public final class MiningCaveStrollGoal extends Goal {
     private static final int MIN_HORIZONTAL_DISTANCE = 9;
     private static final int CAVE_DIRECTION_SECTORS = 8;
     private static final int MAX_SECTION_CHECKS = 24;
-    private static final int MAX_PATH_CHECKS_PER_SCAN = 1;
-    private static final int MAX_REACHABLE_TARGETS = 1;
+    private static final int MAX_ROUTE_CANDIDATES = 4;
+    private static final float PATH_NODE_MULTIPLIER = 0.35F;
     private static final int CAVE_SCAN_CACHE_TICKS = 20;
     private static final double CAVE_SCAN_CACHE_MOVE_SQR = 2.0D * 2.0D;
     private static final int TARGET_ROOM_SCAN_RADIUS = 3;
@@ -45,6 +46,7 @@ public final class MiningCaveStrollGoal extends Goal {
     private final double speed;
     private BlockPos strollCenter;
     private BlockPos targetPos;
+    private Path plannedPath;
     private int strollTicks;
     private int repathTicks;
     private int noProgressTicks;
@@ -75,7 +77,17 @@ public final class MiningCaveStrollGoal extends Goal {
         }
 
         this.strollCenter = this.playerNpc.blockPosition().immutable();
-        this.targetPos = this.findStrollTarget(serverLevel);
+        Path candidate = findLongCavePath(this.playerNpc, serverLevel, true);
+        if (candidate != null) {
+            List<Node> nodes = new ArrayList<>(candidate.getNodeCount());
+            for (int index = 0; index < candidate.getNodeCount(); index++) {
+                nodes.add(candidate.getNode(index));
+            }
+            this.plannedPath = new Path(nodes, candidate.getTarget(), true);
+        } else {
+            this.plannedPath = null;
+        }
+        this.targetPos = this.plannedPath == null ? null : this.plannedPath.getTarget();
         if (this.targetPos == null) {
             this.scheduleRetry();
             this.strollCenter = null;
@@ -103,17 +115,17 @@ public final class MiningCaveStrollGoal extends Goal {
     @Override
     public void start() {
         this.strollTicks = 0;
-        this.repathTicks = 0;
+        this.repathTicks = REPATH_INTERVAL_TICKS;
         this.noProgressTicks = 0;
         this.lastProgressPos = this.playerNpc.blockPosition().immutable();
         this.strollFailed = false;
         this.playerNpc.setCurrentAiState("ai.player_npc.exploring_cave");
         this.updateDetail();
-        if (this.playerNpc.level() instanceof ServerLevel serverLevel) {
-            if (!this.moveToTarget(serverLevel)) {
-                this.strollFailed = true;
-                this.targetPos = null;
-            }
+        Path path = this.plannedPath;
+        this.plannedPath = null;
+        if (path == null || !this.playerNpc.getNavigation().moveTo(path, this.speed)) {
+            this.strollFailed = true;
+            this.targetPos = null;
         }
     }
 
@@ -142,7 +154,7 @@ public final class MiningCaveStrollGoal extends Goal {
                 this.repathTicks = 1 + this.playerNpc.getRandom().nextInt(4);
                 return;
             }
-            if (!this.moveToTarget(serverLevel)) {
+            if (!this.moveToTarget()) {
                 this.strollFailed = true;
                 this.targetPos = null;
                 return;
@@ -157,6 +169,7 @@ public final class MiningCaveStrollGoal extends Goal {
         this.playerNpc.getNavigation().stop();
         this.strollCenter = null;
         this.targetPos = null;
+        this.plannedPath = null;
         this.strollTicks = 0;
         this.repathTicks = 0;
         this.noProgressTicks = 0;
@@ -201,12 +214,12 @@ public final class MiningCaveStrollGoal extends Goal {
     }
 
     public static boolean hasLongTraversableCave(PlayerNpcEntity playerNpc, ServerLevel serverLevel) {
-        return !findLongCaveTargets(playerNpc, serverLevel).isEmpty();
+        return findLongCavePath(playerNpc, serverLevel, false) != null;
     }
 
-    private static List<BlockPos> findLongCaveTargets(PlayerNpcEntity playerNpc, ServerLevel serverLevel) {
+    private static Path findLongCavePath(PlayerNpcEntity playerNpc, ServerLevel serverLevel, boolean requireSameOrigin) {
         if (playerNpc == null || serverLevel == null) {
-            return List.of();
+            return null;
         }
 
         BlockPos center = playerNpc.blockPosition();
@@ -214,34 +227,32 @@ public final class MiningCaveStrollGoal extends Goal {
         boolean sameArea = cache.level == serverLevel
                 && cache.center != null
                 && cache.center.distSqr(center) <= CAVE_SCAN_CACHE_MOVE_SQR;
-        if (sameArea && playerNpc.tickCount < cache.nextScanTick) {
-            return cache.targets;
+        if (sameArea && playerNpc.tickCount < cache.nextScanTick
+                && (!requireSameOrigin || center.equals(cache.center))) {
+            return cache.path;
         }
 
         int candidateOffset = sameArea ? cache.candidateOffset : 0;
-        List<BlockPos> targets = scanLongCaveTargets(playerNpc, serverLevel, candidateOffset);
+        Path path = scanLongCavePath(playerNpc, serverLevel, candidateOffset);
         cache.level = serverLevel;
         cache.center = center.immutable();
-        cache.targets = targets;
+        cache.path = path;
         cache.nextScanTick = playerNpc.tickCount + CAVE_SCAN_CACHE_TICKS;
-        cache.candidateOffset = targets.isEmpty()
-                ? candidateOffset + MAX_PATH_CHECKS_PER_SCAN
-                : candidateOffset;
-        return targets;
+        cache.candidateOffset = candidateOffset + MAX_ROUTE_CANDIDATES;
+        return path;
     }
 
-    private static List<BlockPos> scanLongCaveTargets(
+    private static Path scanLongCavePath(
             PlayerNpcEntity playerNpc,
             ServerLevel serverLevel,
             int candidateOffset
     ) {
 
         BlockPos center = playerNpc.blockPosition();
-        if (center == null
-                || serverLevel.canSeeSky(center.above())
+        if (!serverLevel.hasChunkAt(center) || serverLevel.canSeeSky(center.above())
                 || serverLevel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ())
                 - center.getY() < MIN_CAVE_SURFACE_DEPTH) {
-            return List.of();
+            return null;
         }
 
         List<List<BlockPos>> candidateSectors = new ArrayList<>(CAVE_DIRECTION_SECTORS);
@@ -289,25 +300,14 @@ public final class MiningCaveStrollGoal extends Goal {
             }
         }
 
-        PathNavigationAi pathNavigationAi = new PathNavigationAi(playerNpc);
-        List<BlockPos> reachableTargets = new ArrayList<>();
-        int pathChecks = 0;
-        for (int checked = 0; checked < candidates.size(); checked++) {
+        List<BlockPos> destinations = new ArrayList<>(MAX_ROUTE_CANDIDATES);
+        for (int checked = 0; checked < candidates.size() && destinations.size() < MAX_ROUTE_CANDIDATES; checked++) {
             BlockPos candidate = candidates.get(Math.floorMod(candidateOffset + checked, candidates.size()));
-            if (reachableTargets.size() >= MAX_REACHABLE_TARGETS) {
-                break;
-            }
-            if (!hasRoomyCaveSection(serverLevel, candidate)) {
-                continue;
-            }
-            if (pathChecks++ >= MAX_PATH_CHECKS_PER_SCAN) {
-                break;
-            }
-            if (pathNavigationAi.hasExactPathTo(candidate)) {
-                reachableTargets.add(candidate);
+            if (hasRoomyCaveSection(serverLevel, candidate)) {
+                destinations.add(candidate);
             }
         }
-        return reachableTargets;
+        return PathNavigationAi.findReachableCandidatePath(playerNpc, destinations, PATH_NODE_MULTIPLIER);
     }
 
     private static BlockPos findColumnStandCandidate(
@@ -318,16 +318,16 @@ public final class MiningCaveStrollGoal extends Goal {
     ) {
         for (int offset = 0; offset <= VERTICAL_RADIUS; offset++) {
             BlockPos aboveCandidate = center.offset(dx, offset, dz).immutable();
-            if (!serverLevel.canSeeSky(aboveCandidate.above())
-                    && PathNavigationAi.canStandAt(serverLevel, aboveCandidate)) {
+            if (PathNavigationAi.canStandAt(serverLevel, aboveCandidate)
+                    && !serverLevel.canSeeSky(aboveCandidate.above())) {
                 return aboveCandidate;
             }
             if (offset == 0) {
                 continue;
             }
             BlockPos belowCandidate = center.offset(dx, -offset, dz).immutable();
-            if (!serverLevel.canSeeSky(belowCandidate.above())
-                    && PathNavigationAi.canStandAt(serverLevel, belowCandidate)) {
+            if (PathNavigationAi.canStandAt(serverLevel, belowCandidate)
+                    && !serverLevel.canSeeSky(belowCandidate.above())) {
                 return belowCandidate;
             }
         }
@@ -383,25 +383,17 @@ public final class MiningCaveStrollGoal extends Goal {
         return standPositions >= MIN_TARGET_ROOM_STAND_POSITIONS;
     }
 
-    private BlockPos findStrollTarget(ServerLevel serverLevel) {
-        List<BlockPos> targets = findLongCaveTargets(this.playerNpc, serverLevel);
-        return targets.isEmpty()
-                ? null
-                : targets.get(this.playerNpc.getRandom().nextInt(targets.size()));
-    }
-
-    private boolean moveToTarget(ServerLevel serverLevel) {
+    private boolean moveToTarget() {
         if (this.targetPos == null) {
             return false;
         }
-        Path path = this.playerNpc.getNavigation().createPath(this.targetPos, 0);
-        if (path == null
-                || !path.canReach()
-                || path.getEndNode() == null
-                || !path.getEndNode().asBlockPos().equals(this.targetPos)) {
-            return false;
+        Path current = this.playerNpc.getNavigation().getPath();
+        if (current != null && current.canReach() && !current.isDone() && !this.playerNpc.getNavigation().isStuck()
+                && this.targetPos.equals(current.getTarget())) {
+            return true;
         }
-        return this.playerNpc.getNavigation().moveTo(path, this.speed);
+        Path path = PathNavigationAi.findReachableCandidatePath(this.playerNpc, List.of(this.targetPos), PATH_NODE_MULTIPLIER);
+        return path != null && this.playerNpc.getNavigation().moveTo(path, this.speed);
     }
 
     private void trackMovementProgress() {
@@ -444,7 +436,7 @@ public final class MiningCaveStrollGoal extends Goal {
     private static final class CaveScanCache {
         private ServerLevel level;
         private BlockPos center;
-        private List<BlockPos> targets = List.of();
+        private Path path;
         private int nextScanTick;
         private int candidateOffset;
     }

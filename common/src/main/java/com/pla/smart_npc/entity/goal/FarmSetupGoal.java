@@ -56,6 +56,8 @@ public final class FarmSetupGoal extends Goal {
     private static final int CLEAR_RETRY_COOLDOWN_TICKS = 20 * 10;
     private static final int PLACEMENT_RETRY_COOLDOWN_TICKS = 20 * 5;
     private static final int MAX_PLACEMENT_STAND_PATH_CHECKS = 12;
+    private static final int MAX_STAND_ROUTE_CANDIDATES = 4;
+    private static final float STAND_ROUTE_NODE_MULTIPLIER = 0.25F;
     private static final int MAX_FARM_CLEAR_APPROACH_STANDS = 12;
     private static final int REPAIR_DIRT_SEARCH_RADIUS = 12;
     private static final int MAX_REPAIR_DIRT_PATH_CHECKS = 12;
@@ -1653,7 +1655,7 @@ public final class FarmSetupGoal extends Goal {
         }
         List<BlockPos> candidates = this.interactionStandCandidates(target);
         candidates.sort(Comparator.comparingDouble(this.playerNpc.blockPosition()::distSqr));
-        NavigationPathBudget pathBudget = this.pathBudgetForSelection();
+        List<BlockPos> destinations = new ArrayList<>(MAX_STAND_ROUTE_CANDIDATES);
         int start = candidates.isEmpty() ? 0 : Math.floorMod(this.interactionStandCursor, candidates.size());
         for (int offset = 0; offset < candidates.size(); offset++) {
             int index = (start + offset) % candidates.size();
@@ -1670,19 +1672,12 @@ public final class FarmSetupGoal extends Goal {
                 // ordinary ground navigation resumes once this dry stand is reached.
                 return candidate.immutable();
             }
-            if (!pathBudget.tryConsume()) {
+            destinations.add(candidate);
+            if (destinations.size() >= MAX_STAND_ROUTE_CANDIDATES) {
                 break;
             }
-            Path path = this.playerNpc.getNavigation().createPath(candidate, 0);
-            if (path != null
-                    && path.canReach()
-                    && path.getEndNode() != null
-                    && path.getEndNode().asBlockPos().equals(candidate)) {
-                this.plannedStandPath = path;
-                return candidate.immutable();
-            }
         }
-        return null;
+        return this.selectStandRoute(destinations);
     }
 
     private BlockPos findFarmClearApproachStand(ServerLevel serverLevel, BlockPos workTarget) {
@@ -1697,7 +1692,7 @@ public final class FarmSetupGoal extends Goal {
         List<BlockPos> candidates = this.interactionStandCandidates(workTarget);
         candidates.sort(Comparator.comparingDouble(feet::distSqr));
         boolean selectingWaterExit = this.isInWater(serverLevel);
-        NavigationPathBudget pathBudget = this.pathBudgetForSelection();
+        List<BlockPos> destinations = new ArrayList<>(MAX_STAND_ROUTE_CANDIDATES);
         for (BlockPos candidate : candidates) {
             if (this.failedFarmClearApproachStands.contains(candidate)
                     || !this.canOccupyPlacementStand(serverLevel, candidate)
@@ -1714,19 +1709,20 @@ public final class FarmSetupGoal extends Goal {
                 // dry stand, so retain it as the goal's recovery destination.
                 return candidate.immutable();
             }
-            if (!pathBudget.tryConsume()) {
+            destinations.add(candidate);
+            if (destinations.size() >= MAX_STAND_ROUTE_CANDIDATES) {
                 break;
             }
-            Path path = this.playerNpc.getNavigation().createPath(candidate, 0);
-            if (path != null
-                    && path.canReach()
-                    && path.getEndNode() != null
-                    && path.getEndNode().asBlockPos().equals(candidate)) {
-                this.plannedStandPath = path;
-                return candidate.immutable();
-            }
         }
-        return null;
+        return this.selectStandRoute(destinations);
+    }
+
+    private BlockPos selectStandRoute(List<BlockPos> destinations) {
+        if (destinations.isEmpty() || !this.pathBudgetForSelection().tryConsume()) {
+            return null;
+        }
+        this.plannedStandPath = PathNavigationAi.findReachableCandidatePath(this.playerNpc, destinations, STAND_ROUTE_NODE_MULTIPLIER);
+        return this.plannedStandPath == null ? null : this.plannedStandPath.getTarget();
     }
 
     private NavigationPathBudget pathBudgetForSelection() {
