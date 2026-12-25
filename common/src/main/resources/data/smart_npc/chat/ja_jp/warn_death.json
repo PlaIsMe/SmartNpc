@@ -1,0 +1,11 @@
+[
+  "ゾンビにやられた、気をつけて！|DEFAULT|minecraft:zombie",
+  "まだゾンビいるよ、囲まれないで|DEFAULT|minecraft:zombie",
+  "スケルトンいる！ 遠くから撃たれた|DEFAULT|minecraft:skeleton",
+  "あそこスケルトン撃ってくるぞ|DEFAULT|minecraft:skeleton",
+  "クモにやられた。まだ近くにいるかも|DEFAULT|minecraft:spider",
+  "クリーパーに爆破された！|DEFAULT|minecraft:creeper",
+  "%sに倒された。みんな気をつけて",
+  "%sが攻撃してきたから注意ね",
+  "%sと戦うなら気をつけて"
+]

@@ -7,6 +7,7 @@
     "RecipeManagerAccessor",
     "ServerChunkCacheAccessor",
     "MonsterMixin",
+    "ItemEntityMixin",
     "BoatMixin",
     "MinecartMixin"
   ],

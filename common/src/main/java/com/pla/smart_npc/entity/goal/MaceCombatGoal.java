@@ -30,7 +30,10 @@ public final class MaceCombatGoal extends Goal {
     private static final double MAX_AIR_SPEED = 0.44;
     private static final double AIR_ACCELERATION = 0.075;
     private static final int REDEPLOY_TICKS = 5;
-    private enum Phase { READY, THROW, LAUNCH, WINGS, JUMP, BOOST, ARMOR, DIVE, LAND }
+    private static final int DIVE_ROCKET_HOLD_TICKS = 3;
+    private static final int POWERED_DESCENT_LIMIT = 26;
+
+    private enum Phase { READY, THROW, LAUNCH, WINGS, JUMP, BOOST, DIVE_BOOST, POWERED_DESCENT, ARMOR, DIVE, LAND }
 
     private final PlayerNpcEntity npc;
     private LivingEntity target;
@@ -45,6 +48,7 @@ public final class MaceCombatGoal extends Goal {
     private Vec3 targetVelocity;
     private boolean suppressRescue;
     private boolean advanced;
+    private boolean rocketDescent;
 
     public MaceCombatGoal(PlayerNpcEntity npc) {
         this.npc = npc;
@@ -187,8 +191,21 @@ public final class MaceCombatGoal extends Goal {
                 if (!npc.isFallFlying() || phaseTick > 45 || !clearAhead(level)) {
                     stop();
                 } else if (npc.getY() >= climbY || phaseTick >= 8 && npc.getDeltaMovement().y <= 0) {
-                    if (!holdArmor()) stop();
-                    else enter(Phase.ARMOR);
+                    if (npc.holdsSurvivalTotem() && delta.y < -6) prepareDescent();
+                    else armForDive();
+                }
+            }
+            case DIVE_BOOST -> {
+                if (!npc.isFallFlying() || shouldEndPoweredDescent(level, delta)) {
+                    armForDive();
+                } else if (phaseTick >= DIVE_ROCKET_HOLD_TICKS) {
+                    if (npc.getElytraFlight().boostWithRocket(level)) enter(Phase.POWERED_DESCENT);
+                    else armForDive();
+                }
+            }
+            case POWERED_DESCENT -> {
+                if (!npc.isFallFlying() || phaseTick >= POWERED_DESCENT_LIMIT || shouldEndPoweredDescent(level, delta)) {
+                    armForDive();
                 }
             }
             case ARMOR -> {
@@ -203,6 +220,27 @@ public final class MaceCombatGoal extends Goal {
                 if (npc.onGround()) enter(Phase.READY);
             }
         }
+    }
+
+    private void prepareDescent() {
+        var flight = npc.getElytraFlight();
+        flight.stopRocketBoost();
+        rocketDescent = true;
+        if (flight.prepareRocket()) enter(Phase.DIVE_BOOST);
+        else armForDive();
+    }
+
+    private boolean shouldEndPoweredDescent(ServerLevel level, Vec3 delta) {
+        Vec3 velocity = npc.getDeltaMovement();
+        // Reserve the armor swap, mace swap and enough of a fall for a valid smash.
+        double changeoverHeight = 4.5 + 3 * Math.max(0, -velocity.y);
+        return -delta.y <= changeoverHeight || !clearAhead(level);
+    }
+
+    private void armForDive() {
+        if (rocketDescent) npc.getElytraFlight().stopRocketBoost();
+        if (holdArmor()) enter(Phase.ARMOR);
+        else stop();
     }
 
     private void dive(ServerLevel level, Vec3 delta) {
@@ -289,6 +327,7 @@ public final class MaceCombatGoal extends Goal {
             stop();
             return;
         }
+        rocketDescent = false;
         climbY = Math.max(npc.getY() + 5, target.getY() + npc.getRandom().nextIntBetweenInclusive(10, 18));
         if (ElytraFlightAi.usableWings(npc.getItemBySlot(EquipmentSlot.CHEST))) prepareJump();
         else if (hold(Items.ELYTRA)) enter(Phase.WINGS);
@@ -312,13 +351,17 @@ public final class MaceCombatGoal extends Goal {
     /** Applied after LookControl, before the vanilla flight and rocket updates. */
     public void aim() {
         Vec3 delta = target.getEyePosition().subtract(npc.getEyePosition());
-        if (phase == Phase.BOOST) delta = delta.add(targetVelocity.scale(5));
+        if (phase == Phase.BOOST || phase == Phase.DIVE_BOOST || phase == Phase.POWERED_DESCENT) {
+            delta = delta.add(targetVelocity.scale(5));
+        }
         float yaw = (float) Math.toDegrees(Math.atan2(-delta.x, delta.z));
         double distance = delta.horizontalDistance();
         double pitch = -Math.toDegrees(Math.atan2(delta.y, distance));
         if (phase == Phase.THROW || phase == Phase.LAUNCH) pitch = 90;
-        if (phase == Phase.WINGS || phase == Phase.JUMP || phase == Phase.BOOST || phase == Phase.ARMOR) {
+        if (phase == Phase.WINGS || phase == Phase.JUMP || phase == Phase.BOOST || phase == Phase.ARMOR && !rocketDescent) {
             pitch = -Math.toDegrees(Math.atan2(Math.max(5, climbY - npc.getY()), Math.max(0, distance - 1.5)));
+        } else if (phase == Phase.DIVE_BOOST || phase == Phase.POWERED_DESCENT) {
+            pitch = Mth.clamp(pitch, 25, 85);
         }
         if (distance > 0.2) {
             npc.setYRot(yaw);
@@ -358,6 +401,7 @@ public final class MaceCombatGoal extends Goal {
         npc.getElytraFlight().endBoost();
         restoreHand();
         phase = null;
+        rocketDescent = false;
         if (advanced) npc.equipBestArmorFromInventory();
         npc.setXRot(0);
         npc.setCurrentAiState(PlayerNpcEntity.AI_IDLE);

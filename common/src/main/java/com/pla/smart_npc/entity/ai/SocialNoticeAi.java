@@ -64,7 +64,7 @@ public final class SocialNoticeAi {
                 || !this.canSee(this.target, this.startBodyYaw, 0.258819D))) {
             this.stop();
         }
-        if (this.npc.tickCount < this.nextScanTick) {
+        if (!this.npc.getYsmEmote().isEmpty() || this.npc.tickCount < this.nextScanTick) {
             return;
         }
         this.nextScanTick = this.npc.tickCount + 20 + this.npc.getRandom().nextInt(6);

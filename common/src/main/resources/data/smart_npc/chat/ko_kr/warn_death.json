@@ -1,0 +1,11 @@
+[
+  "좀비한테 당했다, 조심해!|DEFAULT|minecraft:zombie",
+  "좀비 아직 있다, 둘러싸이지 마|DEFAULT|minecraft:zombie",
+  "스켈레톤 있다! 멀리서 쏘더라|DEFAULT|minecraft:skeleton",
+  "저기 스켈레톤 활 쏜다|DEFAULT|minecraft:skeleton",
+  "거미한테 당했어. 아직 근처에 있을지도|DEFAULT|minecraft:spider",
+  "크리퍼한테 터졌어!|DEFAULT|minecraft:creeper",
+  "%s한테 당했어, 다들 조심해",
+  "%s이(가) 공격해 왔어, 조심",
+  "%s 상대할 거면 조심해"
+]

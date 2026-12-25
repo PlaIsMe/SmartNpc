@@ -48,9 +48,22 @@ public final class StartupWorkGatedGoal extends Goal {
         return server != null && server.getTickCount() > this.releaseServerTick;
     }
 
+    private boolean yieldsToRequest() {
+        var order = NpcGoalBridge.order(playerNpc);
+        if (order == null || !order.work()) return false;
+        Goal goal = delegate instanceof InterestGatedGoal gated ? gated.getDelegateGoal() : delegate;
+        // Let the first few bounded resource scans run at the request site before roaming.
+        if (goal instanceof ExploreAroundGoal || goal instanceof MiningCaveStrollGoal)
+            return playerNpc.getServer().getTickCount() - order.issuedAt() < 80;
+        if (goal instanceof GatherLogsGoal) return order.stone() || NpcGoalBridge.needsOre(playerNpc);
+        if (goal instanceof ExploreCaveOreGoal) return order.stone() || NpcGoalBridge.needsLogs(playerNpc);
+        if (goal instanceof GatherStoneGoal) return !order.stone();
+        return goal instanceof DigDownForStoneGoal;
+    }
+
     @Override
     public boolean canUse() {
-        if (NpcGoalBridge.pausesWork(this.playerNpc)) return false;
+        if (NpcGoalBridge.pausesWork(this.playerNpc) || yieldsToRequest()) return false;
         if (this.playerNpc.getSocialNoticeAi().isActive()) {
             return false;
         }
@@ -81,6 +94,7 @@ public final class StartupWorkGatedGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
+        if (yieldsToRequest()) return false;
         if ((PlayerNpcTeamUpManager.shouldSuspendRoutineWork(this.playerNpc)
                 || this.playerNpc.isTeamUpRequestPending())
                 || !this.isStartupGraceComplete()
