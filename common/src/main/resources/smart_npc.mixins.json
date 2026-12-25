@@ -8,6 +8,8 @@
     "RecipeManagerAccessor",
     "ServerChunkCacheAccessor",
     "MonsterMixin",
+    "ItemEntityMixin",
+    "PlayerListChatMixin",
     "BoatMixin",
     "MinecartMixin"
   ],

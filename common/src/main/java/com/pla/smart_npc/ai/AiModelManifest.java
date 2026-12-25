@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
@@ -56,12 +55,12 @@ public record AiModelManifest(int schema, List<Model> models, List<Runtime> runt
             this(id, name, file, url, downloadBytes, sha256, license, engineRequirement, "", "");
         }
         public void requireSupportedLanguage() {
-            if (!List.of("en_us", "zh_cn", "vi_vn").contains(locale())) throw new IllegalArgumentException("This model language release is not supported yet.");
+            if (!List.of("en_us", "zh_cn", "vi_vn", "ko_kr", "ja_jp").contains(locale())) throw new IllegalArgumentException("This model language release is not supported yet.");
         }
         public String locale() { return language == null ? "en_us" : language; }
         public String familyId() { return family == null ? id : family; }
         public void validate() {
-            if (language != null && !List.of("en_us", "vi_vn", "zh_cn").contains(language)) throw new IllegalArgumentException("Invalid model language");
+            if (language != null && !List.of("en_us", "vi_vn", "zh_cn", "ko_kr", "ja_jp").contains(language)) throw new IllegalArgumentException("Invalid model language");
             if (AiSpeechStyle.unfiltered(id) && !locale().equals("en_us")) throw new IllegalArgumentException("Unfiltered English release must use en_us");
             if (family != null && (!family.matches("[a-zA-Z0-9._-]{1,80}") || family.contains(".."))) throw new IllegalArgumentException("Invalid model family");
             if (id == null || !id.matches("[a-zA-Z0-9._-]{1,80}") || name == null || name.isBlank() || name.length() > 120
@@ -183,15 +182,32 @@ public record AiModelManifest(int schema, List<Model> models, List<Runtime> runt
                 && parts[0].substring(prefixTag.length()).matches("[0-9]+(?:\\.[0-9]+)*"));
     }
 
-    public static AiModelManifest defaults() {
+    // History is trusted only from the packaged catalog, never from editable models.json.
+    record Previous(String id, String file, long downloadBytes, String sha256) {}
+    private record Bundle(AiModelManifest catalog, List<Previous> history) {}
+    private static final class BuiltIns {
+        private static final Bundle DATA = readBundle();
+    }
+    public static AiModelManifest defaults() { return BuiltIns.DATA.catalog(); }
+
+    static List<Previous> previous(Model model) {
+        if (defaults().models().stream().noneMatch(current -> current.id().equals(model.id()) && current.url().equals(model.url())
+                && current.file().equals(model.file()) && current.sha256().equalsIgnoreCase(model.sha256()) && current.downloadBytes() == model.downloadBytes())) return List.of();
+        return BuiltIns.DATA.history().stream().filter(old -> old.id().equals(model.id()) && !old.sha256().equalsIgnoreCase(model.sha256())).toList();
+    }
+
+    private static Bundle readBundle() {
         // Release maintainers sync this catalog; custom URLs in instance catalogs remain admin-owned.
         try (var input = AiModelManifest.class.getResourceAsStream("/data/smart_npc/ai/downloads.json")) {
             if (input == null) throw new IllegalStateException("Bundled AI downloads catalog is missing");
-            AiModelManifest catalog = JSON.fromJson(new String(input.readAllBytes(), StandardCharsets.UTF_8), AiModelManifest.class);
+            var data = com.google.gson.JsonParser.parseString(new String(input.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            AiModelManifest catalog = JSON.fromJson(data, AiModelManifest.class);
             if (catalog == null || catalog.schema != 1 || catalog.models == null || catalog.runtimes == null) throw new IllegalStateException("Invalid bundled AI downloads catalog");
             catalog.models.forEach(Model::validate);
             catalog.runtimes.forEach(Runtime::validate);
-            return catalog;
+            var history = data.has("superseded") ? List.of(JSON.fromJson(data.get("superseded"), Previous[].class)) : List.<Previous>of();
+            for (var old : history) validateFileName(old.file());
+            return new Bundle(new AiModelManifest(catalog.schema, List.copyOf(catalog.models), List.copyOf(catalog.runtimes), catalog.catalogRevision), history);
         } catch (IOException error) { throw new IllegalStateException("Cannot read bundled AI downloads catalog", error); }
     }
     private static List<Runtime> defaultRuntimes() {
@@ -202,19 +218,4 @@ public record AiModelManifest(int schema, List<Model> models, List<Runtime> runt
         if (file == null || !file.matches("[a-zA-Z0-9][a-zA-Z0-9._-]{0,150}\\.gguf") || file.contains("..")) throw new IllegalArgumentException("Model filename must be a plain .gguf basename");
     }
 
-    public static Path modelPath(Path directory, String file) throws IOException {
-        validateFileName(file);
-        Path base = directory.toAbsolutePath().normalize();
-        // Reject symlinks at every existing ancestor; resolve the final target only inside models/.
-        for (Path path = base; path != null; path = path.getParent()) {
-            if (Files.isSymbolicLink(path)) throw new IOException("AI model directory must not contain symlinks");
-        }
-        Path models = base.resolve("models");
-        if (Files.isSymbolicLink(models)) throw new IOException("AI models directory must not be a symlink");
-        Files.createDirectories(models);
-        Path target = models.resolve(file).normalize();
-        if (!target.getParent().equals(models) || Files.isSymbolicLink(target)) throw new IOException("Unsafe AI model destination");
-        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS) && !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Model target is not a regular file");
-        return target;
-    }
 }

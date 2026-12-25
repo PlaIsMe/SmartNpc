@@ -24,7 +24,7 @@ public final class EmbeddedLlamaProvider implements AiInferenceProvider {
 
     @Override public void start() throws Exception {
         if (closed || Thread.currentThread().isInterrupted()) throw new InterruptedException("AI startup cancelled");
-        Path model = AiModelManifest.modelPath(directory, config.modelFile);
+        Path model = AiModelStorage.file(config.modelFile);
         AiModelManifest.Model approved = AiModelManifest.load(directory).find(config.modelId);
         if (!approved.file().equals(config.modelFile) || !Files.isRegularFile(model) || Files.size(model) != approved.downloadBytes()) {
             throw new IOException("Selected model file/size does not match models.json; download it in AI settings");

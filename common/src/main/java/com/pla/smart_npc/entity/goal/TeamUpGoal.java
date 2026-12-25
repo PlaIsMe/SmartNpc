@@ -1,6 +1,7 @@
 package com.pla.smart_npc.entity.goal;
 
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
+import com.pla.smart_npc.config.SmartNpcConfig;
 import com.pla.smart_npc.ai.AiChatService;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.util.PlayerNpcTeamUpManager;
@@ -55,6 +56,10 @@ public final class TeamUpGoal extends Goal {
                 || !this.canUseThrottle.canCheck(this.playerNpc)) {
             return false;
         }
+        double chance = SmartNpcConfig.TEAM_UP_INVITE_CHANCE.get();
+        if (chance < 1.0D && (chance == 0.0D || this.playerNpc.getRandom().nextDouble() >= chance)) {
+            return false;
+        }
         this.inviteTarget = PlayerNpcTeamUpManager.findInviteCandidate(this.playerNpc);
         return this.inviteTarget != null;
     }
@@ -92,7 +97,7 @@ public final class TeamUpGoal extends Goal {
             return;
         }
         this.playerNpc.getNavigation().stop();
-        this.playerNpc.setShiftKeyDown(true);
+        this.playerNpc.setTeamUpCrouching(true);
         this.playerNpc.setCurrentAiState("ai.player_npc.awaiting_teamup_reply");
         this.updateDetail();
         if (this.aiInvitation) this.aiInvitationSpoken = chat.teamInvitationStarted(this.playerNpc, this.inviteTarget);
@@ -114,7 +119,7 @@ public final class TeamUpGoal extends Goal {
         this.playerNpc.getLookControl().setLookAt(this.inviteTarget, 35.0F, 35.0F);
         boolean offering = this.gestureTicks < this.offerTicks;
         int phase = this.gestureTicks * (this.offerCrouches * 2) / this.offerTicks;
-        this.playerNpc.setShiftKeyDown(offering && phase % 2 == 0);
+        this.playerNpc.setTeamUpCrouching(offering && phase % 2 == 0);
         if (this.gestureTicks == this.swingTick) {
             // Gesture only: never call attack, use, interact or damage APIs.
             this.playerNpc.swing(InteractionHand.MAIN_HAND, true);
@@ -131,7 +136,7 @@ public final class TeamUpGoal extends Goal {
             npcTarget.getNavigation().stop();
             npcTarget.getLookControl().setLookAt(this.playerNpc, 35.0F, 35.0F);
             int responseTick = this.gestureTicks - this.offerTicks - 4;
-            npcTarget.setShiftKeyDown(!this.aiInvitation && responseTick >= 0 && responseTick < NPC_REPLY_PHASE_TICKS * 4
+            npcTarget.setTeamUpCrouching(!this.aiInvitation && responseTick >= 0 && responseTick < NPC_REPLY_PHASE_TICKS * 4
                     && (responseTick / NPC_REPLY_PHASE_TICKS) % 2 == 0);
         }
         this.observeResponseGesture();

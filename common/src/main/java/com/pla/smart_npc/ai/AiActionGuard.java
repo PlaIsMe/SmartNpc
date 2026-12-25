@@ -7,6 +7,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -25,7 +26,8 @@ public final class AiActionGuard {
     public static Set<AiAction.Type> allowed(PlayerNpcEntity npc, ServerPlayer player, AiConfig config) {
         EnumSet<AiAction.Type> result = EnumSet.of(AiAction.Type.NONE);
         if (!config.actionsEnabled || !safe(npc) || player == null) return result;
-        result.addAll(EnumSet.of(AiAction.Type.SOCIAL_LOOK_AT, AiAction.Type.REQUEST_HELP, AiAction.Type.ASK_PLAYER_FOR_ITEM, AiAction.Type.SOCIAL_EMOTE));
+        result.addAll(EnumSet.of(AiAction.Type.SOCIAL_LOOK_AT, AiAction.Type.REQUEST_HELP, AiAction.Type.ASK_PLAYER_FOR_ITEM));
+        if (npc.isYsmActive()) result.add(AiAction.Type.SOCIAL_EMOTE);
         if (config.harmlessTrolling) result.add(AiAction.Type.TROLL_SWING);
         if (config.giftsEnabled && player.distanceToSqr(npc) <= 16) result.add(AiAction.Type.GIVE_ITEM);
         if (!authorized(npc, player)) return result;
@@ -47,13 +49,28 @@ public final class AiActionGuard {
                     || action.count() < 1 || action.count() > 32) return "Gathering supports 1 to 32 logs through the existing work routine.";
         }
         if (action.type() == AiAction.Type.MINE_RESOURCE && (action.item() == null
-                || !Set.of("minecraft:coal", "minecraft:raw_iron", "minecraft:raw_gold", "minecraft:raw_copper").contains(action.item())
-                || action.count() < 1 || action.count() > 32)) return "Mining supports 1 to 32 coal, raw iron, raw gold or raw copper with a suitable pickaxe.";
+                || !Set.of("minecraft:coal", "minecraft:raw_iron", "minecraft:raw_gold", "minecraft:raw_copper", "minecraft:stone", "minecraft:cobblestone").contains(action.item())
+                || action.count() < 1 || action.count() > 32)) return "Mining supports 1 to 32 stone, cobblestone, coal, raw iron, raw gold or raw copper with a suitable pickaxe.";
+        if (action.type() == AiAction.Type.MINE_RESOURCE) {
+            var ore = switch (action.item()) {
+                case "minecraft:stone", "minecraft:cobblestone" -> net.minecraft.world.level.block.Blocks.STONE;
+                case "minecraft:raw_iron" -> net.minecraft.world.level.block.Blocks.IRON_ORE;
+                case "minecraft:raw_gold" -> net.minecraft.world.level.block.Blocks.GOLD_ORE;
+                case "minecraft:raw_copper" -> net.minecraft.world.level.block.Blocks.COPPER_ORE;
+                default -> net.minecraft.world.level.block.Blocks.COAL_ORE;
+            };
+            if (!hasPickaxe(npc, ore.defaultBlockState())) return "The carried pickaxe cannot harvest that ore.";
+        }
         return null;
     }
     private static boolean hasPickaxe(PlayerNpcEntity npc) {
-        if (npc.getMainHandItem().is(ItemTags.PICKAXES)) return true;
-        for (int i = 0; i < npc.getInventory().getContainerSize(); i++) if (npc.getInventory().getItem(i).is(ItemTags.PICKAXES)) return true;
+        return hasPickaxe(npc, null);
+    }
+    private static boolean hasPickaxe(PlayerNpcEntity npc, net.minecraft.world.level.block.state.BlockState ore) {
+        for (int i = -2; i < npc.getInventory().getContainerSize(); i++) {
+            ItemStack stack = i == -2 ? npc.getOffhandItem() : i == -1 ? npc.getMainHandItem() : npc.getInventory().getItem(i);
+            if (stack.is(ItemTags.PICKAXES) && (ore == null || stack.isCorrectToolForDrops(ore))) return true;
+        }
         return false;
     }
 }

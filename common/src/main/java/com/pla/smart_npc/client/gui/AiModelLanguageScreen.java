@@ -35,18 +35,21 @@ public final class AiModelLanguageScreen extends Screen {
         selectedButtons.clear();
         panelWidth = Math.min(440, width - 16);
         panelLeft = (width - panelWidth) / 2;
-        panelHeight = Math.min(256, height - 8);
+        panelHeight = Math.min(290, height - 8);
         panelTop = Math.max(4, (height - panelHeight) / 2);
         int x = panelLeft + 12;
-        int y = panelTop + 79;
-        int spacing = Math.max(22, Math.min(30, (panelHeight - 143) / 3));
-        languageButton("en_us", false, x, y);
-        languageButton("en_us", true, x, y + spacing);
-        languageButton("zh_cn", false, x, y + spacing * 2);
-        languageButton("vi_vn", false, x, y + spacing * 3);
+        int y = panelTop + 77;
+        boolean twoColumns = panelHeight < 252;
+        int columns = twoColumns ? 2 : 1;
+        int columnWidth = (panelWidth - 24 - (columns - 1) * 4) / columns;
+        int spacing = twoColumns ? 22 : Math.min(27, (panelHeight - 144) / 5);
+        List<String> languages = List.of("en_us", "en_us", "zh_cn", "vi_vn", "ko_kr", "ja_jp");
+        for (int i = 0; i < languages.size(); i++) {
+            languageButton(languages.get(i), i == 1, x + (columnWidth + 4) * (i % columns), y + spacing * (i / columns), columnWidth);
+        }
         addRenderableWidget(Button.builder(Component.translatable("gui.back"), button -> onClose()).bounds(x, panelTop + panelHeight - 30, panelWidth - 24, 20).build());
     }
-    private void languageButton(String locale, boolean unfiltered, int x, int y) {
+    private void languageButton(String locale, boolean unfiltered, int x, int y, int columnWidth) {
         var state = AiSetupClient.snapshot();
         var variants = state == null ? List.<AiSetupManager.Card>of() : state.models().stream().filter(card -> family.equals(card.family()) && locale.equals(card.language()) && card.unfiltered() == unfiltered).toList();
         var variant = variants.stream().sorted(Comparator.comparingInt(card -> state.enabled() && card.id().equals(state.selected()) ? 0 : card.installed() ? 1 : card.id().equals(card.family()) ? 3 : 2)).findFirst().orElse(null);
@@ -56,7 +59,7 @@ public final class AiModelLanguageScreen extends Screen {
         if (selected || variant == null) text = text.copy().append(" - ").append(Component.translatable(selected ? "smart_npc.ai.selected" : "smart_npc.ai.language_unavailable_short"));
         if (unfiltered) text = text.copy().withStyle(ChatFormatting.RED);
         boolean installed = variant != null && variant.installed();
-        int buttonWidth = panelWidth - 48;
+        int buttonWidth = installed ? columnWidth - 24 : columnWidth;
         Button button = addRenderableWidget(Button.builder(text, ignored -> choose(variant)).bounds(x, y, buttonWidth, 20).build());
         if (selected) selectedButtons.add(button);
         button.active = state != null && state.canManage() && state.chatAllowed() && !state.busy() && variant != null && !selected;
@@ -116,6 +119,8 @@ public final class AiModelLanguageScreen extends Screen {
             case "en_us" -> "English (en_us)";
             case "zh_cn" -> "简体中文 (zh_cn)";
             case "vi_vn" -> "Tiếng Việt (vi_vn)";
+            case "ko_kr" -> "한국어 (ko_kr)";
+            case "ja_jp" -> "日本語 (ja_jp)";
             default -> locale;
         };
     }
