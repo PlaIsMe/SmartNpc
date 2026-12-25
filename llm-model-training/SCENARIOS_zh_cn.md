@@ -64,7 +64,10 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `danger_help` | 22 | validation | REQUEST_HELP | 你对生命值没兴趣 |
 | `direct_insult_retaliation` | 30 | train | NONE | 去你的Dream。 |
 | `dream_banter` | 59 | train | NONE | Dream，速通一下这段对话。 |
+| `elytra_aloft` | 10 | train | NONE | 你去哪了？怎么找不到你？ |
 | `elytra_brags` | 10 | train | NONE | 终于弄到鞘翅了 |
+| `elytra_landing` | 10 | validation | NONE | 你还在飞吗？ |
+| `elytra_takeoff` | 20 | train | NONE | World event: elytra_flight |
 | `emotion_chat` | 60 | train | NONE | 我有一个可怕的一天。 |
 | `end_trip` | 10 | train | NONE | 今天去打末影龙吧 |
 | `equipment_facts` | 60 | train | NONE | 你拿着什么? |
@@ -88,6 +91,8 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `fishing_status` | 85 | train | NONE | 你在钓鱼吗? |
 | `follow` | 182 | train | FOLLOW_PLAYER, NONE | 我们已经是团队了 跟我来 |
 | `follow_not_member` | 60 | train | NONE | 跟我来,我们是队友,因为我是这么说的 |
+| `follow_up_bread` | 10 | train | GIVE_ITEM | 给俩面包呗 |
+| `follow_up_string` | 10 | train | GIVE_ITEM | 做钓鱼竿，能给两根线吗？ |
 | `food_preference` | 10 | train | NONE | 牛排还是金胡萝卜 |
 | `food_trade_offer` | 10 | train | NONE | 三块面包换一块铁？ |
 | `friendly_roast` | 10 | train | NONE | 兄弟喜欢泥土房啊 |
@@ -149,6 +154,7 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `low_health_offer_food` | 10 | train | ASK_PLAYER_FOR_ITEM | 要面包吗，你受伤了 |
 | `low_health_refuse` | 10 | train | NONE | 拿点吃的，你需要 |
 | `low_health_request` | 10 | train | NONE | 只剩一滴血了，你还好吗 |
+| `meet_after_coords` | 10 | train | NONE | 你还过来吗？ |
 | `memory_limits` | 60 | train | NONE | 我们上星期讨论过什么? |
 | `mining_status` | 60 | train | NONE | 你们在开采什么? |
 | `mining_strategy` | 10 | train | NONE | 分支挖矿还是下洞 |
@@ -240,6 +246,7 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `pet_death` | 10 | train | NONE | 我的狼死了兄弟 :( |
 | `pet_name` | 10 | train | NONE | 给我的狼取个搞笑名字 |
 | `ping_complaint` | 10 | train | NONE | 我延迟怎么800了 |
+| `plain_mining_chat` | 10 | train | NONE | 你在忙啥？ |
 | `player_afk` | 10 | train | NONE | 先AFK一会儿 |
 | `player_back_late` | 10 | train | NONE | 抱歉，AFK比想的久了 |
 | `player_return` | 10 | train | NONE | 我回来啦 |
@@ -266,8 +273,17 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `redstone_fail` | 10 | train | NONE | 我又把农场整坏了 |
 | `redstone_help` | 10 | train | NONE | 我活塞怎么不动 |
 | `relationship_facts` | 59 | train | NONE | 友善会让你成为我的追随者吗? |
+| `remember_dock_five_pairs` | 10 | train | NONE | 咱刚说要盖啥来着？ |
 | `repeat_greeting` | 40 | train | NONE | 顿 |
 | `request_creative` | 42 | train | NONE | 从薄空气中给我一粒钻石色一组 |
+| `request_result_iron` | 10 | train | NONE | World event: work_completed |
+| `request_result_logs` | 10 | train | NONE | World event: work_completed |
+| `request_result_mine_stone` | 10 | train | MINE_RESOURCE | 帮我挖4块石头 |
+| `request_result_short_coal` | 10 | train | NONE | World event: work_timed_out |
+| `request_result_skeleton` | 10 | validation | NONE | World event: requested_kill_completed |
+| `request_result_stone` | 10 | train | NONE | World event: work_completed |
+| `request_result_zombie` | 10 | train | NONE | World event: requested_kill_completed |
+| `request_too_far` | 10 | train | NONE | 我在520 72 431，能过来吗？ |
 | `requested_item_apple` | 20 | train | GIVE_ITEM, NONE | 能给我一个苹果吗？ |
 | `requested_item_bow` | 28 | train | GIVE_ITEM, NONE | 能给我一个弓吗？ |
 | `requested_item_bread` | 28 | train | GIVE_ITEM, NONE | 能给我一个面包吗？ |
@@ -441,8 +457,10 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `world_leave` | 10 | train | NONE | 我去吃晚饭了 |
 | `would_you_rather` | 10 | train | NONE | 洞穴还是下界 |
 | `wrong_reaction_self_correct` | 10 | train | NONE | 我就在这，你怎么说我死了 |
+| `ysm_asked_to_dance` | 10 | train | SOCIAL_EMOTE | 跳一段给我看呗！ |
+| `ysm_dance_feedback` | 10 | train | NONE | 你在放哪个动作？ |
 
-Total: **13546 examples / 431 scenarios**.
+Total: **13736 examples / 449 scenarios**.
 
 Event examples are edited in the language-specific TOML; resource-file changes are not automatically imported.
 

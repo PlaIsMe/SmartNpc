@@ -18,16 +18,31 @@ from release_workflow import REPOSITORY, artifact, write_json
 from retrain import PROFILES, RECEIPTS, profile_language, identity as job_identity, final_filename
 
 CATALOG = REPOSITORY_ROOT / "common/src/main/resources/data/smart_npc/ai/downloads.json"
-DEFAULT_RELEASE_VERSION = "1.0"
+RELEASE_VERSIONS = {"en_us": "1.1", "zh_cn": "1.1", "vi_vn": "1.1", "ko_kr": "1.1", "ja_jp": "1.1"}
 
 
-def release_tag(language, version, profile="standard"):
+def release_tag(language, version=None, profile="standard"):
+    if version is None:
+        version = RELEASE_VERSIONS[language]
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", version):
         raise ValueError("Release version must be numeric, for example 1.0 or 1.1")
     if profile not in {"standard", "unfiltered"}:
         raise ValueError("Profile must be standard or unfiltered")
     # Standard and Unfiltered assets share their locale's release; filenames distinguish them.
     return f"llm-{language.replace('_', '-')}-v{version}"
+
+
+def remember_previous_release(catalog, entry, replacement):
+    """Only a verified built-in download can authorize removal of its old bytes."""
+    if entry.get("sha256") == replacement["sha256"] or not entry.get("sha256"):
+        return
+    prefix = f"https://github.com/{REPOSITORY}/releases/download/llm-{entry['language'].replace('_', '-')}-v"
+    if not re.fullmatch(re.escape(prefix) + r"[0-9]+(?:\.[0-9]+)*/" + re.escape(entry["file"]), entry.get("url", "")):
+        return
+    previous = {key: entry[key] for key in ("id", "file", "downloadBytes", "sha256")}
+    history = catalog.setdefault("superseded", [])
+    if previous not in history:
+        history.append(previous)
 
 
 def get_release(tag):
@@ -61,7 +76,7 @@ def remote_digest(asset):
     return digest.hexdigest()
 
 
-def synchronize(check=False, release_version=DEFAULT_RELEASE_VERSION, model_dir=None, profiles=None, models=None):
+def synchronize(check=False, release_version=None, model_dir=None, profiles=None, models=None):
     profiles = list(PROFILES) if profiles is None else profiles
     models = list(MODEL_IDS) if models is None else models
     if not profiles or len(set(profiles)) != len(profiles) or any(p not in PROFILES for p in profiles):
@@ -125,7 +140,7 @@ def synchronize(check=False, release_version=DEFAULT_RELEASE_VERSION, model_dir=
         if entry is None:
             # New locales become selectable only after a real uploaded asset passes every check.
             metadata = model_metadata(model)
-            label = "English (Unfiltered)" if profile == "unfiltered" else {"en_us": "English", "zh_cn": "Simplified Chinese", "vi_vn": "Vietnamese"}[language]
+            label = "English (Unfiltered)" if profile == "unfiltered" else {"en_us": "English", "zh_cn": "Simplified Chinese", "vi_vn": "Vietnamese", "ko_kr": "Korean", "ja_jp": "Japanese"}[language]
             entry = {"id": identity, "name": metadata["name"], "family": model, "language": language,
                      "license": metadata["license"], "engineRequirement": metadata["engine_requirement"],
                      "ramEstimate": model_metadata(model)["ram"], "description": f"Smart NPC fine-tuned model; {label}"}
@@ -136,6 +151,7 @@ def synchronize(check=False, release_version=DEFAULT_RELEASE_VERSION, model_dir=
             raise ValueError(f"Catalog family/language mismatch: {identity}")
         changed |= any(entry.get(key) != value for key, value in update.items())
         if entry.get("sha256") != local["sha256"]:
+            remember_previous_release(catalog, entry, local)
             entry["ramEstimate"] = model_metadata(model)["ram"]
         entry.update(update)
         print(f"Verified {identity}: {local['sha256']}", flush=True)
@@ -155,9 +171,9 @@ def synchronize(check=False, release_version=DEFAULT_RELEASE_VERSION, model_dir=
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify and preview changes without writing the catalog")
-    parser.add_argument("--release-version", default=DEFAULT_RELEASE_VERSION, help="Language release tag version: llm-en-us-vVERSION, llm-zh-cn-vVERSION, llm-vi-vn-vVERSION (default: 1.0)")
+    parser.add_argument("--release-version", help="Override the release version for every selected language (defaults to 1.1 for all supported languages)")
     parser.add_argument("--model-dir", type=Path, help="Directory containing selected GGUFs; default checks llm-model then llm-model/export")
-    parser.add_argument("--all", action="store_true", help="Sync all four dataset profiles (default)")
+    parser.add_argument("--all", action="store_true", help="Sync all dataset profiles (default)")
     for profile in PROFILES:
         parser.add_argument("--" + profile, action="store_true")
     parser.add_argument("--models", nargs="+", choices=MODEL_IDS, help="Sync only verified exports for these tiers")

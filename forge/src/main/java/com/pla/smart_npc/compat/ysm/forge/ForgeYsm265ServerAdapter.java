@@ -140,7 +140,7 @@ public final class ForgeYsm265ServerAdapter {
         return new ModelChoice(modelId, texture);
     }
 
-    public static String chooseServerEmote(String modelId, RandomSource random) {
+    public static String chooseServerEmote(String modelId, RandomSource random, boolean preferDance) {
         oOoOOo00o00O0ooooOOO0oO0 model = OoOoOoooO0O00oOoO00OOo00.Oo0Oo0o00O00Oo0OOoOOoooo(modelId).orElse(null);
         if (model == null) {
             return "";
@@ -149,6 +149,10 @@ public final class ForgeYsm265ServerAdapter {
         LinkedHashSet<String> emotes = new LinkedHashSet<>(properties.OOOOo0O0oO0OOo0O0O0Oo0O0().keySet());
         properties.oo0OoO00oOoo000O0000o0oo().values().forEach(group -> emotes.addAll(group.keySet()));
         emotes.removeIf(String::isBlank);
+        if (preferDance) {
+            List<String> dances = emotes.stream().filter(name -> name.toLowerCase(java.util.Locale.ROOT).contains("dance") || name.contains("\u821e")).toList();
+            if (!dances.isEmpty()) return dances.get(random.nextInt(dances.size()));
+        }
         List<String> choices = new ArrayList<>(emotes);
         return choices.isEmpty() ? "" : choices.get(random.nextInt(choices.size()));
     }

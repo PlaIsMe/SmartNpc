@@ -39,7 +39,7 @@ def readable_fields(row, split):
         result.update(item=action["item"], count=action["count"])
     if "event" in context:
         result["event"] = context["event"]
-    for field in ("interests", "position", "dimension", "combat_weapon", "ysm"):
+    for field in ("interests", "position", "dimension", "combat_weapon", "ysm", "elytra_gliding"):
         if field in own:
             result[field] = own[field]
     for field in ("observed_entity", "observed_block"):
@@ -63,7 +63,7 @@ def convert(document, system_prompt, frozen_rows=()):
                     "npc_name", "speaker_name", "emotion", "recent_turns", "relationship", "time", "rain", "threat", "audience",
                     "kind", "event", "split", "source", "license", "frozen_case", "weather", "exposed", "thunder",
                     "visible_entities", "creative", "cautious", "interaction_result", "team_pending", "team_role", "same_team", "interests",
-                    "position", "dimension", "combat_weapon", "ysm", "observed_entity", "observed_block"}
+                    "position", "dimension", "combat_weapon", "ysm", "elytra_gliding", "observed_entity", "observed_block"}
     frozen = {readable_fields(row, "test")["frozen_case"]: row for row in frozen_rows}
     for number, example in enumerate(document["chat"], 1):
         try:
@@ -179,14 +179,14 @@ def convert(document, system_prompt, frozen_rows=()):
             visible = example.get("visible_entities", [])
             if not isinstance(visible, list) or len(visible) > 6 or any(not isinstance(value, str) or len(value) > 120 for value in visible):
                 raise ValueError("visible_entities must contain at most six short visible names/types")
-            for field in ("exposed", "thunder", "creative", "cautious"):
+            for field in ("exposed", "thunder", "creative", "cautious", "elytra_gliding"):
                 if field in example and type(example[field]) is not bool:
                     raise ValueError(field + " must be boolean")
             context["world"].update(weather=weather, exposed=example.get("exposed", True), thunder=example.get("thunder", False), visible_entities=visible)
             context["npc"]["cautious"] = example.get("cautious", personality == "cautious")
             if ("position" in example) != ("dimension" in example):
                 raise ValueError("position and dimension must be supplied together")
-            for field in ("position", "dimension", "combat_weapon", "ysm"):
+            for field in ("position", "dimension", "combat_weapon", "ysm", "elytra_gliding"):
                 if field in example:
                     context["npc"][field] = example[field]
             if "observed_entity" in example:
@@ -239,7 +239,12 @@ def convert(document, system_prompt, frozen_rows=()):
                 context.pop("speaker")
                 context["event"] = event
                 from event_prompt import event_prompt
-                prompt = event_prompt(model_language, event["type"])
+                if model_language == "ja_jp":
+                    prompt = event_prompt("en_us", event["type"]).replace("natural English chat", "natural Japanese chat")
+                    prompt = prompt.replace("The say field must contain English speech only.",
+                                            "sayは短い日本語のゲームチャットにして。名前とJSONのキーはそのまま。")
+                else:
+                    prompt = event_prompt(model_language, event["type"])
             elif "event" in example:
                 raise ValueError("event facts require kind event")
             row = {"scenario_id": example["scenario"],
@@ -294,7 +299,10 @@ def main():
                 path = ROOT / f"data/{split}_{args.language}.jsonl"
                 receipt["counts"][split] = len([line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()])
                 receipt["sha256"][f"data/{split}_{args.language}.jsonl"] = hashlib.sha256(path.read_bytes()).hexdigest()
-            for relative in ("scripts/event_prompt.py", "../common/src/main/java/com/pla/smart_npc/ai/AiEventPrompts.java"):
+            prompt_sources = ["scripts/event_prompt.py", "../common/src/main/java/com/pla/smart_npc/ai/AiEventPrompts.java"]
+            if args.language == "ja_jp":
+                prompt_sources.append("scripts/import_my_chats.py")
+            for relative in prompt_sources:
                 receipt["sha256"][relative] = hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
             (ROOT / f"data/preparation_receipt_{args.language}.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
             print("Your examples are prepared. Run train_lora.py when you are ready to train the model.")

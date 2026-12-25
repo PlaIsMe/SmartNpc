@@ -32,9 +32,9 @@ python3 llm-model-training/scripts/retrain.py --en_us_unfiltered --resume
 python3 llm-model-training/scripts/retrain.py --en_us_unfiltered --dry-run
 ```
 
-Three tiers: Qwen2.5 0.5B, MiniCPM5 1B and LFM3 1.7B. The last two are candidates pending small-step training/export/runtime validation. `--models qwen2.5-0.5b` selects one tier. See [README.md](README.md) for current environment requirements, tool paths, resume behavior and the separate per-dataset receipts.
+The two tiers are Qwen2.5 0.5B and Qwen3.5 0.8B. `--models qwen2.5-0.5b` selects one tier. See [README.md](README.md) for current environment requirements, tool paths, resume behavior and the separate per-dataset receipts.
 
-Upload the three `en_us_*-unfiltered-Q4_K_M.gguf` files to `llm-en-us-v1.0`, then run:
+Upload both `en_us_*-unfiltered-Q4_K_M.gguf` files to `llm-en-us-v1.1` and synchronize the catalog.
 
 ```bash
 python3 llm-model-training/scripts/sync_model_releases.py --en_us_unfiltered

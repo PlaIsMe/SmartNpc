@@ -1,6 +1,6 @@
 package com.pla.smart_npc.forge;
 
-import com.pla.smart_npc.ai.AiChatService;import com.pla.smart_npc.SmartNpc;
+import com.pla.smart_npc.SmartNpc;
 import com.pla.smart_npc.platform.event.NpcEvents;
 import com.pla.smart_npc.platform.event.NpcEventHooks;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -8,10 +8,6 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = SmartNpc.MODID)
 public final class ForgeEventAdapter {
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onAcceptedChat(net.minecraftforge.event.ServerChatEvent event) {
-        if (!event.isCanceled()) AiChatService.chat(event.getPlayer(), event.getMessage().getString());
-    }
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onServerAboutToStartEvent(net.minecraftforge.event.server.ServerAboutToStartEvent event) {
         var shared = new NpcEvents.ServerAboutToStartEvent(event.getServer());

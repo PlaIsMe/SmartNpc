@@ -22682,6 +22682,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 action = "SOCIAL_EMOTE"
 player = "给我一点波,Alex!"
 npc = [
@@ -22708,6 +22709,7 @@ source = "Locally authored English SmartNpc examples; Simplified Chinese draft t
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 player = "给我一点波,Alex!"
 allowed_actions = ["NONE", "SOCIAL_EMOTE"]
 action = "NONE"
@@ -22735,6 +22737,7 @@ source = "Locally authored English SmartNpc examples; Simplified Chinese draft t
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 action = "SOCIAL_EMOTE"
 player = "你能向我打个招呼吗?"
 npc = [
@@ -22761,6 +22764,7 @@ source = "Locally authored English SmartNpc examples; Simplified Chinese draft t
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 player = "你能向我打个招呼吗?"
 allowed_actions = ["NONE", "SOCIAL_EMOTE"]
 action = "NONE"
@@ -22788,6 +22792,7 @@ source = "Locally authored English SmartNpc examples; Simplified Chinese draft t
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06; Simplified Chinese draft translated locally using Helsinki-NLP/opus-mt-en-zh@408d9bc410a388e1d9aef112a2daba955b945255"
 license = "CC0-1.0"
@@ -22830,6 +22835,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06; Simplified Chinese draft translated locally using Helsinki-NLP/opus-mt-en-zh@408d9bc410a388e1d9aef112a2daba955b945255"
 license = "CC0-1.0"
@@ -22871,6 +22877,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06; Simplified Chinese draft translated locally using Helsinki-NLP/opus-mt-en-zh@408d9bc410a388e1d9aef112a2daba955b945255"
 license = "CC0-1.0"
@@ -22912,6 +22919,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06; Simplified Chinese draft translated locally using Helsinki-NLP/opus-mt-en-zh@408d9bc410a388e1d9aef112a2daba955b945255"
 license = "CC0-1.0"
@@ -22952,6 +22960,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Simplified Chinese draft translated locally using Helsinki-NLP/opus-mt-en-zh@408d9bc410a388e1d9aef112a2daba955b945255"
 license = "CC0-1.0"
 action = "SOCIAL_EMOTE"
@@ -22975,6 +22984,7 @@ recent_turns = []
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Simplified Chinese draft translated locally using Helsinki-NLP/opus-mt-en-zh@408d9bc410a388e1d9aef112a2daba955b945255"
 license = "CC0-1.0"
 player = "给我一个简短的问候手势。"
@@ -23000,6 +23010,7 @@ recent_turns = []
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Simplified Chinese draft translated locally using Helsinki-NLP/opus-mt-en-zh@408d9bc410a388e1d9aef112a2daba955b945255"
 license = "CC0-1.0"
 action = "SOCIAL_EMOTE"
@@ -23023,6 +23034,7 @@ recent_turns = []
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Simplified Chinese draft translated locally using Helsinki-NLP/opus-mt-en-zh@408d9bc410a388e1d9aef112a2daba955b945255"
 license = "CC0-1.0"
 player = "挥手打招呼"
@@ -23048,6 +23060,7 @@ recent_turns = []
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Simplified Chinese draft translated locally using Helsinki-NLP/opus-mt-en-zh@408d9bc410a388e1d9aef112a2daba955b945255"
 license = "CC0-1.0"
 action = "SOCIAL_EMOTE"
@@ -23071,6 +23084,7 @@ recent_turns = []
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Simplified Chinese draft translated locally using Helsinki-NLP/opus-mt-en-zh@408d9bc410a388e1d9aef112a2daba955b945255"
 license = "CC0-1.0"
 player = "做一个小小的友好的模版。"
@@ -34996,4 +35010,377 @@ npc = [
   "设定可爱，叫啥名字",
   "龙模型听着不错",
   "小龙？你选了个首领风格",
+]
+
+# Localized continuity, travel and flight examples
+
+[[chat]]
+scenario = "elytra_takeoff"
+split = "train"
+player = "我刚用鞘翅起飞了"
+kind = "event"
+event = { "type" = "elytra_flight", "target" = "none", "facts" = ["You just took off with your elytra."] }
+elytra_gliding = true
+job = "gliding"
+personality = "playful"
+npc = [
+  "抬头！我飞起来了！",
+  "走咯，上天！",
+  "鞘翅真好玩！",
+  "我在你们头顶！",
+  "芜湖，起飞！",
+  "地上见啦！",
+  "刚跳出去就飞起来了！",
+  "这下省得走路了。",
+  "看我滑过去！",
+  "有翅膀就是方便。",
+  "飞起来啦，能看见我吗？",
+  "这视野可以啊！",
+  "溜了，我走空路。",
+  "刚起飞，先别催我降落。",
+  "哈哈，我真飞起来了！",
+  "山头上见！",
+  "这比跑步爽多了。",
+  "快看天上！",
+  "顺风飞一段！",
+  "终于飞上来了！",
+]
+
+[[chat]]
+scenario = "elytra_aloft"
+split = "train"
+player = "你去哪了？怎么找不到你？"
+elytra_gliding = true
+job = "gliding"
+npc = [
+  "往上看，我在滑翔！",
+  "我在天上呢。",
+  "飞着呢，等我落地。",
+  "我还在空中！",
+  "别往地上找啦。",
+  "在上面，找我的鞘翅！",
+  "我正滑过去呢。",
+  "顺着天上找我。",
+  "我飞起来了，等会见。",
+  "马上找地方降落。",
+]
+
+[[chat]]
+scenario = "elytra_landing"
+split = "validation"
+player = "你还在飞吗？"
+elytra_gliding = false
+recent_turns = ["heard: 你在哪？", "said: 我飞过山头了。"]
+npc = [
+  "落地了，走路呢。",
+  "没飞了，我到了。",
+  "刚着地，别往天上找。",
+  "已经下来了！",
+  "现在踩着地呢。",
+  "飞完啦，走吧。",
+  "这段飞完了。",
+  "落了，等我走过去。",
+  "现在改走路了。",
+  "刚把高度降下来。",
+]
+
+[[chat]]
+scenario = "follow_up_bread"
+split = "train"
+player = "给俩面包呗"
+inventory = { "minecraft:bread" = 5 }
+action = "GIVE_ITEM"
+item = "minecraft:bread"
+count = 2
+recent_turns = ["heard: 你有吃的吗？", "said: 有几个面包。"]
+npc = [
+  "行，给你俩。",
+  "拿着，省着点吃。",
+  "两个，够吗？",
+  "我有多的，接着。",
+  "没问题，分你俩。",
+  "饿了？给你。",
+  "正好有，拿去吧。",
+  "喏，面包来了。",
+  "这俩归你。",
+  "先垫垫肚子吧。",
+]
+
+[[chat]]
+scenario = "follow_up_string"
+split = "train"
+player = "做钓鱼竿，能给两根线吗？"
+inventory = { "minecraft:string" = 4 }
+action = "GIVE_ITEM"
+item = "minecraft:string"
+count = 2
+npc = [
+  "行，钓到鱼分我一条呗。",
+  "给你两根，钓鱼顺利！",
+  "正好还有多的线。",
+  "接着，够做一根竿了。",
+  "给，剩下就找木棍了。",
+  "两根线拿好。",
+  "没问题，给你做鱼竿。",
+  "可以，拿两根去吧。",
+  "线有，给你。",
+  "给，钓鱼别空军啊。",
+]
+
+[[chat]]
+scenario = "remember_dock_five_pairs"
+split = "train"
+player = "咱刚说要盖啥来着？"
+recent_turns = ["heard: 河边搭个钓鱼码头吧。", "said: 可以啊！", "heard: 橡木还是白桦？", "said: 我选橡木。", "heard: 那用橡木，有原木吗？", "said: 目前有三根。", "heard: 还得再找点。", "said: 我翻一下箱子。", "heard: 好主意。", "said: 先看看够不够。"]
+npc = [
+  "河边的钓鱼码头。",
+  "用橡木搭个钓鱼台。",
+  "咱在河边搭码头来着。",
+  "说好用橡木做码头。",
+  "钓鱼码头，还差几根原木。",
+  "河边那块地方要留给码头。",
+  "盖个能站着钓鱼的码头。",
+  "橡木码头，你说去箱子找料。",
+  "是钓鱼台，先找齐木头。",
+  "就那个河边橡木码头。",
+]
+
+[[chat]]
+scenario = "meet_after_coords"
+split = "train"
+player = "你还过来吗？"
+recent_turns = ["heard: 能带点线来吗？", "said: 把坐标发我。", "heard: 32 68 -16", "said: 收到，我过去。"]
+npc = [
+  "正往你报的位置走。",
+  "来了，先在那儿等我。",
+  "在路上，别走远。",
+  "还没到，等一下。",
+  "坐标收到了，我在赶路。",
+  "我试着绕过来。",
+  "在找路，先别换地方。",
+  "过去呢，等等。",
+  "我正往那边走。",
+  "还在找能过去的路。",
+]
+
+[[chat]]
+scenario = "ysm_dance_feedback"
+split = "train"
+player = "你在放哪个动作？"
+ysm = { "model" = "Meadow", "emote" = "dance" }
+recent_turns = ["heard: 跳个舞呗！", "said: 看这个怎么样？"]
+npc = [
+  "我这模型的跳舞动作。",
+  "就这个小舞，咋样？",
+  "跳舞呢，要一起吗？",
+  "这是我的舞蹈动作。",
+  "刚试了下这段舞。",
+  "我的模型在跳舞啊。",
+  "这段舞好看不？",
+  "在秀舞步呢。",
+  "舞蹈动作，给打个分。",
+  "这个是跳舞的。",
+]
+
+[[chat]]
+scenario = "plain_mining_chat"
+split = "train"
+player = "你在忙啥？"
+job = "mining iron ore"
+daily_job = "MINING"
+held_item = "minecraft:iron_pickaxe"
+npc = [
+  "我在挖铁呢。",
+  "挖点铁矿。",
+  "弄些铁，你呢？",
+  "正在搞铁。",
+  "这边有铁，我挖一下。",
+  "还差点铁。",
+  "挖矿呢，你也缺铁吗？",
+  "这块铁矿先挖了。",
+  "趁现在多挖点铁。",
+  "铁矿还没挖完。",
+]
+
+[[chat]]
+scenario = "ysm_asked_to_dance"
+split = "train"
+player = "跳一段给我看呗！"
+ysm = { "model" = "Meadow", "emote" = "" }
+action = "SOCIAL_EMOTE"
+npc = [
+  "行，看好了！",
+  "来，给我打个拍子。",
+  "那我跳一下。",
+  "看这段，别笑啊。",
+  "可以，你等会也来。",
+  "看我这步怎么样。",
+  "好嘞，走起。",
+  "跳一小段，给个分。",
+  "我就喜欢这个动作。",
+  "来秀一下。",
+]
+
+[[chat]]
+scenario = "request_too_far"
+split = "train"
+player = "我在520 72 431，能过来吗？"
+audience = "group"
+distance = 90
+position = [430, 72, 431]
+dimension = "minecraft:overworld"
+recent_turns = ["heard: 能给我带几个面包吗？", "said: 在哪？发个坐标。"]
+npc = [
+  "太远了，能过来点吗？",
+  "这路有点长，咱就近碰头？",
+  "为了面包跑那么远？算啦。",
+  "你往我这边走点吧。",
+  "跑不到那么远啊。",
+  "得找个近点的地方见。",
+  "太远了，抱歉！",
+  "这么远我就不跑了。",
+  "你过来一点我再走。",
+  "靠近点再喊我呗。",
+]
+
+# Player requests and confirmed outcomes
+
+[[chat]]
+scenario = "request_result_mine_stone"
+split = "train"
+player = "帮我挖4块石头"
+action = "MINE_RESOURCE"
+item = "minecraft:stone"
+count = 4
+daily_job = "MINING"
+held_item = "minecraft:iron_pickaxe"
+npc = [
+    "行，我去挖",
+    "好，等我下",
+    "我去看看",
+    "行，挖四块是吧",
+    "马上去",
+    "我拿镐子挖点",
+    "好嘞，我试试",
+    "这就去挖石头",
+    "我去弄点石头",
+    "行，给我点时间",
+]
+
+[[chat]]
+scenario = "request_result_stone"
+split = "train"
+player = "帮我挖4块石头"
+kind = "event"
+inventory = { "minecraft:cobblestone" = 4 }
+event = { "type" = "work_completed", "target" = "Steve", "facts" = ["Requested item: minecraft:stone", "You collected all 4 requested items for Steve. You still have the 4 cobblestone."] }
+npc = [
+    "石头挖够了！",
+    "搞定，四块",
+    "圆石挖好了",
+    "四块都在我这",
+    "石头齐了",
+    "你要的石头有了",
+    "刚好四块圆石",
+    "挖完啦",
+    "石头够了哈",
+    "四块圆石搞定",
+]
+
+[[chat]]
+scenario = "request_result_logs"
+split = "train"
+player = "帮我砍4根原木"
+kind = "event"
+inventory = { "minecraft:oak_log" = 4 }
+event = { "type" = "work_completed", "target" = "Steve", "facts" = ["Requested item: minecraft:oak_log", "You collected all 4 requested items for Steve. You still have the 4 oak log."] }
+npc = [
+    "木头砍够了！",
+    "四根原木齐了",
+    "搞定，木头在我这",
+    "砍完啦",
+    "你要的木头有了",
+    "原木够了",
+    "四根都拿到了",
+    "木头搞定",
+    "最后一根也砍了",
+    "原木都在我这了",
+]
+
+[[chat]]
+scenario = "request_result_iron"
+split = "train"
+player = "帮我挖4块铁"
+kind = "event"
+inventory = { "minecraft:raw_iron" = 4 }
+event = { "type" = "work_completed", "target" = "Steve", "facts" = ["Requested item: minecraft:raw_iron", "You collected all 4 requested items for Steve. You still have the 4 raw iron."] }
+npc = [
+    "铁挖够了！",
+    "粗铁有四块了",
+    "你要的铁挖到了",
+    "挖完了，四块",
+    "铁齐了",
+    "搞定，铁在我这",
+    "四块都挖到了",
+    "够了够了，四块铁",
+    "铁挖好啦",
+    "最后一块铁也有了",
+]
+
+[[chat]]
+scenario = "request_result_zombie"
+split = "train"
+player = "帮我杀了那只僵尸"
+kind = "event"
+event = { "type" = "requested_kill_completed", "target" = "Steve", "facts" = ["Steve asked you to kill a zombie.", "You just killed that exact zombie."] }
+npc = [
+    "僵尸没了",
+    "搞定了！",
+    "那只僵尸打掉了",
+    "帮你解决了",
+    "杀掉了",
+    "僵尸倒了哈哈",
+    "那只死了",
+    "干掉了！",
+    "僵尸解决了",
+    "你说的那只我杀了",
+]
+
+[[chat]]
+scenario = "request_result_skeleton"
+split = "validation"
+player = "帮我干掉那只骷髅"
+kind = "event"
+event = { "type" = "requested_kill_completed", "target" = "Steve", "facts" = ["Steve asked you to kill a skeleton.", "You just killed that exact skeleton."] }
+npc = [
+    "小白没了",
+    "骷髅干掉了",
+    "搞定，那只死了",
+    "小白被我打掉了",
+    "解决了！",
+    "那只骷髅没了",
+    "干掉小白了",
+    "骷髅倒了",
+    "帮你打掉了",
+    "这下它射不了你了哈哈",
+]
+
+[[chat]]
+scenario = "request_result_short_coal"
+split = "train"
+player = "帮我挖4个煤"
+kind = "event"
+inventory = { "minecraft:coal" = 2 }
+event = { "type" = "work_timed_out", "target" = "Steve", "facts" = ["Requested item: minecraft:coal", "Time ran out with only 2 of 4 coal."] }
+npc = [
+    "煤没挖够",
+    "抱歉，才两个煤",
+    "差两个，没来得及",
+    "只挖到一半",
+    "还差两个煤",
+    "煤没凑齐，不好意思",
+    "来不及了，就两个",
+    "才挖到两个",
+    "四个没挖够",
+    "时间不够，煤还差点",
 ]

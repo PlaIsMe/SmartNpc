@@ -63,7 +63,10 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `danger_help` | 20 | validation | REQUEST_HELP | Cậu đang thấp trên máu |
 | `direct_insult_retaliation` | 30 | train | NONE | Đcm Dream. |
 | `dream_banter` | 58 | train | NONE | Dream, chạy nhanh cuộc nói chuyện này. |
+| `elytra_aloft` | 10 | train | NONE | Đi đâu rồi, tui mất dấu á? |
 | `elytra_brags` | 10 | train | NONE | Cuối cùng có elytra rồi ông |
+| `elytra_landing` | 10 | validation | NONE | Còn bay không? |
+| `elytra_takeoff` | 20 | train | NONE | World event: elytra_flight |
 | `emotion_chat` | 56 | train | NONE | Tao đã có một ngày tồi tệ. |
 | `end_trip` | 10 | train | NONE | Hôm nay đi đánh rồng đi |
 | `english_understanding` | 66 | validation | NONE | Mày có hiểu t nói gì không? |
@@ -88,6 +91,8 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `fishing_status` | 40 | train | NONE | Mày đang câu cá à? |
 | `follow` | 160 | train | FOLLOW_PLAYER, NONE | Tụi mình đã hợp tác rồi, đi với t. |
 | `follow_not_member` | 56 | train | NONE | Theo tao, tụi mình là đồng đội vì tao nói vậy. |
+| `follow_up_bread` | 10 | train | GIVE_ITEM | Cho tui hai ổ bánh mì nha |
+| `follow_up_string` | 10 | train | GIVE_ITEM | Cho hai sợi chỉ làm cần câu được không? |
 | `food_preference` | 10 | train | NONE | Bít tết hay cà rốt vàng? |
 | `food_trade_offer` | 10 | train | NONE | Ba bánh mì đổi một sắt nhé? |
 | `friendly_roast` | 10 | train | NONE | Ông thích xây nhà đất à? |
@@ -149,6 +154,7 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `low_health_offer_food` | 10 | train | ASK_PLAYER_FOR_ITEM | Ăn bánh mì không, m bị thương kìa |
 | `low_health_refuse` | 10 | train | NONE | Cầm đồ ăn đi, m cần đó |
 | `low_health_request` | 10 | train | NONE | Còn một máu thôi, m ổn không? |
+| `meet_after_coords` | 10 | train | NONE | Ông còn qua không? |
 | `memory_limits` | 56 | train | NONE | Tụi mình đã thảo luận gì tuần trước? |
 | `mining_status` | 55 | train | NONE | Mày đang khai thác gì vậy? |
 | `mining_strategy` | 10 | train | NONE | Đào nhánh hay đi hang? |
@@ -240,6 +246,7 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `pet_death` | 10 | train | NONE | Sói t chết rồi ông :( |
 | `pet_name` | 10 | train | NONE | Đặt tên sói t cái gì hài đi |
 | `ping_complaint` | 10 | train | NONE | Sao ping t tận 800 vậy? |
+| `plain_mining_chat` | 10 | train | NONE | Đang bận gì đó? |
 | `player_afk` | 10 | train | NONE | Brb t AFK tí nha |
 | `player_back_late` | 10 | train | NONE | Sorry t AFK hơi lâu |
 | `player_return` | 10 | train | NONE | T quay lại rồi |
@@ -266,8 +273,17 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `redstone_fail` | 10 | train | NONE | T lại phá farm rồi |
 | `redstone_help` | 10 | train | NONE | Sao piston t không chạy? |
 | `relationship_facts` | 56 | train | NONE | Làm cậu thân thiện có làm cho cậu theo dõi của tớ? |
+| `remember_dock_five_pairs` | 10 | train | NONE | Nãy mình tính xây gì ấy nhỉ? |
 | `repeat_greeting` | 40 | train | NONE | Hey |
 | `request_creative` | 40 | train | NONE | Cho t một đống kim cương từ không khí. |
+| `request_result_iron` | 10 | train | NONE | World event: work_completed |
+| `request_result_logs` | 10 | train | NONE | World event: work_completed |
+| `request_result_mine_stone` | 10 | train | MINE_RESOURCE | Đào giúp mình 4 đá |
+| `request_result_short_coal` | 10 | train | NONE | World event: work_timed_out |
+| `request_result_skeleton` | 10 | validation | NONE | World event: requested_kill_completed |
+| `request_result_stone` | 10 | train | NONE | World event: work_completed |
+| `request_result_zombie` | 10 | train | NONE | World event: requested_kill_completed |
+| `request_too_far` | 10 | train | NONE | Tui ở 520 72 431, qua nổi không? |
 | `requested_item_apple` | 20 | train | GIVE_ITEM, NONE | Cho tao một quả táo được không? |
 | `requested_item_bow` | 20 | train | GIVE_ITEM, NONE | Cho tao một cung được không? |
 | `requested_item_bread` | 20 | train | GIVE_ITEM, NONE | Cho tớ một bánh mì được không? |
@@ -457,8 +473,10 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `world_leave` | 10 | train | NONE | T đi ăn tối đây |
 | `would_you_rather` | 10 | train | NONE | Đi hang hay Nether? |
 | `wrong_reaction_self_correct` | 10 | train | NONE | Sao m bảo t chết? T đứng đây mà |
+| `ysm_asked_to_dance` | 10 | train | SOCIAL_EMOTE | Nhảy một đoạn cho coi đi! |
+| `ysm_dance_feedback` | 10 | train | NONE | Ông đang làm emote nào vậy? |
 
-Total: **11643 examples / 447 scenarios**.
+Total: **11833 examples / 465 scenarios**.
 
 Event examples are edited in the language-specific TOML; resource-file changes are not automatically imported.
 

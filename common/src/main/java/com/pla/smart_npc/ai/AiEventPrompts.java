@@ -1,6 +1,6 @@
 package com.pla.smart_npc.ai;
 
-/** Generation instructions only; these are never sent to chat as fallback dialogue. */
+/** Event prompts and short takeoff lines for fast-moving speakers. */
 public final class AiEventPrompts {
     private static final String SYSTEM = """
             You are the Minecraft NPC described by npc. Speak in first person as npc.name, never as a narrator.
@@ -15,13 +15,44 @@ public final class AiEventPrompts {
             """;
     private AiEventPrompts() {}
 
+    private static final String[] TAKEOFF = {
+            "Look up! I'm flying!", "Yo, I'm in the sky!", "These wings actually work!",
+            "I'm airborne! Can you see me?", "Wheee! I love this elytra.", "Catch me if you can!",
+            "I'm gliding! This is so much faster.", "Hey, look who's flying!", "What a view from up here!",
+            "I'm up! Now for the landing...", "See you down there!", "I could fly all day!",
+            "Check out my wings!", "No more walking for me!", "I can fly! Let's go!", "Up I go!"
+    };
+
+    private static final String[] TAKEOFF_ZH = {
+            "抬头！我飞起来了！", "芜湖，起飞！", "这翅膀真好用！", "快看，我在天上！", "地上见啦！", "看我滑过去！"
+    };
+    private static final String[] TAKEOFF_VI = {
+            "Nhìn lên nè, tui bay rồi!", "Ôi, bay được thật!", "Tui lên trời trước nha!",
+            "Thấy tui trên đầu không?", "Gặp dưới đất nha!", "Coi tui lượn nè!"
+    };
+    private static final String[] TAKEOFF_KO = {
+            "위 봐 나 떴다!", "야 나 진짜 난다 ㅋㅋ", "나 먼저 날아간다!", "위에 나 보임?", "땅에서 보자!", "겉날개 펴고 간다!"
+    };
+
+    static String takeoff(String language, net.minecraft.util.RandomSource random) {
+        String[] lines = switch (language) {
+            case "zh_cn" -> TAKEOFF_ZH;
+            case "vi_vn" -> TAKEOFF_VI;
+            case "ko_kr" -> TAKEOFF_KO;
+            default -> TAKEOFF;
+        };
+        return lines[random.nextInt(lines.length)];
+    }
+
     public static String system(String language, String event) {
         String prompt = switch (language) {
             case "zh_cn" -> SYSTEM.replace("natural English chat", "natural Chinese chat");
             case "vi_vn" -> SYSTEM.replace("natural English chat", "natural Vietnamese chat");
+            case "ko_kr" -> SYSTEM.replace("natural English chat", "natural Korean chat");
             default -> SYSTEM;
         };
         String ending = switch (language) {
+            case "ko_kr" -> "\n게임 채팅처럼 짧게 한국어로 답해. 이름과 JSON 키는 그대로 써.";
             case "zh_cn" -> "\n你必须只用简体中文说话。人名和 JSON 字段名保持原样。不要用英语写 say 的内容。";
             case "vi_vn" -> "\nViết say bằng tiếng Việt kiểu chat game, ngắn gọn. Giữ nguyên tên người và khóa JSON.";
             default -> "\nThe say field must contain English speech only.";
@@ -43,7 +74,11 @@ public final class AiEventPrompts {
             case "activity_commentary" -> "Make a casual remark in first person about your current activity or weather. Do not read out activity labels or claim the work is finished.";
             case "notice_creature" -> "Make a brief casual observation about the visible creature in the facts. Do not invent an attack or start a fight.";
             case "sudden_arrival" -> "React with surprise to the player's sudden arrival beside you.";
-            case "notice_creative" -> "React to confirmed creative abilities or ask for items, a build, weather help or a silly summon. Vary the request. Never claim it happened or that a grounded player is flying.";
+            case "elytra_flight" -> "You just took off with your elytra. Share a short excited line about gliding in Minecraft.";
+            case "work_completed" -> "Tell the requester briefly that you gathered what they asked for. The items are still in your inventory.";
+            case "work_timed_out" -> "Tell the requester briefly that you could not finish gathering in time.";
+            case "requested_kill_completed" -> "You killed the exact mob the player asked you to fight. Briefly tell them it is down. Only mention the confirmed kill.";
+            case "notice_creative" -> "Give a quick friendly reaction to spotting a creative player. Mention flight only if airborne.";
             case "notice_villager" -> "React to the visible villager with a short joke, trade idea or question. No inspected trades, confirmed mending or completed trapping may be invented.";
             case "raid_observed" -> "React to the active local raid. A warning, worried question or hero joke fits; do not claim a rescue or promise unsupported protection.";
             case "ore_discovered" -> "Mention the actual observed ore, optionally its supplied block coordinates. Seeing modded ore does not grant mining capability or loot.";

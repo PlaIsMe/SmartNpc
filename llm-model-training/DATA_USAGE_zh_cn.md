@@ -8,12 +8,12 @@ Every block shows `split`. Only train rows update model weights. Validation meas
 
 An `npc` reply list expands to one example per alternative with shared context/action/emotion. Counts below include every alternative; they are not TOML block counts.
 
-Training source: **983 blocks**, with **10 replies minimum per block**. Alternative replies share situations; they are not independent evaluation cases.
+Training source: **999 blocks**, with **10 replies minimum per block**. Alternative replies share situations; they are not independent evaluation cases.
 
 | Split | Examples | With conversation history |
 |---|---:|---:|
-| train | 12278 | 848 |
-| validation | 1260 | 134 |
+| train | 12448 | 898 |
+| validation | 1280 | 144 |
 | test | 8 | 0 |
 
 | Action | Train | Validation | Frozen test |
@@ -24,12 +24,12 @@ Training source: **983 blocks**, with **10 replies minimum per block**. Alternat
 | DECLINE_TEAM_INVITE | 20 | 10 | 0 |
 | FOLLOW_PLAYER | 90 | 0 | 0 |
 | GATHER_ITEM | 238 | 0 | 2 |
-| GIVE_ITEM | 704 | 0 | 0 |
-| MINE_RESOURCE | 312 | 61 | 0 |
-| NONE | 10079 | 1145 | 4 |
+| GIVE_ITEM | 724 | 0 | 0 |
+| MINE_RESOURCE | 322 | 61 | 0 |
+| NONE | 10209 | 1165 | 4 |
 | REQUEST_HELP | 78 | 22 | 0 |
 | RESUME_PREVIOUS_GOAL | 50 | 0 | 2 |
-| SOCIAL_EMOTE | 86 | 0 | 0 |
+| SOCIAL_EMOTE | 96 | 0 | 0 |
 | SOCIAL_LOOK_AT | 90 | 0 | 0 |
 | STOP_CURRENT_GOAL | 90 | 0 | 0 |
 | TROLL_SWING | 84 | 0 | 0 |

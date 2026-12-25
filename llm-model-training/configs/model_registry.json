@@ -13,7 +13,8 @@
       "locales": [
         "en_us",
         "zh_cn",
-        "vi_vn"
+        "vi_vn",
+        "ko_kr"
       ],
       "profiles": [
         "standard",
@@ -36,7 +37,8 @@
       "locales": [
         "en_us",
         "zh_cn",
-        "vi_vn"
+        "vi_vn",
+        "ko_kr"
       ],
       "profiles": [
         "standard",

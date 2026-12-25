@@ -98,6 +98,7 @@ public class ExploreCaveOreGoal extends Goal {
     private static final int IDLE_BLOCK_TRACE_TICKS = 20 * 20;
     private static final int GEAR_PRIORITY_RECHECK_TICKS = 20;
     private static final int CONTINUE_ELIGIBILITY_RECHECK_TICKS = 20;
+    private static final List<BlockPos> REQUEST_OFFSETS = List.copyOf(orderedOreOffsets(PlayerNpcAdaptiveSearchScope.ORE_LOCAL_RADIUS));
     private static final Map<Integer, List<BlockPos>> ORE_SEARCH_OFFSETS = Map.of(
             PlayerNpcAdaptiveSearchScope.ORE_LOCAL_RADIUS,
             createOreSearchOffsets(PlayerNpcAdaptiveSearchScope.ORE_LOCAL_RADIUS),
@@ -138,6 +139,8 @@ public class ExploreCaveOreGoal extends Goal {
     private int highestOreApproachY;
     private int torchPlaceTicks;
     private int nextOreSearchTick;
+    private int lastRequestTick = -1;
+    private boolean checkRequestSite;
     private int oreSearchCursor;
     private int oreSearchRadius;
     private int oreSelectionNavigationPathsRemaining = -1;
@@ -230,6 +233,14 @@ public class ExploreCaveOreGoal extends Goal {
                 || this.playerNpc.getTarget() != null) {
             this.traceOreCanUseBlocked("ore goal blocked: basic state");
             return false;
+        }
+        var request = NpcGoalBridge.order(this.playerNpc);
+        if (request != null && request.issuedAt() != lastRequestTick && NpcGoalBridge.needsOre(this.playerNpc)) {
+            // A previous pass may already have swept past the ore the player is pointing out.
+            lastRequestTick = request.issuedAt();
+            this.checkRequestSite = true;
+            this.oreSearchCenter = null;
+            this.nextOreSearchTick = this.playerNpc.tickCount;
         }
         if (this.playerNpc.tickCount < this.nextOreSearchTick
                 || !this.canUseThrottle.canCheck(this.playerNpc)) {
@@ -591,7 +602,10 @@ public class ExploreCaveOreGoal extends Goal {
         if (this.oreSearchRadius <= 0) {
             this.oreSearchRadius = PlayerNpcAdaptiveSearchScope.oreCoverageRadius(serverLevel);
         }
-        List<BlockPos> searchOffsets = ORE_SEARCH_OFFSETS.getOrDefault(
+        // Routine slices interleave near and far offsets. Check the request site nearest-first
+        // for one pass using the same 32-block slice and path budgets, then resume normal coverage.
+        if (checkRequestSite && !NpcGoalBridge.needsOre(this.playerNpc)) checkRequestSite = false;
+        List<BlockPos> searchOffsets = checkRequestSite ? REQUEST_OFFSETS : ORE_SEARCH_OFFSETS.getOrDefault(
                 this.oreSearchRadius,
                 ORE_SEARCH_OFFSETS.get(PlayerNpcAdaptiveSearchScope.ORE_LOCAL_RADIUS)
         );
@@ -616,6 +630,7 @@ public class ExploreCaveOreGoal extends Goal {
             oreCandidates.add(immutable);
         }
         this.oreSearchCursor = this.lastOreSearchCompletedPass ? 0 : start + scanCount;
+        if (this.lastOreSearchCompletedPass) checkRequestSite = false;
 
         oreCandidates.sort(Comparator
                 .comparingInt((BlockPos pos) -> this.orePriority(serverLevel.getBlockState(pos)))
@@ -706,6 +721,7 @@ public class ExploreCaveOreGoal extends Goal {
     }
 
     private boolean isReadyForOreMining(ServerLevel serverLevel) {
+        if (NpcGoalBridge.needsOre(this.playerNpc)) return this.playerNpc.isDailyJobActive(PlayerNpcInterest.MINING);
         return this.playerNpc.isDailyJobActive(PlayerNpcInterest.MINING)
                 && !GatherLogsGoal.hasLogSupplyDemand(this.playerNpc, serverLevel)
                 && !GatherStoneGoal.isStoneSupplyPhaseActive(this.playerNpc, serverLevel)
@@ -1905,7 +1921,7 @@ public class ExploreCaveOreGoal extends Goal {
         }
     }
 
-    private static List<BlockPos> createOreSearchOffsets(int searchRadius) {
+    private static List<BlockPos> orderedOreOffsets(int searchRadius) {
         List<BlockPos> offsets = new ArrayList<>();
         int radiusSqr = searchRadius * searchRadius;
         for (int dy = -Math.min(SEARCH_DOWN, searchRadius); dy <= Math.min(SEARCH_UP, searchRadius); dy++) {
@@ -1924,6 +1940,11 @@ public class ExploreCaveOreGoal extends Goal {
                 .thenComparingInt(BlockPos::getY)
                 .thenComparingInt(BlockPos::getX)
                 .thenComparingInt(BlockPos::getZ));
+        return offsets;
+    }
+
+    private static List<BlockPos> createOreSearchOffsets(int searchRadius) {
+        List<BlockPos> offsets = orderedOreOffsets(searchRadius);
         int sliceCount = Math.max(1,
                 (offsets.size() + MAX_ORE_SCAN_BLOCKS_PER_ATTEMPT - 1) / MAX_ORE_SCAN_BLOCKS_PER_ATTEMPT);
         List<BlockPos> distributed = new ArrayList<>(offsets.size());

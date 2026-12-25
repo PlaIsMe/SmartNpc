@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 from model_paths import MODEL_ROOT, model_id
 
+from validate_dataset import LANGUAGES
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -19,7 +21,7 @@ def main():
     parser.add_argument("--output", type=Path, help="Default: llm-model/work/<language>/<model-id>/v1")
     parser.add_argument("--base-dir", type=Path, help="Override the downloaded original model directory")
     parser.add_argument("--max-steps", type=int, default=-1, help="Use 5 for a disposable pipeline check")
-    parser.add_argument("--language", choices=("en_us", "vi_vn", "zh_cn"), default="en_us")
+    parser.add_argument("--language", choices=LANGUAGES, default="en_us")
     parser.add_argument("--data-dir", type=Path, help="Isolated prepared profile directory containing train.jsonl, validation.jsonl and preparation_receipt.json")
     args = parser.parse_args()
     key = model_id(args.config)

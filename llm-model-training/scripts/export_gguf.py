@@ -9,18 +9,20 @@ from pathlib import Path
 from model_paths import MODEL_ROOT
 from prepare_export_tokenizers import prepare
 
+from validate_dataset import LANGUAGES
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("llama_root", type=Path)
     parser.add_argument("merged_dir", type=Path)
     parser.add_argument("output_dir", type=Path, nargs="?", help="Default: llm-model/export/<language>/<model-id>")
-    parser.add_argument("--language", choices=("en_us", "vi_vn", "zh_cn"), help="Optional assertion; must match the trained run")
+    parser.add_argument("--language", choices=LANGUAGES, help="Optional assertion; must match the trained run")
     parser.add_argument("--version", default="v1")
     args = parser.parse_args()
     experiment = json.loads((args.merged_dir.parent / "experiment.json").read_text(encoding="utf-8"))
     language = experiment.get("language")
-    if language not in {"en_us", "vi_vn", "zh_cn"} or args.language and args.language != language:
+    if language not in LANGUAGES or args.language and args.language != language:
         raise ValueError("Export language must match the language recorded during training")
     model = re.sub(r"[^a-z0-9._-]+", "-", experiment["base_model"].split("/")[-1].lower())
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,24}", args.version):

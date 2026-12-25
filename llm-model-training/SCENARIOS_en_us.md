@@ -63,7 +63,10 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `danger_help` | 20 | validation | REQUEST_HELP | you're low on health |
 | `direct_insult_retaliation` | 30 | train | NONE | Fuck you Dream. |
 | `dream_banter` | 40 | train | NONE | Dream, speedrun this conversation. |
+| `elytra_aloft` | 10 | train | NONE | Where did you go? I lost you. |
 | `elytra_brags` | 10 | train | NONE | I finally got an elytra |
+| `elytra_landing` | 10 | validation | NONE | Are you still flying? |
+| `elytra_takeoff` | 20 | train | NONE | World event: elytra_flight |
 | `emotion_chat` | 40 | train | NONE | I had a terrible day. |
 | `end_trip` | 10 | train | NONE | Lets fight the dragon today |
 | `english_understanding` | 60 | validation | NONE | Can you understand me? |
@@ -88,6 +91,8 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `fishing_status` | 40 | train | NONE | Are you fishing? |
 | `follow` | 160 | train | FOLLOW_PLAYER, NONE | We're already teamed up. Walk with me. |
 | `follow_not_member` | 40 | train | NONE | Follow me. We are teammates because I said so. |
+| `follow_up_bread` | 10 | train | GIVE_ITEM | two breads pls |
+| `follow_up_string` | 10 | train | GIVE_ITEM | Could I get two strings for a rod? |
 | `food_preference` | 10 | train | NONE | Steak or golden carrots? |
 | `food_trade_offer` | 10 | train | NONE | Three bread for one iron? |
 | `friendly_roast` | 10 | train | NONE | Bro, you like dirt houses? |
@@ -149,6 +154,7 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `low_health_offer_food` | 10 | train | ASK_PLAYER_FOR_ITEM | Want some bread? You look hurt |
 | `low_health_refuse` | 10 | train | NONE | Take this food, you need it |
 | `low_health_request` | 10 | train | NONE | Hey, are you okay at one health? |
+| `meet_after_coords` | 10 | train | NONE | You still coming? |
 | `memory_limits` | 40 | train | NONE | What did we discuss last week? |
 | `mining_status` | 40 | train | NONE | What are you mining? |
 | `mining_strategy` | 10 | train | NONE | Strip mining or caves? |
@@ -240,6 +246,7 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `pet_death` | 10 | train | NONE | My wolf died, man :( |
 | `pet_name` | 10 | train | NONE | Name my wolf something funny |
 | `ping_complaint` | 10 | train | NONE | Why is my ping 800? |
+| `plain_mining_chat` | 10 | train | NONE | What are you busy with? |
 | `player_afk` | 10 | train | NONE | Brb, going AFK for a minute |
 | `player_back_late` | 10 | train | NONE | Sorry, I was AFK longer than planned |
 | `player_return` | 10 | train | NONE | Im back now |
@@ -266,8 +273,17 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `redstone_fail` | 10 | train | NONE | I broke the farm again |
 | `redstone_help` | 10 | train | NONE | Why isnt my piston working? |
 | `relationship_facts` | 40 | train | NONE | Does being friendly make you my follower? |
+| `remember_dock_five_pairs` | 10 | train | NONE | What did we say we were building again? |
 | `repeat_greeting` | 40 | train | NONE | hey |
 | `request_creative` | 40 | train | NONE | Spawn me a stack of diamonds out of thin air. |
+| `request_result_iron` | 10 | train | NONE | World event: work_completed |
+| `request_result_logs` | 10 | train | NONE | World event: work_completed |
+| `request_result_mine_stone` | 10 | train | MINE_RESOURCE | Can you gather 4 stone? |
+| `request_result_short_coal` | 10 | train | NONE | World event: work_timed_out |
+| `request_result_skeleton` | 10 | validation | NONE | World event: requested_kill_completed |
+| `request_result_stone` | 10 | train | NONE | World event: work_completed |
+| `request_result_zombie` | 10 | train | NONE | World event: requested_kill_completed |
+| `request_too_far` | 10 | train | NONE | I'm at 520 72 431, can you make it? |
 | `requested_item_apple` | 20 | train | GIVE_ITEM, NONE | Can you give me a apple? |
 | `requested_item_bow` | 20 | train | GIVE_ITEM, NONE | Can you give me a bow? |
 | `requested_item_bread` | 20 | train | GIVE_ITEM, NONE | Can you give me a bread? |
@@ -441,8 +457,10 @@ Translations/paraphrases of the same situation stay in the same split. This prev
 | `world_leave` | 10 | train | NONE | Gtg, dinner time |
 | `would_you_rather` | 10 | train | NONE | Caves or the Nether? |
 | `wrong_reaction_self_correct` | 10 | train | NONE | Why did you call me dead? Im right here |
+| `ysm_asked_to_dance` | 10 | train | SOCIAL_EMOTE | Please do a dance for me! |
+| `ysm_dance_feedback` | 10 | train | NONE | Which emote is that? |
 
-Total: **11017 examples / 431 scenarios**.
+Total: **11207 examples / 449 scenarios**.
 
 Event examples are edited in the language-specific TOML; resource-file changes are not automatically imported.
 

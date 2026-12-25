@@ -7,7 +7,7 @@ import tempfile
 
 from model_paths import MODEL_IDS, TRAINING_ROOT
 
-LANGUAGES = ("en_us", "zh_cn", "vi_vn")
+from validate_dataset import LANGUAGES
 REPOSITORY = "PlaIsMe/SmartNpc"
 
 

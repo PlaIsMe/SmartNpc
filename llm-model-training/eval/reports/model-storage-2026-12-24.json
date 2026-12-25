@@ -1,0 +1,36 @@
+{
+  "minecraft": "1.20.1",
+  "forge": "47.4.4",
+  "java": 17,
+  "setup": "Isolated Forge server with simulated player, enabled AI, revision 17 catalog and prior English model. A v1.1 GGUF was staged after checking legacy chat. Reload used the standard service startup path.",
+  "results": [
+    "PASS server player resolved",
+    "PASS level player resolved",
+    "PASS missing model allows legacy dialogue",
+    "PASS AI releases event to templates",
+    "PASS pack selection retained",
+    "PASS no automatic download",
+    "PASS legacy GGUF moved outside config",
+    "PASS conflicts preserve both files",
+    "PASS same-size prior English model preserved and absent from config",
+    "PASS existing archive preserved",
+    "PASS unrelated files and catalog preserved",
+    "PASS game-root storage path",
+    "PASS UI shows legacy with missing-model status",
+    "PASS remote player sees relative folder",
+    "PASS available for manual installation",
+    "OUTPUT <_Femme_> Okay, lead the way.",
+    "PASS received real legacy team template",
+    "PASS migrated selected model loads",
+    "PASS AI resumes after model returns and reload",
+    "PASS settings detect model at new location",
+    "PASS AI preference still enabled",
+    "PASS config remains in config folder",
+    "SUMMARY 21 passed 0 failed"
+  ],
+  "verified_backup_and_current_sha256": true,
+  "release_jar_sha256": {
+    "SmartNPC-fabric-1.20.1-1.0.10.jar": "8e07cfeaf1dea7b02900c3b3d55a7d8cd097aa1da1e100ae9b38c5e1fe40ed91",
+    "SmartNPC-forge-1.20.1-1.0.10.jar": "9efdaa878f0e6a62338352ee48f494b53a9c2bcbc620df717a21052f525b060e"
+  }
+}

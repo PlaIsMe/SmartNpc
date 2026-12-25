@@ -1,6 +1,6 @@
 """Sequential train/export runner for selected my_chats datasets and two Qwen models.
 
-Examples: retrain.py --all | --en_us | --en_us --en_us_unfiltered | --zh_cn | --vi_vn
+Examples: retrain.py --all | --en_us | --en_us --en_us_unfiltered | --zh_cn | --vi_vn | --ko_kr | --ja_jp
 --resume skips completed stages with identical inputs, not partial training checkpoints.
 """
 import argparse
@@ -14,8 +14,9 @@ import sys
 from pathlib import Path
 from model_paths import MODEL_ROOT, MODEL_IDS, REGISTRY_PATH, REPOSITORY_ROOT, TRAINING_ROOT, default_export_tools
 from release_workflow import artifact, filename, sha256, write_json
+from validate_dataset import LANGUAGES
 
-PROFILES = ("en_us", "en_us_unfiltered", "zh_cn", "vi_vn")
+PROFILES = ("en_us", "en_us_unfiltered", *(language for language in LANGUAGES if language != "en_us"))
 WORK = MODEL_ROOT / "work/retrain-qwen"
 RECEIPTS = MODEL_ROOT / "release-qwen"
 SCRIPTS = TRAINING_ROOT / "scripts"
@@ -122,7 +123,7 @@ def preflight(args):
     """Check the complete selection before preparing data or replacing managed work."""
     for path in (args.train_python, *{training_python(args, model) for model in args.models}, args.export_python, args.llama_root / "convert_hf_to_gguf.py"):
         if not path.is_file():
-            raise ValueError(f"Missing {path}; select your tools with --train-python / --peft-python / --export-python / --llama-root")
+            raise ValueError(f"Missing {path}; select your tools with --train-python / --export-python / --llama-root")
     if not any((args.llama_root / "build/bin" / n).is_file() for n in ("llama-quantize", "llama-quantize.exe", "Release/llama-quantize.exe")):
         raise ValueError("Missing llama-quantize in the selected tools")
     converter_files = [args.llama_root / "convert_hf_to_gguf.py", *list((args.llama_root / "conversion").rglob("*.py"))]
@@ -229,7 +230,7 @@ def execute(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--all", action="store_true", help="All four datasets: two Qwen models each, eight exports")
+    parser.add_argument("--all", action="store_true", help=f"All {len(PROFILES)} datasets and {len(MODEL_IDS)} default model families")
     for profile in PROFILES:
         parser.add_argument("--" + profile, action="store_true", help=f"Train my_chats_{profile}.toml")
     parser.add_argument("--models", nargs="+", choices=MODEL_IDS, default=list(MODEL_IDS), help="Optional subset of the two Qwen models")
@@ -245,7 +246,7 @@ def main():
         parser.error("--export-only requires --resume to preserve completed training")
     args.profiles = [p for p in PROFILES if args.all or getattr(args, p)]
     if not args.profiles:
-        parser.error("Choose --all or one or more dataset flags: --en_us --en_us_unfiltered --zh_cn --vi_vn")
+        parser.error("Choose --all or one or more dataset flags: " + " ".join("--" + profile for profile in PROFILES))
     args.models = list(dict.fromkeys(args.models))
     args.train_python = args.train_python.expanduser().absolute()
     args.export_python = args.export_python.expanduser().absolute()

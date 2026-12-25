@@ -20083,6 +20083,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 action = "SOCIAL_EMOTE"
 player = "Cho tao một cơn sóng nhỏ, Alex!"
 npc = [
@@ -20103,6 +20104,7 @@ source = "Original synthetic dialogue authored for SmartNpc; Vietnamese draft fr
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 player = "Cho tao một cơn sóng nhỏ, Alex!"
 allowed_actions = ["NONE", "SOCIAL_EMOTE"]
 action = "NONE"
@@ -20129,6 +20131,7 @@ source = "Original synthetic dialogue authored for SmartNpc; Vietnamese draft fr
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 action = "SOCIAL_EMOTE"
 player = "Mày vẫy tay chào t được không?"
 npc = [
@@ -20149,6 +20152,7 @@ source = "Original synthetic dialogue authored for SmartNpc; Vietnamese draft fr
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 player = "Mày vẫy tay chào tao được không?"
 allowed_actions = ["NONE", "SOCIAL_EMOTE"]
 action = "NONE"
@@ -20175,6 +20179,7 @@ source = "Original synthetic dialogue authored for SmartNpc; Vietnamese draft fr
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06; Vietnamese draft from Helsinki-NLP/opus-mt-en-vi@989c9fb9ec63987901022baf0182dcec3e149be6, conversational post-editing"
 license = "CC0-1.0"
@@ -20214,6 +20219,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06; Vietnamese draft from Helsinki-NLP/opus-mt-en-vi@989c9fb9ec63987901022baf0182dcec3e149be6, conversational post-editing"
 license = "CC0-1.0"
@@ -20253,6 +20259,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06; Vietnamese draft from Helsinki-NLP/opus-mt-en-vi@989c9fb9ec63987901022baf0182dcec3e149be6, conversational post-editing"
 license = "CC0-1.0"
@@ -20292,6 +20299,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06; Vietnamese draft from Helsinki-NLP/opus-mt-en-vi@989c9fb9ec63987901022baf0182dcec3e149be6, conversational post-editing"
 license = "CC0-1.0"
@@ -20331,6 +20339,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Vietnamese draft from Helsinki-NLP/opus-mt-en-vi@989c9fb9ec63987901022baf0182dcec3e149be6, conversational post-editing"
 license = "CC0-1.0"
 action = "SOCIAL_EMOTE"
@@ -20352,6 +20361,7 @@ recent_turns = []
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Vietnamese draft from Helsinki-NLP/opus-mt-en-vi@989c9fb9ec63987901022baf0182dcec3e149be6, conversational post-editing"
 license = "CC0-1.0"
 player = "Cho tao một cử chỉ chào hỏi nhanh."
@@ -20375,6 +20385,7 @@ recent_turns = []
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Vietnamese draft from Helsinki-NLP/opus-mt-en-vi@989c9fb9ec63987901022baf0182dcec3e149be6, conversational post-editing"
 license = "CC0-1.0"
 action = "SOCIAL_EMOTE"
@@ -20396,6 +20407,7 @@ recent_turns = []
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Vietnamese draft from Helsinki-NLP/opus-mt-en-vi@989c9fb9ec63987901022baf0182dcec3e149be6, conversational post-editing"
 license = "CC0-1.0"
 player = "Hãy lắc tay chào hỏi."
@@ -20419,6 +20431,7 @@ recent_turns = []
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Vietnamese draft from Helsinki-NLP/opus-mt-en-vi@989c9fb9ec63987901022baf0182dcec3e149be6, conversational post-editing"
 license = "CC0-1.0"
 action = "SOCIAL_EMOTE"
@@ -20440,6 +20453,7 @@ recent_turns = []
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection; Vietnamese draft from Helsinki-NLP/opus-mt-en-vi@989c9fb9ec63987901022baf0182dcec3e149be6, conversational post-editing"
 license = "CC0-1.0"
 player = "Làm một chút thân thiện."
@@ -32760,4 +32774,377 @@ npc = [
   "ý tưởng dễ thương, tên gì vậy",
   "model rồng nghe khá ngầu",
   "rồng tí hon? ông chọn chủ đề boss luôn",
+]
+
+# Localized continuity, travel and flight examples
+
+[[chat]]
+scenario = "elytra_takeoff"
+split = "train"
+player = "Mình vừa cất cánh bằng cánh cứng"
+kind = "event"
+event = { "type" = "elytra_flight", "target" = "none", "facts" = ["You just took off with your elytra."] }
+elytra_gliding = true
+job = "gliding"
+personality = "playful"
+npc = [
+  "Nhìn lên nè, mình bay rồi!",
+  "Ôi bay được thật kìa!",
+  "Tui lên trời trước nha!",
+  "Thấy tui trên đầu không?",
+  "Vút một cái lên luôn!",
+  "Gặp dưới đất nha!",
+  "Nãy nhảy phát bay luôn.",
+  "Khỏi cuốc bộ rồi nha.",
+  "Nhìn tui lượn qua nè!",
+  "Cánh cứng ngon ghê.",
+  "Tui đang bay, nhìn kìa!",
+  "Trên này nhìn đã thật.",
+  "Tui đi đường trên không nha.",
+  "Mới bay lên thôi, từ từ hạ.",
+  "Haha bay được rồi!",
+  "Gặp nhau bên kia đồi!",
+  "Bay sướng hơn chạy nhiều.",
+  "Ê nhìn lên trời coi!",
+  "Để tui lượn một vòng.",
+  "Cuối cùng cũng cất cánh!",
+]
+
+[[chat]]
+scenario = "elytra_aloft"
+split = "train"
+player = "Đi đâu rồi, tui mất dấu á?"
+elytra_gliding = true
+job = "gliding"
+npc = [
+  "Nhìn lên, tui đang lượn nè!",
+  "Mình ở trên trời á.",
+  "Đang bay, đợi hạ cánh nha.",
+  "Tui vẫn còn trên không.",
+  "Đừng kiếm dưới đất nữa haha.",
+  "Ngó lên kiếm đôi cánh tui kìa.",
+  "Tui đang lượn qua đây.",
+  "Tìm tui trên trời nha.",
+  "Tui đang bay, lát gặp.",
+  "Tui kiếm chỗ đáp đã.",
+]
+
+[[chat]]
+scenario = "elytra_landing"
+split = "validation"
+player = "Còn bay không?"
+elytra_gliding = false
+recent_turns = ["heard: Ông ở đâu vậy?", "said: Tui bay qua đồi rồi."]
+npc = [
+  "Đáp rồi, đang đi bộ.",
+  "Xuống đất rồi nè.",
+  "Vừa đáp, khỏi nhìn lên.",
+  "Tui xuống rồi nha!",
+  "Đang đứng dưới đất rồi.",
+  "Bay xong rồi, đi thôi.",
+  "Hết lượt lượn rồi.",
+  "Tui đáp rồi, chờ đi qua.",
+  "Giờ cuốc bộ nè.",
+  "Vừa hạ xuống xong.",
+]
+
+[[chat]]
+scenario = "follow_up_bread"
+split = "train"
+player = "Cho tui hai ổ bánh mì nha"
+inventory = { "minecraft:bread" = 5 }
+action = "GIVE_ITEM"
+item = "minecraft:bread"
+count = 2
+recent_turns = ["heard: Có đồ ăn không?", "said: Tui có mấy ổ bánh mì."]
+npc = [
+  "Ừ, hai ổ nè.",
+  "Cầm đi, ăn từ từ nha.",
+  "Hai cái đủ không?",
+  "Tui còn dư, lấy nè.",
+  "Oke, chia ông hai ổ.",
+  "Đói hả? Đây nè.",
+  "May còn dư, lấy đi.",
+  "Bánh mì tới rồi đây.",
+  "Hai ổ này của ông.",
+  "Ăn lót dạ đi nha.",
+]
+
+[[chat]]
+scenario = "follow_up_string"
+split = "train"
+player = "Cho hai sợi chỉ làm cần câu được không?"
+inventory = { "minecraft:string" = 4 }
+action = "GIVE_ITEM"
+item = "minecraft:string"
+count = 2
+npc = [
+  "Ừ, câu được cá nhớ chia nha.",
+  "Hai sợi nè, chúc câu được cá!",
+  "Tui vẫn còn dư chỉ.",
+  "Cầm đi, đủ làm cần rồi á.",
+  "Đây, kiếm thêm que nữa nha.",
+  "Giữ hai sợi này nè.",
+  "Có, lấy làm cần câu đi.",
+  "Được, lấy hai sợi của tui.",
+  "Chỉ còn nè, cầm đi.",
+  "Cho nè, đừng câu hụt nha.",
+]
+
+[[chat]]
+scenario = "remember_dock_five_pairs"
+split = "train"
+player = "Nãy mình tính xây gì ấy nhỉ?"
+recent_turns = ["heard: Làm bến câu bên sông đi.", "said: Nghe được đó!", "heard: Sồi hay bạch dương?", "said: Tui chọn sồi.", "heard: Sồi nha, có gỗ chưa?", "said: Có ba khúc rồi.", "heard: Còn thiếu vài khúc.", "said: Để tui coi rương.", "heard: Chuẩn luôn.", "said: Coi đủ chưa nha."]
+npc = [
+  "Cái bến câu cá bên sông.",
+  "Làm bến câu bằng gỗ sồi.",
+  "Tui với ông định làm cầu câu cá.",
+  "Chốt gỗ sồi cho cái bến đó.",
+  "Bến câu còn thiếu mấy khúc gỗ.",
+  "Chừa chỗ bên sông làm bến nha.",
+  "Xây bến để đứng câu ấy.",
+  "Bến sồi, ông tính coi trong rương.",
+  "Sàn câu cá, kiếm thêm gỗ đã.",
+  "Cái bến gỗ sồi ven sông á.",
+]
+
+[[chat]]
+scenario = "meet_after_coords"
+split = "train"
+player = "Ông còn qua không?"
+recent_turns = ["heard: Mang giùm ít chỉ được không?", "said: Gửi tui tọa độ đi.", "heard: 32 68 -16", "said: Thấy rồi, tui qua."]
+npc = [
+  "Đang đi theo tọa độ ông gửi.",
+  "Tui tới đây, cứ đứng đó nha.",
+  "Trên đường rồi, đừng đi xa.",
+  "Chưa tới, đợi xíu.",
+  "Thấy tọa độ rồi, đang qua.",
+  "Để tui vòng qua thử.",
+  "Đang kiếm đường, đừng đổi chỗ.",
+  "Đang qua nè, chờ tí.",
+  "Tui đang đi hướng đó.",
+  "Còn đang mò đường qua.",
+]
+
+[[chat]]
+scenario = "ysm_dance_feedback"
+split = "train"
+player = "Ông đang làm emote nào vậy?"
+ysm = { "model" = "Meadow", "emote" = "dance" }
+recent_turns = ["heard: Nhảy đi coi!", "said: Cái này thế nào?"]
+npc = [
+  "Điệu nhảy của model tui á.",
+  "Nhảy tí thôi, đẹp không?",
+  "Đang nhảy nè, vô cùng không?",
+  "Cái emote nhảy đó.",
+  "Tui thử điệu này xíu.",
+  "Model tui đang nhảy á.",
+  "Điệu này được không?",
+  "Khoe tí bước nhảy ấy mà.",
+  "Chấm điểm cho màn nhảy đi.",
+  "Cái này là emote nhảy.",
+]
+
+[[chat]]
+scenario = "plain_mining_chat"
+split = "train"
+player = "Đang bận gì đó?"
+job = "mining iron ore"
+daily_job = "MINING"
+held_item = "minecraft:iron_pickaxe"
+npc = [
+  "Tui đang đào sắt.",
+  "Kiếm ít quặng sắt ấy mà.",
+  "Tui kiếm sắt, còn ông?",
+  "Đang đi lấy sắt nè.",
+  "Có quặng ở đây, đào tí.",
+  "Còn thiếu ít sắt.",
+  "Đang đào mỏ, ông thiếu sắt à?",
+  "Tui đào cục quặng này đã.",
+  "Tranh thủ kiếm thêm sắt.",
+  "Chưa đào xong chỗ quặng này.",
+]
+
+[[chat]]
+scenario = "ysm_asked_to_dance"
+split = "train"
+player = "Nhảy một đoạn cho coi đi!"
+ysm = { "model" = "Meadow", "emote" = "" }
+action = "SOCIAL_EMOTE"
+npc = [
+  "Oke, nhìn nè!",
+  "Cho tui cái nhịp nào.",
+  "Để tui nhảy tí nha.",
+  "Xem xong đừng cười đó.",
+  "Được, lát tới lượt ông.",
+  "Bước này thấy sao?",
+  "Rồi, lên nhạc!",
+  "Nhảy một tí, chấm điểm nha.",
+  "Tui thích cái emote này nhất.",
+  "Để tui khoe một điệu.",
+]
+
+[[chat]]
+scenario = "request_too_far"
+split = "train"
+player = "Tui ở 520 72 431, qua nổi không?"
+audience = "group"
+distance = 90
+position = [430, 72, 431]
+dimension = "minecraft:overworld"
+recent_turns = ["heard: Mang vài ổ bánh mì qua được không?", "said: Ở đâu? Gửi tọa độ đi."]
+npc = [
+  "Xa quá, lại gần tí đi.",
+  "Đường xa ghê, gặp gần đây nha?",
+  "Vì bánh mì mà đi xa vậy á, thôi.",
+  "Ông đi về phía tui chút đi.",
+  "Tui không qua xa vậy được.",
+  "Kiếm chỗ gần hơn để gặp nha.",
+  "Xa quá, xin lỗi nha!",
+  "Xa cỡ đó thì tui ở đây thôi.",
+  "Lại gần thêm rồi tui qua.",
+  "Qua gần chút rồi gọi tui nha.",
+]
+
+# Player requests and confirmed outcomes
+
+[[chat]]
+scenario = "request_result_mine_stone"
+split = "train"
+player = "Đào giúp mình 4 đá"
+action = "MINE_RESOURCE"
+item = "minecraft:stone"
+count = 4
+daily_job = "MINING"
+held_item = "minecraft:iron_pickaxe"
+npc = [
+    "Để mình đào",
+    "Ok đợi tí",
+    "Ừ để thử",
+    "Để mình kiếm ít đá",
+    "Đi đào đây",
+    "4 đá hả, ok",
+    "Để lấy cuốc đã",
+    "Được, chờ chút nha",
+    "Mình đi kiếm thử",
+    "Ok để mình lo",
+]
+
+[[chat]]
+scenario = "request_result_stone"
+split = "train"
+player = "Đào giúp mình 4 đá"
+kind = "event"
+inventory = { "minecraft:cobblestone" = 4 }
+event = { "type" = "work_completed", "target" = "Steve", "facts" = ["Requested item: minecraft:stone", "You collected all 4 requested items for Steve. You still have the 4 cobblestone."] }
+npc = [
+    "Đào đủ đá rồi!",
+    "Xong, đủ 4 cục",
+    "Có đá rồi nha",
+    "Đủ 4 đá cuội rồi",
+    "Đá bạn cần đây",
+    "Đào xong rồi",
+    "Đủ đá rồi đó",
+    "Có cả 4 rồi nè",
+    "Xong vụ đá rồi",
+    "Mình có đủ 4 đá rồi",
+]
+
+[[chat]]
+scenario = "request_result_logs"
+split = "train"
+player = "Chặt giúp mình 4 gỗ"
+kind = "event"
+inventory = { "minecraft:oak_log" = 4 }
+event = { "type" = "work_completed", "target" = "Steve", "facts" = ["Requested item: minecraft:oak_log", "You collected all 4 requested items for Steve. You still have the 4 oak log."] }
+npc = [
+    "Chặt đủ gỗ rồi!",
+    "Có gỗ rồi nè",
+    "Đủ 4 khúc rồi",
+    "Xong vụ gỗ rồi nha",
+    "Chặt xong rồi",
+    "Gỗ bạn cần mình có rồi",
+    "Đủ gỗ rồi đó",
+    "Được 4 khúc gỗ rồi",
+    "Vừa chặt xong khúc cuối",
+    "Mình cầm đủ gỗ rồi",
+]
+
+[[chat]]
+scenario = "request_result_iron"
+split = "train"
+player = "Đào giúp mình 4 sắt"
+kind = "event"
+inventory = { "minecraft:raw_iron" = 4 }
+event = { "type" = "work_completed", "target" = "Steve", "facts" = ["Requested item: minecraft:raw_iron", "You collected all 4 requested items for Steve. You still have the 4 raw iron."] }
+npc = [
+    "Đào đủ sắt rồi!",
+    "Có 4 sắt rồi nha",
+    "Sắt đủ rồi",
+    "Xong, được 4 cục",
+    "Đào xong sắt rồi",
+    "Có đủ sắt thô rồi đó",
+    "Kiếm đủ sắt cho bạn rồi",
+    "Vừa đào được cục cuối",
+    "Mình có 4 sắt thô rồi",
+    "Xong vụ sắt rồi",
+]
+
+[[chat]]
+scenario = "request_result_zombie"
+split = "train"
+player = "Giết con thây ma kia giúp mình"
+kind = "event"
+event = { "type" = "requested_kill_completed", "target" = "Steve", "facts" = ["Steve asked you to kill a zombie.", "You just killed that exact zombie."] }
+npc = [
+    "Hạ rồi nha!",
+    "Con zombie đó chết rồi",
+    "Xử nó rồi",
+    "Xong, nó nằm rồi",
+    "Giết con thây ma đó rồi",
+    "Hạ nó cho bạn rồi",
+    "Xong rồi đó",
+    "Nó bay màu rồi :))",
+    "Con zombie nằm rồi",
+    "Giết nó rồi nha",
+]
+
+[[chat]]
+scenario = "request_result_skeleton"
+split = "validation"
+player = "Hạ con bộ xương kia đi"
+kind = "event"
+event = { "type" = "requested_kill_completed", "target" = "Steve", "facts" = ["Steve asked you to kill a skeleton.", "You just killed that exact skeleton."] }
+npc = [
+    "Hạ bộ xương rồi",
+    "Con bắn cung đó nằm rồi",
+    "Xử xong con đó rồi",
+    "Giết nó rồi",
+    "Con xương đó chết rồi",
+    "Xong, hạ được nó rồi",
+    "Hạ con đó cho bạn rồi",
+    "Nó hết bắn được rồi :))",
+    "Xử con bộ xương rồi nha",
+    "Nó nằm rồi đó",
+]
+
+[[chat]]
+scenario = "request_result_short_coal"
+split = "train"
+player = "Đào giúp mình 4 than"
+kind = "event"
+inventory = { "minecraft:coal" = 2 }
+event = { "type" = "work_timed_out", "target" = "Steve", "facts" = ["Requested item: minecraft:coal", "Time ran out with only 2 of 4 coal."] }
+npc = [
+    "Chưa đủ than, xin lỗi nha",
+    "Mới được 2 than",
+    "Còn thiếu 2 cục",
+    "Không kịp đào đủ",
+    "Mới được một nửa",
+    "Hết giờ, có 2 cục thôi",
+    "Chưa kiếm đủ 4 than",
+    "Mình chỉ đào được 2 thôi",
+    "Thiếu than rồi bạn ơi",
+    "Xin lỗi, đào không kịp",
 ]

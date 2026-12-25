@@ -21,7 +21,6 @@ import java.util.concurrent.CompletableFuture;
 /** One explicit install worker verifies GGUF downloads; the native library is bundled in the mod. */
 public final class AiModelDownloader implements AutoCloseable {
     private static final Set<String> HOSTS = Set.of("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com", "huggingface.co", "cdn-lfs.huggingface.co", "cdn-lfs.hf.co", "cdn-lfs-us-1.hf.co", "cas-bridge.xethub.hf.co", "us.aws.cdn.hf.co", "eu.aws.cdn.hf.co");
-    private final Path directory;
     private Thread worker;
     private volatile boolean cancelled;
     private volatile HttpURLConnection connection;
@@ -32,8 +31,6 @@ public final class AiModelDownloader implements AutoCloseable {
     public record Progress(String phase, long received, long total, long secondsRemaining) {}
     private CompletableFuture<Void> termination = CompletableFuture.completedFuture(null);
     public record Installation(Path model, Path executable) {}
-
-    public AiModelDownloader(Path directory) { this.directory = directory; }
 
     public synchronized CompletableFuture<Path> download(AiModelManifest.Model model, boolean confirmed) {
         return install(model, null, confirmed).thenApply(Installation::model);
@@ -53,9 +50,10 @@ public final class AiModelDownloader implements AutoCloseable {
             try {
                 checkCancelled();
                 beginPhase("model_verify", model.downloadBytes());
-                Path target = AiModelManifest.modelPath(directory, model.file());
-                if (Files.exists(target)) verify(target, model.downloadBytes(), model.sha256());
-                else target = downloadVerified(model);
+                Path target = AiModelStorage.file(model.file());
+                boolean replace = AiModelStorage.previousDownload(target, model, false);
+                if (!replace && Files.exists(target)) verify(target, model.downloadBytes(), model.sha256());
+                else target = downloadVerified(model, replace);
                 beginPhase("complete", 0);
                 result.complete(new Installation(target, null));
             }
@@ -93,9 +91,9 @@ public final class AiModelDownloader implements AutoCloseable {
     }
     @Override public void close() { cancel(); }
 
-    private Path downloadVerified(AiModelManifest.Model model) throws Exception {
-        Path target = AiModelManifest.modelPath(directory, model.file());
-        if (Files.exists(target)) throw new IOException("Model file already exists; unload and delete it explicitly before installing a replacement");
+    private Path downloadVerified(AiModelManifest.Model model, boolean replace) throws Exception {
+        Path target = AiModelStorage.file(model.file());
+        if (!replace && Files.exists(target)) throw new IOException("Model file already exists; unload and delete it explicitly before installing a replacement");
         Path partial = Files.createTempFile(target.getParent(), "download-", ".part");
         try {
             fetch(model.url(), model.downloadBytes(), model.sha256(), partial);
@@ -103,9 +101,16 @@ public final class AiModelDownloader implements AutoCloseable {
                 if (!new String(source.readNBytes(4), StandardCharsets.US_ASCII).equals("GGUF")) throw new IOException("Downloaded asset is not GGUF");
             }
             checkCancelled();
-            AiModelManifest.modelPath(directory, model.file());
-            if (Files.exists(target)) throw new IOException("Model destination appeared during download");
-            Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE);
+            // Leave the previous weights intact until the replacement passes the size, digest
+            // and GGUF checks. Recheck the destination in case it changed during the transfer.
+            target = AiModelStorage.file(model.file());
+            if (replace) {
+                if (!AiModelStorage.previousDownload(target, model, false)) throw new IOException("Installed model changed during download");
+                checkCancelled();
+                Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } else {
+                Files.move(partial, target);
+            }
             return target;
         } finally {
             Files.deleteIfExists(partial);

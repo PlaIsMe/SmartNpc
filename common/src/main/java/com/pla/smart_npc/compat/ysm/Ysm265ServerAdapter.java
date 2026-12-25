@@ -23,5 +23,5 @@ public final class Ysm265ServerAdapter {
     @ExpectPlatform
     public static ModelChoice chooseNamedServerModelOrDefault(String filename) { throw new AssertionError(); }
     @ExpectPlatform
-    public static String chooseServerEmote(String modelId, RandomSource random) { throw new AssertionError(); }
+    public static String chooseServerEmote(String modelId, RandomSource random, boolean preferDance) { throw new AssertionError(); }
 }

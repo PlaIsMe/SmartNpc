@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ACTIONS = {"NONE", "FOLLOW_PLAYER", "STOP_CURRENT_GOAL", "RESUME_PREVIOUS_GOAL", "GATHER_ITEM", "MINE_RESOURCE", "GIVE_ITEM", "ASK_PLAYER_FOR_ITEM", "APPROACH_ENTITY", "SOCIAL_LOOK_AT", "REQUEST_HELP", "SOCIAL_EMOTE", "TROLL_SWING"}
 TEAM_ACTIONS = {"ACCEPT_TEAM_INVITE", "DECLINE_TEAM_INVITE"}
 ACTIONS |= TEAM_ACTIONS
-LANGUAGES = {"en_us": "English", "vi_vn": "Vietnamese", "zh_cn": "Chinese"}
+LANGUAGES = {"en_us": "English", "zh_cn": "Chinese", "vi_vn": "Vietnamese", "ko_kr": "Korean", "ja_jp": "Japanese"}
 
 
 def gift_matches(query, item):
@@ -22,8 +22,8 @@ def rows(path):
 
 
 def validate_history(history):
-    if not isinstance(history, list) or len(history) not in {0, 2, 4}:
-        raise ValueError("recent_turns must contain zero, one or two heard/said pairs")
+    if not isinstance(history, list) or len(history) > 10 or len(history) % 2:
+        raise ValueError("recent_turns must contain up to five complete heard/said pairs")
     for index, turn in enumerate(history):
         prefix, limit = ("heard: ", 160) if index % 2 == 0 else ("said: ", 180)
         if not isinstance(turn, str) or not turn.startswith(prefix) or not turn[len(prefix):].strip() or len(turn[len(prefix):]) > limit:
@@ -79,6 +79,8 @@ def validate(row):
         assert context["npc"]["cautious"] == ("CAUTIOUS" in interests)
         assert context["npc"]["daily_job"] == "unknown" or context["npc"]["daily_job"] in interests
     validate_history(context.get("recent_turns", []))
+    if "elytra_gliding" in context["npc"]:
+        assert type(context["npc"]["elytra_gliding"]) is bool
     reply = json.loads(messages[2]["content"])
     assert set(reply) == {"say", "emotion", "action"}
     assert isinstance(reply["say"], str)
@@ -109,7 +111,7 @@ def validate(row):
         assert any(gift_matches(action["item"], item) and count >= max(1, action["count"]) for item, count in context["npc"]["inventory"].items())
         assert context["speaker"]["distance"] <= 4
     if action["type"] == "MINE_RESOURCE":
-        assert action["item"] in {"minecraft:coal", "minecraft:raw_iron", "minecraft:raw_gold", "minecraft:raw_copper"}
+        assert action["item"] in {"minecraft:coal", "minecraft:raw_iron", "minecraft:raw_gold", "minecraft:raw_copper", "minecraft:stone", "minecraft:cobblestone"}
         assert action["count"] <= 32
     if action["type"] == "GATHER_ITEM":
         assert action["count"] <= 32

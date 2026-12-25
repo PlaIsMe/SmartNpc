@@ -1,19 +1,19 @@
 {
   "language": "en_us",
   "source": "data/my_chats_en_us.toml",
-  "source_sha256": "ce7dcaccf2533b445b6d387860a2ac888b314e8e7d01bfff10e3d755a3e50e3a",
+  "source_sha256": "17d73850132b4f0af820b22bce6371e0c3ec16b1ff848347cb1047be51814a94",
   "system_prompt_sha256": "838816728e8437d97572487703098d1bf7d450cfe4646008fb006c22dfe5c33d",
   "counts": {
-    "train": 9849,
-    "validation": 1160,
+    "train": 10019,
+    "validation": 1180,
     "test": 8
   },
   "sha256": {
-    "data/train_en_us.jsonl": "2950019df82c9935c9440b51dbd039ac678c305061c52188c3d0574de660a8c2",
-    "data/validation_en_us.jsonl": "75d2165692854a9b268666ab7046289ccfb07a7265858e6eff693837e80f192e",
-    "data/test_en_us.jsonl": "00023ada762255d9e18dc8bf8938fe4cdeb51262848d903f4f264debf7ba0f5d",
-    "scripts/event_prompt.py": "2edd2eaa2b470299bd6472798b32ed68162ba3ed3dfbbbce978fc3127a71e10b",
-    "../common/src/main/java/com/pla/smart_npc/ai/AiEventPrompts.java": "b68e1169b4bfe2240904c53ab5dda1ddabe4309fe9c7778c8e3120304d507260"
+    "data/train_en_us.jsonl": "77cd3e7d18dbca7ab90b64e6d991ef79e9082a3883dcf3926ba68e10d6b3038f",
+    "data/validation_en_us.jsonl": "511d41199cafe1a7eae055244e1c7f7553e5f933240e8b4c1f48971c1f5fd74e",
+    "data/test_en_us.jsonl": "cad687de2a343d428832a0de64c56130104af719d6e82f529a9f25f35eee9ca0",
+    "scripts/event_prompt.py": "58d474d0131c28899a73e82670e0ffd4fa0cfa4fbcf1564cf1d839a956d73f63",
+    "../common/src/main/java/com/pla/smart_npc/ai/AiEventPrompts.java": "9d2ecf2178e8617a300300c3236ba268dfaef1594d18ea87a91dcd61edcad0e5"
   },
   "model_training_performed_by_preparation": false
 }

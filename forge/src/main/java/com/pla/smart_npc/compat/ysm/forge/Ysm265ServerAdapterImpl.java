@@ -12,5 +12,5 @@ public final class Ysm265ServerAdapterImpl {
     public static boolean hasServerModel(String modelId, String texture) { return ForgeYsm265ServerAdapter.hasServerModel(modelId, texture); }
     public static ModelChoice recoverServerModel(String modelId, String texture, RandomSource random) { return ForgeYsm265ServerAdapter.recoverServerModel(modelId, texture, random); }
     public static ModelChoice chooseNamedServerModelOrDefault(String filename) { return ForgeYsm265ServerAdapter.chooseNamedServerModelOrDefault(filename); }
-    public static String chooseServerEmote(String modelId, RandomSource random) { return ForgeYsm265ServerAdapter.chooseServerEmote(modelId, random); }
+    public static String chooseServerEmote(String modelId, RandomSource random, boolean preferDance) { return ForgeYsm265ServerAdapter.chooseServerEmote(modelId, random, preferDance); }
 }

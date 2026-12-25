@@ -1,0 +1,19 @@
+{
+  "language": "ko_kr",
+  "source": "data/my_chats_ko_kr.toml",
+  "source_sha256": "2ce2f49689270b7db4647c1378bc54792688769366ad1aa66e9b96a143ab462d",
+  "system_prompt_sha256": "838816728e8437d97572487703098d1bf7d450cfe4646008fb006c22dfe5c33d",
+  "counts": {
+    "train": 540,
+    "validation": 110,
+    "test": 8
+  },
+  "sha256": {
+    "data/train_ko_kr.jsonl": "b59b33f4aabb3b4d3f68f9c376407ed6488f24597df956ec7a182b967ea4618c",
+    "data/validation_ko_kr.jsonl": "5f6c16973b030d065ed6dfc33ffa128b67e6743c10da4cfc68c01d39216c8eb5",
+    "data/test_ko_kr.jsonl": "99ec1036f6e316d4fc5e69b3095ed58ac732b801010efef61ba368064cc18390",
+    "scripts/event_prompt.py": "58d474d0131c28899a73e82670e0ffd4fa0cfa4fbcf1564cf1d839a956d73f63",
+    "../common/src/main/java/com/pla/smart_npc/ai/AiEventPrompts.java": "9d2ecf2178e8617a300300c3236ba268dfaef1594d18ea87a91dcd61edcad0e5"
+  },
+  "model_training_performed_by_preparation": false
+}

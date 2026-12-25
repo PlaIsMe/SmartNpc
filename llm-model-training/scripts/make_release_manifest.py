@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 from model_paths import MODEL_IDS, model_metadata
 
+from validate_dataset import LANGUAGES
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -14,7 +16,7 @@ def main():
     parser.add_argument("--url", required=True, help="Immutable https://github.com/OWNER/REPO/releases/download/TAG/FILE.gguf")
     parser.add_argument("--engine", required=True, help="llama.cpp build actually used to test this file")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--language", choices=("en_us", "vi_vn", "zh_cn"), default="en_us")
+    parser.add_argument("--language", choices=LANGUAGES, default="en_us")
     parser.add_argument("--family", choices=MODEL_IDS, required=True, help="Which Qwen model tier this release belongs to")
     args = parser.parse_args()
     if not args.gguf.name.startswith(args.language + "_"):

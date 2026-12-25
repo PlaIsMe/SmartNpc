@@ -1,0 +1,285 @@
+{
+  "minecraft": "1.20.1",
+  "forge": "47.4.4",
+  "java": 17,
+  "result": "SUMMARY 69 passed 0 failed",
+  "setup": [
+    "PASS server player resolved",
+    "PASS level player resolved"
+  ],
+  "conditions": [
+    "Dedicated Forge server, simulated operator, mining NPC, 600 tick NPC speech cooldown, ambient reactions off, acceptance chance 1.",
+    "First 16 requests use controlled lethal damage or staged inventory gains. The next zombie is killed by the player.",
+    "The final five use autonomous gathering or combat, then an accelerated work timeout. The locale setting selects direct text. No model was retrained."
+  ],
+  "artifacts": {
+    "SmartNPC-fabric-1.20.1-1.0.9.jar": "b6689c360791ca40a3e6a833b9676253539199899a11f23f3021d4ff571d7fe0",
+    "SmartNPC-forge-1.20.1-1.0.9.jar": "e1d0ba9ae90b87aa51ccc42d7648f09a989bd0d416c12d005198dc4f311648b7"
+  },
+  "requests": [
+    {
+      "player": "_Femme_ kill that zombie",
+      "replies": [
+        "<_Femme_> I'm going in!",
+        "<_Femme_> Got that one for you."
+      ],
+      "checks": [
+        "accepted exact target 0",
+        "unrelated kill silent 0",
+        "one kill reply 0",
+        "repeated callback silent 0"
+      ]
+    },
+    {
+      "player": "_Femme_ gather 2 stone",
+      "replies": [
+        "<_Femme_> I'll look for 2 stone.",
+        "<_Femme_> Done!"
+      ],
+      "checks": [
+        "new items required 1",
+        "stone routing 1",
+        "partial progress silent 1",
+        "work reply 1"
+      ]
+    },
+    {
+      "player": "_Femme_ collect 2 iron",
+      "replies": [
+        "<_Femme_> I'll look for 2 raw iron.",
+        "<_Femme_> Done!"
+      ],
+      "checks": [
+        "new items required 2",
+        "partial progress silent 2",
+        "work reply 2"
+      ]
+    },
+    {
+      "player": "_Femme_ gather 2 logs",
+      "replies": [
+        "<_Femme_> I'll look for 2 oak logs.",
+        "<_Femme_> Got enough now."
+      ],
+      "checks": [
+        "new items required 3",
+        "partial progress silent 3",
+        "work reply 3"
+      ]
+    },
+    {
+      "player": "_Femme_ 帮我杀了僵尸",
+      "replies": [
+        "<_Femme_> 我上了！",
+        "<_Femme_> 打掉了。"
+      ],
+      "checks": [
+        "accepted exact target 4",
+        "unrelated kill silent 4",
+        "one kill reply 4",
+        "repeated callback silent 4"
+      ]
+    },
+    {
+      "player": "_Femme_ 帮我挖2块石头",
+      "replies": [
+        "<_Femme_> 我去找找。",
+        "<_Femme_> 你要的都拿到了。"
+      ],
+      "checks": [
+        "new items required 5",
+        "stone routing 5",
+        "partial progress silent 5",
+        "work reply 5"
+      ]
+    },
+    {
+      "player": "_Femme_ 挖2块铁",
+      "replies": [
+        "<_Femme_> 我去找找。",
+        "<_Femme_> 搞定！"
+      ],
+      "checks": [
+        "new items required 6",
+        "partial progress silent 6",
+        "work reply 6"
+      ]
+    },
+    {
+      "player": "_Femme_ 砍2根原木",
+      "replies": [
+        "<_Femme_> 我去找找。",
+        "<_Femme_> 搞定！"
+      ],
+      "checks": [
+        "new items required 7",
+        "partial progress silent 7",
+        "work reply 7"
+      ]
+    },
+    {
+      "player": "_Femme_ giết thây ma",
+      "replies": [
+        "<_Femme_> Tui vào đây!",
+        "<_Femme_> Giết nó rồi."
+      ],
+      "checks": [
+        "accepted exact target 8",
+        "unrelated kill silent 8",
+        "one kill reply 8",
+        "repeated callback silent 8"
+      ]
+    },
+    {
+      "player": "_Femme_ đào 2 đá",
+      "replies": [
+        "<_Femme_> Để mình tìm thử.",
+        "<_Femme_> Kiếm đủ cho bạn rồi."
+      ],
+      "checks": [
+        "new items required 9",
+        "stone routing 9",
+        "partial progress silent 9",
+        "work reply 9"
+      ]
+    },
+    {
+      "player": "_Femme_ đào 2 sắt",
+      "replies": [
+        "<_Femme_> Để mình tìm thử.",
+        "<_Femme_> Đào đủ sắt rồi!"
+      ],
+      "checks": [
+        "new items required 10",
+        "partial progress silent 10",
+        "work reply 10"
+      ]
+    },
+    {
+      "player": "_Femme_ chặt 2 gỗ",
+      "replies": [
+        "<_Femme_> Để mình tìm thử.",
+        "<_Femme_> Xong rồi!"
+      ],
+      "checks": [
+        "new items required 11",
+        "partial progress silent 11",
+        "work reply 11"
+      ]
+    },
+    {
+      "player": "_Femme_ 좀비 잡아줘",
+      "replies": [
+        "<_Femme_> 내가 간다!",
+        "<_Femme_> 부탁한 몹 잡았어."
+      ],
+      "checks": [
+        "accepted exact target 12",
+        "unrelated kill silent 12",
+        "one kill reply 12",
+        "repeated callback silent 12"
+      ]
+    },
+    {
+      "player": "_Femme_ 돌 2개 캐줘",
+      "replies": [
+        "<_Femme_> 근처에 있나 찾아볼게.",
+        "<_Femme_> 돌 다 캤어."
+      ],
+      "checks": [
+        "new items required 13",
+        "stone routing 13",
+        "partial progress silent 13",
+        "work reply 13"
+      ]
+    },
+    {
+      "player": "_Femme_ 철 2개 캐줘",
+      "replies": [
+        "<_Femme_> 근처에 있나 찾아볼게.",
+        "<_Femme_> 철 다 캤어!"
+      ],
+      "checks": [
+        "new items required 14",
+        "partial progress silent 14",
+        "work reply 14"
+      ]
+    },
+    {
+      "player": "_Femme_ 원목 2개 모아줘",
+      "replies": [
+        "<_Femme_> 근처에 있나 찾아볼게.",
+        "<_Femme_> 다 모았음!"
+      ],
+      "checks": [
+        "new items required 15",
+        "partial progress silent 15",
+        "work reply 15"
+      ]
+    },
+    {
+      "player": "_Femme_ kill that zombie",
+      "replies": [
+        "<_Femme_> I'm going in!"
+      ],
+      "checks": [
+        "accepted before other killer",
+        "other killer silent"
+      ]
+    },
+    {
+      "player": "_Femme_ gather 1 stone",
+      "replies": [
+        "<_Femme_> I'll look for 1 stone.",
+        "<_Femme_> Got enough now."
+      ],
+      "checks": [
+        "natural stone request",
+        "real stone gathering and completion ai.player_npc.exploring exploring for logs retry range=9-12 in 1s"
+      ]
+    },
+    {
+      "player": "_Femme_ gather 1 iron",
+      "replies": [
+        "<_Femme_> I'll look for 1 raw iron.",
+        "<_Femme_> Got the iron!"
+      ],
+      "checks": [
+        "natural ore request",
+        "real iron gathering and completion"
+      ]
+    },
+    {
+      "player": "_Femme_ kill that zombie",
+      "replies": [
+        "<_Femme_> I'm going in!",
+        "<_Femme_> Killed it."
+      ],
+      "checks": [
+        "natural attack request",
+        "real combat and completion"
+      ]
+    },
+    {
+      "player": "_Femme_ gather 1 wood",
+      "replies": [
+        "<_Femme_> I'll look for 1 oak log.",
+        "<_Femme_> Got the logs!"
+      ],
+      "checks": [
+        "natural wood request",
+        "real wood gathering and completion"
+      ]
+    },
+    {
+      "player": "_Femme_ gather 32 gold",
+      "replies": [
+        "<_Femme_> I'll look for 32 raw gold.",
+        "<_Femme_> Didn't get enough, sorry."
+      ],
+      "checks": [
+        "timeout sends failure"
+      ]
+    }
+  ]
+}

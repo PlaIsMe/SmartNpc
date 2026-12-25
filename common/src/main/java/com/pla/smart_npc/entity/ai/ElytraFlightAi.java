@@ -36,11 +36,13 @@ public final class ElytraFlightAi {
     public static final double MAX_PURSUIT_DISTANCE = 128.0D;
     private static final double ARRIVAL_DISTANCE = 2.5D;
     private static final double RESCUE_DROP = 8;
+    private static final int MIDAIR_ROCKET_HOLD_TICKS = 5;
     private static final int[] OFFSETS = {0, 1, -1, 2, -2};
     private static final int[] SHORE_RADII = {4, 8, 12, 18, 24, 32, 44, 60, 80, 96};
     private final PlayerNpcEntity npc;
     private final InventoryEquipmentSwap wings = new InventoryEquipmentSwap(EquipmentSlot.CHEST, Items.ELYTRA);
     private final InventoryEquipmentSwap rockets = new InventoryEquipmentSwap(EquipmentSlot.OFFHAND, Items.FIREWORK_ROCKET);
+    private final InventoryEquipmentSwap mainHandRockets = new InventoryEquipmentSwap(EquipmentSlot.MAINHAND, Items.FIREWORK_ROCKET);
     private BlockPos landing;
     private Purpose purpose;
     private FireworkRocketEntity boost;
@@ -51,6 +53,7 @@ public final class ElytraFlightAi {
     private double lastDistance;
     private boolean climbingToTarget;
     private int nextBoostCheck;
+    private InteractionHand pendingBoostHand;
     private int ticks;
     private int nextExploration;
     private int nextShoreAttempt;
@@ -142,7 +145,7 @@ public final class ElytraFlightAi {
     private boolean hasEquipment() {
         ItemStack chest = npc.getItemBySlot(EquipmentSlot.CHEST);
         return (usableWings(chest) || !EnchantmentHelper.hasBindingCurse(chest) && npc.hasInventoryItem(ElytraFlightAi::usableWings))
-                && (safeRocket(npc.getOffhandItem()) || npc.hasInventoryItem(ElytraFlightAi::safeRocket));
+                && (safeRocket(npc.getOffhandItem()) || safeRocket(npc.getMainHandItem()) || npc.hasInventoryItem(ElytraFlightAi::safeRocket));
     }
 
     public boolean clearTakeoff(ServerLevel level) {
@@ -270,9 +273,7 @@ public final class ElytraFlightAi {
         if (npc.isUsingItem() || !canPrepareFlight()
                 || purpose == Purpose.EXPLORE && npc.tickCount < nextExploration
                 || !wings.equip(npc, ElytraFlightAi::usableWings)) return;
-        // Keep a survival totem visible through the jump. In that case the rocket is swapped
-        // in only for the actual use, then the totem is immediately returned.
-        if (!npc.holdsSurvivalTotem() && !rockets.equip(npc, ElytraFlightAi::safeRocket)) {
+        if (!prepareRocket()) {
             wings.restore(npc);
             return;
         }
@@ -488,16 +489,33 @@ public final class ElytraFlightAi {
         boolean coastingDown = delta.y < -3 && distance < 20;
         if (blocked || !coastingDown && (speed < 0.5 && distance > 5 || distance > 10 && (speed < 1.1 || aimHeight > 1))) {
             boostIfNeeded(level);
+        } else if (pendingBoostHand != null) {
+            releaseRockets();
         }
     }
 
     private void boostIfNeeded(ServerLevel level) {
-        if ((boost == null || boost.isRemoved()) && npc.tickCount >= nextBoostCheck) {
-            if (!fireRocket(level)) nextBoostCheck = npc.tickCount + 10;
+        if (boost != null && !boost.isRemoved()) return;
+        if (pendingBoostHand != null && !safeRocket(npc.getItemInHand(pendingBoostHand))) {
+            releaseRockets();
         }
+        if (npc.tickCount < nextBoostCheck) return;
+        // Takeoff already shows the rocket during the jump. Between boosts the client needs
+        // separate equipment updates for the swap and restoration, even on the last rocket.
+        if (pendingBoostHand == null) {
+            if (!prepareRocket()) {
+                nextBoostCheck = npc.tickCount + 10;
+                return;
+            }
+            pendingBoostHand = rocketHand();
+            nextBoostCheck = npc.tickCount + MIDAIR_ROCKET_HOLD_TICKS;
+            return;
+        }
+        if (!fireRocket(level)) nextBoostCheck = npc.tickCount + 10;
     }
 
     private void descend(ServerLevel level, Vec3 delta) {
+        if (pendingBoostHand != null) releaseRockets();
         Vec3 velocity = npc.getDeltaMovement();
         // Keep a steady course past the initial glide waypoint or through touchdown.
         if (approachDirection == null) {
@@ -526,21 +544,45 @@ public final class ElytraFlightAi {
     }
 
     private boolean fireRocket(ServerLevel level) {
-        if (!rockets.equip(npc, ElytraFlightAi::safeRocket)) return false;
-        ItemStack held = npc.getOffhandItem();
-        npc.setElytraGliding(true);
-        boost = new FireworkRocketEntity(level, held.copyWithCount(1), npc);
-        if (!level.addFreshEntity(boost)) {
-            boost = null;
-            releaseRockets();
-            return false;
-        }
-        held.shrink(1);
-        npc.swing(InteractionHand.OFF_HAND, true);
-        releaseRockets();
+        if (!boostWithRocket(level)) return false;
         launched = true;
         ticks = 0;
         return true;
+    }
+
+    public boolean mainHandReserved() {
+        return mainHandRockets.active();
+    }
+
+    private boolean prepareRocket() {
+        if (safeRocket(npc.getMainHandItem())) return true;
+        if (mainHandReserved()) return false;
+        return (npc.holdsSurvivalTotem() ? mainHandRockets : rockets).equip(npc, ElytraFlightAi::safeRocket);
+    }
+
+    private InteractionHand rocketHand() {
+        return safeRocket(npc.getMainHandItem()) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+    }
+
+    // Restore the actual pre-boost item before the caller resumes its flight or combat sequence.
+    private boolean boostWithRocket(ServerLevel level) {
+        try {
+            if (pendingBoostHand == null && !prepareRocket()) return false;
+            InteractionHand hand = pendingBoostHand != null ? pendingBoostHand : rocketHand();
+            ItemStack held = npc.getItemInHand(hand);
+            if (!safeRocket(held)) return false;
+            npc.setElytraGliding(true);
+            boost = new FireworkRocketEntity(level, held.copyWithCount(1), npc);
+            if (!level.addFreshEntity(boost)) {
+                boost = null;
+                return false;
+            }
+            held.shrink(1);
+            npc.swing(hand, true);
+            return true;
+        } finally {
+            releaseRockets();
+        }
     }
 
     private boolean corridor(ServerLevel level, Vec3 heading, double distance, double rise) {
@@ -568,6 +610,9 @@ public final class ElytraFlightAi {
     }
 
     public void releaseRockets() {
+        pendingBoostHand = null;
+        nextBoostCheck = 0;
+        mainHandRockets.restore(npc);
         rockets.restore(npc);
     }
 
@@ -588,6 +633,7 @@ public final class ElytraFlightAi {
         if (!active()) return;
         wings.save(npc, tag, "ElytraSwapSlot");
         rockets.save(npc, tag, "RocketSwapSlot");
+        mainHandRockets.save(npc, tag, "MainHandRocketSwapSlot");
         tag.putLong("ElytraLanding", landing.asLong());
         tag.putBoolean("ElytraLaunched", launched);
         tag.putString("ElytraPurpose", purpose.name());
@@ -600,6 +646,9 @@ public final class ElytraFlightAi {
         if (!tag.contains("ElytraLanding", Tag.TAG_LONG)) return;
         wings.load(npc, tag, "ElytraSwapSlot");
         rockets.load(npc, tag, "RocketSwapSlot");
+        mainHandRockets.load(npc, tag, "MainHandRocketSwapSlot");
+        // Re-evaluate the route and start a fresh hold after loading, without spending a rocket.
+        releaseRockets();
         landing = BlockPos.of(tag.getLong("ElytraLanding"));
         purpose = tag.getBoolean("ElytraPursuit") ? Purpose.PURSUIT : tag.getBoolean("ElytraRetreat") ? Purpose.RETREAT : Purpose.EXPLORE;
         for (Purpose saved : Purpose.values()) {

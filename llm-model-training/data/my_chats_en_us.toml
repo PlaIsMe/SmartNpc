@@ -19853,6 +19853,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 action = "SOCIAL_EMOTE"
 player = "Give me a little wave, Alex!"
 npc = [
@@ -19872,6 +19873,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 player = "Give me a little wave, Alex!"
 allowed_actions = ["NONE", "SOCIAL_EMOTE"]
 action = "NONE"
@@ -19893,6 +19895,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 action = "SOCIAL_EMOTE"
 player = "Can you wave hello to me?"
 npc = [
@@ -19912,6 +19915,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 player = "Can you wave hello to me?"
 allowed_actions = ["NONE", "SOCIAL_EMOTE"]
 action = "NONE"
@@ -19933,6 +19937,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06"
 license = "CC0-1.0"
@@ -19973,6 +19978,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06"
 license = "CC0-1.0"
@@ -20013,6 +20019,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06"
 license = "CC0-1.0"
@@ -20053,6 +20060,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 kind = "dialogue"
 source = "Original synthetic starter authored for SmartNpc, 2026-11-06"
 license = "CC0-1.0"
@@ -20093,6 +20101,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection"
 license = "CC0-1.0"
 action = "SOCIAL_EMOTE"
@@ -20114,6 +20123,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection"
 license = "CC0-1.0"
 player = "Give me a quick greeting gesture."
@@ -20137,6 +20147,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection"
 license = "CC0-1.0"
 action = "SOCIAL_EMOTE"
@@ -20158,6 +20169,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection"
 license = "CC0-1.0"
 player = "Swing your hand to say hello."
@@ -20181,6 +20193,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection"
 license = "CC0-1.0"
 action = "SOCIAL_EMOTE"
@@ -20202,6 +20215,7 @@ npc = [
 [[chat]]
 scenario = "wave"
 split = "train"
+ysm = { model = "Meadow", emote = "" }
 source = "Original synthetic dialogue authored for SmartNpc; no live chat collection"
 license = "CC0-1.0"
 player = "Do a small friendly emote."
@@ -31765,4 +31779,377 @@ npc = [
   "Cute concept, whats the name",
   "Dragon model sounds pretty cool",
   "Tiny dragon? Bro picked a boss theme",
+]
+
+# Flight, short requests and conversation continuity
+
+[[chat]]
+scenario = "elytra_takeoff"
+split = "train"
+player = "World event: elytra_flight"
+kind = "event"
+event = { type = "elytra_flight", target = "none", facts = ["You just took off with your elytra."] }
+elytra_gliding = true
+job = "gliding"
+personality = "playful"
+npc = [
+  "Yo guys, I'm in the sky!",
+  "Look up, I'm flying!",
+  "Wings out, here we go!",
+  "I can fly! Who wants a race?",
+  "I'm up! That takeoff felt so smooth.",
+  "First class, no minecart needed.",
+  "Catch me if you can!",
+  "I love that moment the wings catch.",
+  "Okay, flying beats walking.",
+  "Anyone else up here?",
+  "Off the ground at last!",
+  "I forgot how good gliding feels.",
+  "From up here everything looks tiny.",
+  "Look who's airborne!",
+  "I'll wave if I fly past you.",
+  "Hope I stick the landing.",
+  "Yo, check out these wings!",
+  "I'm gliding! This is so much faster.",
+  "Please tell me someone saw that takeoff.",
+  "Who needs a bridge when you've got wings?",
+]
+
+[[chat]]
+scenario = "elytra_aloft"
+split = "train"
+player = "Where did you go? I lost you."
+elytra_gliding = true
+job = "gliding"
+npc = [
+  "Look up, I'm gliding!",
+  "Up here with my elytra.",
+  "I'm in the air, look for the wings.",
+  "Still flying, give me a sec.",
+  "I'm overhead somewhere.",
+  "I took off, can you see me?",
+  "I'm gliding. Where are you?",
+  "I went up! Look for me in the sky.",
+  "Flying right now. Meet you on the ground?",
+  "I'm up in the sky, hang on.",
+]
+
+[[chat]]
+scenario = "elytra_landing"
+split = "validation"
+player = "Are you still flying?"
+elytra_gliding = false
+recent_turns = ["heard: Where are you?", "said: I'm flying over the hill."]
+npc = [
+  "Back on the ground now.",
+  "Landed already!",
+  "Nah, I'm walking again.",
+  "Feet on dirt now.",
+  "I landed. Where are you?",
+  "I'm down, you can catch up.",
+  "Just landed, that was fun.",
+  "Nope, made it down.",
+  "I've put the wings away for now.",
+  "Back to walking for a bit.",
+]
+
+[[chat]]
+scenario = "follow_up_bread"
+split = "train"
+player = "two breads pls"
+inventory = { "minecraft:bread" = 5 }
+action = "GIVE_ITEM"
+item = "minecraft:bread"
+count = 2
+recent_turns = ["heard: Hey, got any food?", "said: I've got bread."]
+npc = [
+  "Here, take two!",
+  "Two coming your way.",
+  "Sure, I've got enough.",
+  "Two loaves for you.",
+  "Here you go, save one for later.",
+  "Take these two, I'm good.",
+  "Yep, two it is.",
+  "I've got you. Enjoy!",
+  "You can have two.",
+  "Here, that should keep you going.",
+]
+
+[[chat]]
+scenario = "follow_up_string"
+split = "train"
+player = "Could I get two strings for a rod?"
+inventory = { "minecraft:string" = 4 }
+action = "GIVE_ITEM"
+item = "minecraft:string"
+count = 2
+npc = [
+  "Here, good luck fishing!",
+  "Take two. Bring back a fish?",
+  "Yep, got a couple spare.",
+  "Two string for the rod, here you go.",
+  "Sure, enjoy the fishing trip.",
+  "Here, now you just need sticks.",
+  "You can have two of mine.",
+  "Got enough for your rod right here.",
+  "Take these and catch something big.",
+  "Here, hope they bite.",
+]
+
+[[chat]]
+scenario = "remember_dock_five_pairs"
+split = "train"
+player = "What did we say we were building again?"
+recent_turns = ["heard: Let's build a fishing dock by the river.", "said: Sounds good!", "heard: Oak or birch?", "said: I'd go with oak.", "heard: Oak it is.", "said: Have you got logs?", "heard: Three so far.", "said: We'll need a few more.", "heard: I'll check the chest.", "said: Good idea."]
+npc = [
+  "A dock by the river.",
+  "We picked a fishing dock.",
+  "The dock, remember?",
+  "That oak dock by the water.",
+  "A fishing dock. Still need the logs?",
+  "You said a dock by the river.",
+  "We're building a dock out of oak.",
+  "The riverside dock!",
+  "An oak dock for fishing.",
+  "The fishing dock by the river.",
+]
+
+[[chat]]
+scenario = "meet_after_coords"
+split = "train"
+player = "You still coming?"
+recent_turns = ["heard: Can you bring some string?", "said: Send your XYZ.", "heard: 32 68 -16", "said: Got it, I'm coming over."]
+npc = [
+  "Yeah, stay near those coords.",
+  "On my way to you.",
+  "I'm heading over, hang on.",
+  "Yep, wait for me there.",
+  "Still trying to reach you.",
+  "Coming, don't wander off.",
+  "Yep, I'll meet you there.",
+  "I'm working my way over.",
+  "Still coming. See you soon!",
+  "Wait there a little longer.",
+]
+
+[[chat]]
+scenario = "ysm_dance_feedback"
+split = "train"
+player = "Which emote is that?"
+ysm = { model = "Meadow", emote = "dance" }
+recent_turns = ["heard: Please dance!", "said: How's this one?"]
+npc = [
+  "That's my dance!",
+  "It's a little dance.",
+  "My dance emote, like it?",
+  "I'm trying out the dance.",
+  "Just dancing, wanna join?",
+  "A dance from my model.",
+  "It's my goofy dance.",
+  "Dancing! How do I look?",
+  "My dance move. Rate it?",
+  "I'm showing off my dance.",
+]
+
+[[chat]]
+scenario = "plain_mining_chat"
+split = "train"
+player = "What are you busy with?"
+job = "mining iron ore"
+daily_job = "MINING"
+held_item = "minecraft:iron_pickaxe"
+npc = [
+  "Mining iron right now.",
+  "Just digging out some iron.",
+  "Getting a bit of iron. You?",
+  "I'm after some iron.",
+  "Working on this iron ore.",
+  "Trying to get enough iron.",
+  "I'm mining. Need some iron too?",
+  "Found iron, so I'm digging it up.",
+  "Getting iron while I can.",
+  "Breaking some iron ore.",
+]
+
+[[chat]]
+scenario = "ysm_asked_to_dance"
+split = "train"
+player = "Please do a dance for me!"
+ysm = { model = "Meadow", emote = "" }
+action = "SOCIAL_EMOTE"
+npc = [
+  "Here goes! Rate my moves.",
+  "Alright, watch this!",
+  "Only if you dance too!",
+  "One dance, coming up!",
+  "How's this for a dance?",
+  "Okay, don't laugh!",
+  "Give me a beat!",
+  "Let's see if you can keep up.",
+  "Time to show off a little!",
+  "I love this one!",
+]
+
+[[chat]]
+scenario = "request_too_far"
+split = "train"
+player = "I'm at 520 72 431, can you make it?"
+audience = "group"
+distance = 90
+position = [430, 72, 431]
+dimension = "minecraft:overworld"
+recent_turns = ["heard: Can you bring some bread?", "said: Where are you? Send me your XYZ."]
+npc = [
+  "That's too far. Can you come closer?",
+  "Too far for me. Meet closer?",
+  "I'm not going that far for bread.",
+  "That's quite a hike. Come a bit closer?",
+  "Can't get all the way out there.",
+  "Way too far. Can we meet nearer here?",
+  "Too far away, sorry!",
+  "I'm staying here. You're too far away.",
+  "That's out of reach. Can you come to me?",
+  "Come closer and ask again?",
+]
+
+# Player requests and confirmed outcomes
+
+[[chat]]
+scenario = "request_result_mine_stone"
+split = "train"
+player = "Can you gather 4 stone?"
+action = "MINE_RESOURCE"
+item = "minecraft:stone"
+count = 4
+daily_job = "MINING"
+held_item = "minecraft:iron_pickaxe"
+npc = [
+    "Yeah I'll mine some",
+    "On it",
+    "Sure, gimme a sec",
+    "I'll try to get four",
+    "Lemme grab my pick",
+    "Going for stone now",
+    "I'll see what I can get",
+    "Ok, four stone",
+    "Sure, I'll dig some up",
+    "I'll go mine a bit",
+]
+
+[[chat]]
+scenario = "request_result_stone"
+split = "train"
+player = "Can you gather 4 stone?"
+kind = "event"
+inventory = { "minecraft:cobblestone" = 4 }
+event = { "type" = "work_completed", "target" = "Steve", "facts" = ["Requested item: minecraft:stone", "You collected all 4 requested items for Steve. You still have the 4 cobblestone."] }
+npc = [
+    "Got the stone!",
+    "Done, got all four",
+    "Got your stone",
+    "That's four cobble",
+    "Done mining",
+    "Stone's ready",
+    "Got enough stone now",
+    "All four, ready when you are",
+    "Got the cobble you wanted",
+    "Yep, got four",
+]
+
+[[chat]]
+scenario = "request_result_logs"
+split = "train"
+player = "Can you chop 4 logs?"
+kind = "event"
+inventory = { "minecraft:oak_log" = 4 }
+event = { "type" = "work_completed", "target" = "Steve", "facts" = ["Requested item: minecraft:oak_log", "You collected all 4 requested items for Steve. You still have the 4 oak log."] }
+npc = [
+    "Got the logs!",
+    "Wood's ready",
+    "Done chopping",
+    "Got all four logs",
+    "Got your wood",
+    "That's the last log",
+    "Got enough logs now",
+    "Done, four logs",
+    "I've got your logs on me",
+    "All done with the wood",
+]
+
+[[chat]]
+scenario = "request_result_iron"
+split = "train"
+player = "Can you mine 4 iron?"
+kind = "event"
+inventory = { "minecraft:raw_iron" = 4 }
+event = { "type" = "work_completed", "target" = "Steve", "facts" = ["Requested item: minecraft:raw_iron", "You collected all 4 requested items for Steve. You still have the 4 raw iron."] }
+npc = [
+    "Got the iron!",
+    "Done mining iron",
+    "Got the four you needed",
+    "Four raw iron, done",
+    "Got your iron",
+    "That's enough iron now",
+    "Iron's ready",
+    "Done, got all four",
+    "I've got the raw iron",
+    "Got the last bit of iron",
+]
+
+[[chat]]
+scenario = "request_result_zombie"
+split = "train"
+player = "Kill that zombie for me"
+kind = "event"
+event = { "type" = "requested_kill_completed", "target" = "Steve", "facts" = ["Steve asked you to kill a zombie.", "You just killed that exact zombie."] }
+npc = [
+    "Zombie's down",
+    "Killed it!",
+    "Got that zombie",
+    "Done, it's dead",
+    "Took care of that zombie",
+    "Got it for you",
+    "One less zombie lol",
+    "It's down",
+    "Done!",
+    "Got the zombie you meant",
+]
+
+[[chat]]
+scenario = "request_result_skeleton"
+split = "validation"
+player = "Take out that skeleton"
+kind = "event"
+event = { "type" = "requested_kill_completed", "target" = "Steve", "facts" = ["Steve asked you to kill a skeleton.", "You just killed that exact skeleton."] }
+npc = [
+    "Skeleton's down",
+    "Got the skelly",
+    "Killed that skeleton",
+    "It's dead now",
+    "Done, got it",
+    "Took it out",
+    "That skelly's gone",
+    "Dropped the skeleton",
+    "Got that one for you",
+    "No more arrows from that guy lol",
+]
+
+[[chat]]
+scenario = "request_result_short_coal"
+split = "train"
+player = "Grab 4 coal for me"
+kind = "event"
+inventory = { "minecraft:coal" = 2 }
+event = { "type" = "work_timed_out", "target" = "Steve", "facts" = ["Requested item: minecraft:coal", "Time ran out with only 2 of 4 coal."] }
+npc = [
+    "Didn't get enough coal",
+    "Still short on coal, sorry",
+    "Couldn't get all four",
+    "I only got two",
+    "Two coal short",
+    "Ran out of time, got two",
+    "Only got half the coal",
+    "Sorry, couldn't finish",
+    "Got two coal, that's it",
+    "Didn't manage four in time",
 ]

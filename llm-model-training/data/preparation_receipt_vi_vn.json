@@ -1,19 +1,19 @@
 {
   "language": "vi_vn",
   "source": "data/my_chats_vi_vn.toml",
-  "source_sha256": "a5e6a2cfb7acf27f968f11faf53aaa618c1538d4dc9b79a32fc1129787f03c5c",
+  "source_sha256": "7f9ff204d659dd57f4426fdf3e94787e0bea6c5d7a74c308678055c25345dea9",
   "system_prompt_sha256": "838816728e8437d97572487703098d1bf7d450cfe4646008fb006c22dfe5c33d",
   "counts": {
-    "train": 10462,
-    "validation": 1173,
+    "train": 10632,
+    "validation": 1193,
     "test": 8
   },
   "sha256": {
-    "data/train_vi_vn.jsonl": "d5acedff9b09f605bfef53e7b34b8180d2bc7eb16ee997dd668ed5cd2f203b28",
-    "data/validation_vi_vn.jsonl": "2689306e29e0da6488f6ae4c1c9a8db4af7d11fc8ed7a91eb9b2488f4b89de0f",
+    "data/train_vi_vn.jsonl": "3be7d8abc5641caaa7c5ce8dfa31643decf5d0c86d5bdb0fadb5350141de0e2e",
+    "data/validation_vi_vn.jsonl": "4f803ab43fe7d65a4d4b4f4cc5295e532225c80a3cb206b8256db59f7be8e39b",
     "data/test_vi_vn.jsonl": "b764b893d8963ac39fcc74d2f15dba189cb6d2cecf1cf3f43e00e3e53f9d1deb",
-    "scripts/event_prompt.py": "2edd2eaa2b470299bd6472798b32ed68162ba3ed3dfbbbce978fc3127a71e10b",
-    "../common/src/main/java/com/pla/smart_npc/ai/AiEventPrompts.java": "b68e1169b4bfe2240904c53ab5dda1ddabe4309fe9c7778c8e3120304d507260"
+    "scripts/event_prompt.py": "58d474d0131c28899a73e82670e0ffd4fa0cfa4fbcf1564cf1d839a956d73f63",
+    "../common/src/main/java/com/pla/smart_npc/ai/AiEventPrompts.java": "9d2ecf2178e8617a300300c3236ba268dfaef1594d18ea87a91dcd61edcad0e5"
   },
   "model_training_performed_by_preparation": false
 }

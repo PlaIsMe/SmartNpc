@@ -1,0 +1,85 @@
+{
+  "minecraft": "1.20.1",
+  "forge": "47.4.4",
+  "java": 17,
+  "conditions": [
+    "Forge server with isolated revision 17 config and real English v1.0 file. The test staged v1.1 locally and reloaded Smart NPC. Server test classes were added only to a test copy of the Forge build.",
+    "Separate installer checks used the Forge jar in an isolated JVM with local streams in place of network requests. The first upgrade used real Qwen2.5 English files. Future and skipped releases used small simulated files and a test catalog generated with the release sync helper."
+  ],
+  "server": [
+    "PASS server player resolved",
+    "PASS level player resolved",
+    "PASS missing model allows legacy dialogue",
+    "PASS AI releases event to templates",
+    "PASS pack selection retained",
+    "PASS no automatic download",
+    "PASS legacy GGUF moved outside config",
+    "PASS conflicts preserve both files",
+    "PASS same-size prior English model preserved and absent from config",
+    "PASS existing archive preserved",
+    "PASS unrelated files and catalog preserved",
+    "PASS game-root storage path",
+    "PASS UI shows legacy with missing-model status",
+    "PASS remote player sees relative folder",
+    "PASS available for manual installation",
+    "OUTPUT <_Femme_> Deal. Let's stick together.",
+    "PASS received real legacy team template",
+    "PASS migrated selected model loads",
+    "PASS AI resumes after model returns and reload",
+    "PASS settings detect model at new location",
+    "PASS AI preference still enabled",
+    "PASS config remains in config folder",
+    "SUMMARY 21 passed 0 failed"
+  ],
+  "server_file_checks": {
+    "catalogRevision": 19,
+    "verified_current_sha256": "84e89520f33f63227373f46c80eae656204a29b4ec94897cc0b583e4d08350a2",
+    "old_download_absent": true,
+    "unrelated_config_preserved": true
+  },
+  "v1.0 to v1.1": [
+    "PASS older model offers update and legacy fallback",
+    "PASS download action available without implicit network access",
+    "PASS empty legacy directory removed and recovery copy staged",
+    "PASS verified replacement installed and superseded files deleted",
+    "PASS new model selectable immediately",
+    "PASS startup retries cleanup in config and previous",
+    "PASS settings and unrelated documents retained",
+    "PASS unknown archive is preserved",
+    "TOTAL 8 passed"
+  ],
+  "v1.1 to simulated v1.2": [
+    "PASS older model offers update and legacy fallback",
+    "PASS download action available without implicit network access",
+    "PASS empty legacy directory removed and recovery copy staged",
+    "EXPECTED java.io.IOException: Download size or SHA-256 verification failed",
+    "PASS checksum failure keeps installed bytes",
+    "PASS no download fragments",
+    "EXPECTED java.io.IOException: Model download cancelled",
+    "PASS cancellation keeps installed bytes",
+    "PASS no download fragments",
+    "PASS recovery file retained through failed downloads",
+    "PASS verified replacement installed and superseded files deleted",
+    "PASS new model selectable immediately",
+    "PASS startup retries cleanup in config and previous",
+    "PASS settings and unrelated documents retained",
+    "PASS unknown archive is preserved",
+    "PASS unknown installed model never overwritten",
+    "TOTAL 14 passed"
+  ],
+  "v1.0 to simulated v1.2": [
+    "PASS older model offers update and legacy fallback",
+    "PASS download action available without implicit network access",
+    "PASS empty legacy directory removed and recovery copy staged",
+    "PASS verified replacement installed and superseded files deleted",
+    "PASS new model selectable immediately",
+    "PASS startup retries cleanup in config and previous",
+    "PASS settings and unrelated documents retained",
+    "PASS unknown archive is preserved",
+    "TOTAL 8 passed"
+  ],
+  "jars": {
+    "SmartNPC-fabric-1.20.1-1.0.10.jar": "def2ab7753bd44bffdba5212bcf69a5bc5be97aeded40d24abc86026fa4effcf",
+    "SmartNPC-forge-1.20.1-1.0.10.jar": "6e4a4458f9ef39ecebdfe7aa98f364445f3f0352ab1d6e25f6a8cc1f7c1ac1fe"
+  }
+}

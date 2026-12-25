@@ -71,10 +71,10 @@ public final class PlayerNpcTeamUpManager {
         INVITATIONS.remove(initiator.getUUID(), current);
         INVITATIONS.remove(target.getUUID(), current);
         initiator.setTeamUpRequestPending(false);
-        initiator.setShiftKeyDown(false);
+        initiator.setTeamUpCrouching(false);
         if (target instanceof PlayerNpcEntity npcTarget) {
             npcTarget.setTeamUpRequestPending(false);
-            npcTarget.setShiftKeyDown(false);
+            npcTarget.setTeamUpCrouching(false);
         }
     }
 
