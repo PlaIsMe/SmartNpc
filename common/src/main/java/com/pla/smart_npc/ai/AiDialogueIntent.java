@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 /** Conservative chat intent hints. These never bypass world/target validation. */
 public final class AiDialogueIntent {
     private static final Pattern INSULT = Pattern.compile("(?i)\\b(?:fuck (?:you|off)|you (?:suck|idiot|loser)|shut up|stupid (?:npc|idiot))\\b|傻逼|傻子|废物|滚开|去死|去你的|闭嘴");
-    private static final Pattern PEACE = Pattern.compile("(?i)\\b(?:stop|truce|sorry|forgive|don't fight|do not fight|leave me alone)\\b|别打|停手|对不起|饶了|和好");
+    private static final Pattern PEACE = Pattern.compile("(?i)\\b(?:stop|truce|sorry|forgive|don't fight|dont fight|do not fight|leave me alone)\\b|别打|停手|对不起|饶了|和好");
     private static final Pattern ATTACK = Pattern.compile("(?i)(?:^|[,!。！]\\s*|\\b(?:let's|lets|let us|go|please|can you|could you|help me)\\s+)(?:attack|kill|fight|hit)\\b|^(?:嘿[，, ]*)?(?:一起|帮我|请你|快去|去)?(?:攻击|打他|打它|杀了|揍)|一起(?:攻击|打|杀|揍)");
     private static final Pattern PROFANITY = Pattern.compile("(?i)\\b(?:fuck\\w*|shit\\w*|bastard\\w*)\\b|他妈|傻逼|操你|去你的|滚你的");
     private AiDialogueIntent() {}
@@ -23,7 +23,9 @@ public final class AiDialogueIntent {
         if (insult(text)) return true;
         return !peace(text) && Pattern.compile("(?iu)(?<![\\p{L}\\p{N}_])(?:đcm|đmm|đcmm)\\s+" + Pattern.quote(npcName) + "(?![\\p{L}\\p{N}_])").matcher(text).find();
     }
-    public static boolean attack(String text) { return !peace(text) && (ATTACK.matcher(text.strip()).find() || VI_ATTACK.matcher(text.strip()).find()); }
+    public static boolean attack(String text) { return !peace(text) && !AiLocalizedRequests.negativeRequest(text) && (ATTACK.matcher(text.strip()).find()
+                || VI_ATTACK.matcher(text.strip()).find()
+                || text.matches(".*(?:を|ゾンビ|クリーパー|スケルトン|クモ|エンダーマン|ウマ|カメ|牛|ブタ)(?:ちょっと)?(?:倒して|やっつけて|攻撃して|討伐して)(?:くれる|くれ|みて|よ|ー)?[?？!！。]*")); }
     public static boolean profane(String text) { return PROFANITY.matcher(text).find(); }
     public static boolean gift(String text) {
         String lower = text.toLowerCase(Locale.ROOT);

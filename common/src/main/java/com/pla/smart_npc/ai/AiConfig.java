@@ -24,6 +24,14 @@ public final class AiConfig {
     public boolean actionsEnabled = true;
     public boolean giftsEnabled = true;
     public boolean harmlessTrolling = true;
+    // Per-request probabilities. Existing ai.json files acquire these defaults on load.
+    public double giveItemChance = 0.9;
+    public double teamUpChance = 0.8;
+    public double workRequestChance = 0.9;
+    public double attackMobChance = 0.65;
+    public double attackRequesterChance = 0.65;
+    public double truceChance = 0.6;
+    public int meetingRadius = 48;
     public boolean fakeProvider = false;
     public double hearingRadius = 16;
     public double ambientProbability = 0.25;
@@ -62,11 +70,13 @@ public final class AiConfig {
         }
         if (Files.size(file) > 65536) throw new IOException("ai.json exceeds 64 KiB");
         try {
-            AiConfig config = JSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), AiConfig.class);
+            var stored = com.google.gson.JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+            AiConfig config = JSON.fromJson(stored, AiConfig.class);
             if (config == null) throw new IllegalArgumentException("Empty AI configuration");
             config.validate();
-            if (!config.externalRuntime && !config.executable.isBlank()) {
-                config.executable = ""; // Migrate the former child-process setting; leave old files untouched.
+            boolean legacyExecutable = !config.externalRuntime && !config.executable.isBlank();
+            if (!stored.has("giveItemChance") || legacyExecutable) {
+                if (legacyExecutable) config.executable = ""; // Migrate the former child-process setting; leave old files untouched.
                 config.save(directory);
             }
             return config;
@@ -88,6 +98,11 @@ public final class AiConfig {
     }
 
     public void validate() {
+        for (double chance : new double[]{giveItemChance, teamUpChance, workRequestChance,
+                attackMobChance, attackRequesterChance, truceChance}) {
+            if (!Double.isFinite(chance) || chance < 0 || chance > 1) throw new IllegalArgumentException("Request chances must be between 0 and 1");
+        }
+        if (meetingRadius < 4 || meetingRadius > 48) throw new IllegalArgumentException("meetingRadius must be 4..48");
         URI uri = URI.create(endpoint);
         if (!"http".equals(uri.getScheme()) || !List.of("127.0.0.1", "[::1]").contains(uri.getHost())
                 || uri.getPort() < 1024 || uri.getPort() > 65535 || uri.getUserInfo() != null
@@ -95,7 +110,7 @@ public final class AiConfig {
             throw new IllegalArgumentException("endpoint must be an HTTP numeric loopback address with a port (1024-65535)");
         }
         if (modelId == null || !modelId.matches("[a-zA-Z0-9._-]{1,80}")) throw new IllegalArgumentException("Invalid modelId");
-        if (!List.of("en_us", "zh_cn", "vi_vn").contains(modelLanguage)) throw new IllegalArgumentException("Only English, Chinese and Vietnamese model releases are supported");
+        if (!List.of("en_us", "zh_cn", "vi_vn", "ko_kr", "ja_jp").contains(modelLanguage)) throw new IllegalArgumentException("Unsupported model language");
         if (giftItems != null && giftItems.stream().anyMatch(item -> item == null || !(item.equals("*") || item.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")))) throw new IllegalArgumentException("giftItems must contain item IDs or '*'");
         AiModelManifest.validateFileName(modelFile);
         if (executable == null) throw new IllegalArgumentException("executable cannot be null");

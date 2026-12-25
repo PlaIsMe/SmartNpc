@@ -11,6 +11,7 @@ public class SmartNpcConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue PLAYER_NPC_NO_DROP;
     public static final ModConfigSpec.BooleanValue PLAYER_NPC_NO_GRIEFING;
+    public static final ModConfigSpec.DoubleValue TEAM_UP_INVITE_CHANCE;
     public static ModConfigSpec.BooleanValue REMOTE_NPC_DEPARTURE_ENABLED;
     public static ModConfigSpec.IntValue REMOTE_NPC_DEPARTURE_MIN_MINUTES;
     public static ModConfigSpec.IntValue REMOTE_NPC_DEPARTURE_MAX_MINUTES;
@@ -50,9 +51,13 @@ public class SmartNpcConfig {
                         "Add [NPC] before the existing <name> prefix in Player NPC chat.")
                 .define("showNpcChatPrefix", false);
         NPC_CHAT_LOCALE = BUILDER.comment(
-                        "Datapack locale for legacy NPC event chat: en_us, zh_cn or vi_vn. Missing locales fall back to en_us; independent of AI model language.")
+                        "Datapack locale for legacy NPC event chat: en_us, zh_cn, vi_vn, ko_kr or ja_jp. Missing locales fall back to en_us; independent of AI model language.")
                 .define("npcChatLocale", "en_us", value -> value instanceof String locale
                         && locale.matches("[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*"));
+
+        TEAM_UP_INVITE_CHANCE = BUILDER.comment(
+                        "Chance per autonomous invitation check for NPCs with TEAMUP. 0 disables autonomous invites; 1 always tries. Chat request acceptance uses teamUpChance in ai.json.")
+                .defineInRange("teamUpInviteChance", 0.25D, 0.0D, 1.0D);
 
         FORCE_TICK_MANAGE = BUILDER.comment(
                         "Keep Player NPC chunks loaded: -1 automatic, 0 disabled, 1 all NPCs.")

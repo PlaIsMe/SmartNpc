@@ -33,14 +33,16 @@ public final class AiWorldInteractions {
     private record Pair(UUID a, UUID b) {
         static Pair of(Entity a, Entity b) { return a.getUUID().compareTo(b.getUUID()) < 0 ? new Pair(a.getUUID(), b.getUUID()) : new Pair(b.getUUID(), a.getUUID()); }
     }
-    private record Fact(String outcome, int expiresAt) {}
     private record Position(double x, double y, double z, int tick) {}
     private record SeenBlock(BlockPos position, String type, int expiresAt) {}
     private final AiChatService service;
     private final AiConfig config;
+    private record Challenge(UUID player, int expiresAt) {}
+    private record Hunt(UUID requester, UUID target, int expiresAt) {}
+    private final Map<UUID, Hunt> hunts = new LinkedHashMap<>();
+    private final Map<UUID, Challenge> challenges = new LinkedHashMap<>();
     private final Map<Pair, Integer> truces = new LinkedHashMap<>();
     private final Map<UUID, Observation> observations = new LinkedHashMap<>();
-    private final Map<UUID, Fact> outcomes = new LinkedHashMap<>();
     private final Map<UUID, Integer> opportunities = new LinkedHashMap<>();
     private final Map<UUID, Position> positions = new LinkedHashMap<>();
     private final Map<UUID, Integer> arrivals = new LinkedHashMap<>();
@@ -76,6 +78,11 @@ public final class AiWorldInteractions {
     public void attacked(PlayerNpcEntity npc, Entity attacker) {
         if (attacker != null) truces.remove(Pair.of(npc, attacker)); // A new hit breaks the agreement.
     }
+    boolean mayChallenge(PlayerNpcEntity npc, ServerPlayer player) {
+        return config.actionsEnabled && !npc.hasInterest(PlayerNpcInterest.CAUTIOUS) && !player.isCreative()
+                && !player.isSpectator() && player.level().getGameRules().get(GameRules.PVP) && !npc.isAlliedTo(player)
+                && !player.isAlliedTo(npc) && !blocksTarget(npc, player);
+    }
     private boolean canFight(PlayerNpcEntity npc, LivingEntity other) {
         return config.actionsEnabled && npc.isAlive() && !npc.isNoAi() && !npc.hasInterest(PlayerNpcInterest.CAUTIOUS)
                 && other != null && other != npc && other.isAlive() && other.level() == npc.level()
@@ -84,12 +91,25 @@ public final class AiWorldInteractions {
                 && (!(other instanceof ServerPlayer player) || !player.isCreative() && !player.isSpectator()
                 && player.level().getGameRules().get(GameRules.PVP) && AiPlayerPreferences.get(npc.getServer()).allows(player.getUUID()));
     }
-    private boolean startFight(PlayerNpcEntity npc, LivingEntity other) {
+    boolean startFight(PlayerNpcEntity npc, LivingEntity other) {
         if (!canFight(npc, other)) return false;
         npc.setTarget(other);
-        return npc.getTarget() == other;
+        if (npc.getTarget() != other) return false;
+        if (other instanceof ServerPlayer player) put(challenges, npc.getUUID(), new Challenge(player.getUUID(), now(npc) + 600));
+        return true;
+    }
+
+    /** Passive NPCs may defend an agreed challenge for up to 30 seconds. */
+    public boolean challenging(PlayerNpcEntity npc, LivingEntity target) {
+        Challenge challenge = challenges.get(npc.getUUID());
+        return challenge != null && target instanceof ServerPlayer player && service.ready()
+                && challenge.player().equals(player.getUUID()) && now(npc) < challenge.expiresAt()
+                && player.level() == npc.level() && npc.distanceToSqr(player) <= 32 * 32 && mayChallenge(npc, player)
+                && service.enabledIn(player.level()) && AiPlayerPreferences.get(npc.getServer()).allows(player.getUUID());
     }
     private void stopFight(PlayerNpcEntity npc, LivingEntity rival) {
+        hunts.remove(npc.getUUID());
+        challenges.remove(npc.getUUID());
         put(truces, Pair.of(npc, rival), now(npc) + 1200);
         npc.setTarget(null);
         npc.setLastHurtByMob(null);
@@ -112,53 +132,90 @@ public final class AiWorldInteractions {
         String name = entity.getName().getString().toLowerCase(Locale.ROOT);
         String type = kind(entity);
         String chinese = switch (type) { case "spider" -> "蜘蛛"; case "skeleton" -> "骷髅"; case "zombie" -> "僵尸"; case "creeper" -> "苦力怕"; case "cow" -> "牛"; case "pig" -> "猪"; case "enderman" -> "末影人"; default -> ""; };
+        String japanese = switch (type) {
+            case "spider" -> "クモ";
+            case "skeleton" -> "スケルトン";
+            case "zombie" -> "ゾンビ";
+            case "creeper" -> "クリーパー";
+            case "cow" -> "牛";
+            case "pig" -> "ブタ";
+            case "horse" -> "ウマ";
+            case "turtle" -> "カメ";
+            case "enderman" -> "エンダーマン";
+            default -> "";
+        };
         String vietnamese = switch (type) { case "spider" -> "nhện"; case "skeleton" -> "bộ xương"; case "zombie" -> "thây ma"; case "creeper" -> "quái nổ"; case "cow" -> "bò"; case "pig" -> "heo|lợn"; case "enderman" -> "người ender"; default -> ""; };
         return Pattern.compile("(?<![\\p{L}\\p{N}_])(?:" + Pattern.quote(name) + "|" + Pattern.quote(type.replace('_', ' ')) + ")(?![\\p{L}\\p{N}_])").matcher(text).find()
                 || !chinese.isEmpty() && text.contains(chinese)
+                || !japanese.isEmpty() && text.contains(japanese)
                 || !vietnamese.isEmpty() && Pattern.compile("(?<![\\p{L}\\p{N}_])(?:" + vietnamese + ")(?![\\p{L}\\p{N}_])").matcher(text).find();
     }
-    /** Returns true only for a deliberate silent decision. Called once, never during inference repair. */
-    boolean hear(PlayerNpcEntity npc, LivingEntity speaker, String message) {
-        outcomes.remove(npc.getUUID());
-        String text = message.toLowerCase(Locale.ROOT);
-        if (!config.actionsEnabled || AiDialogueIntent.smallTalk(text)) return false;
-        String outcome = null;
-        boolean silent = false;
-        if (AiDialogueIntent.peace(text) && npc.getTarget() != null) {
-            LivingEntity rival = npc.getTarget();
-            boolean accepted = npc.getRandom().nextFloat() < 0.6F;
-            if (accepted) stopFight(npc, rival);
-            outcome = accepted ? "peace_accepted" : "peace_refused";
-            silent = npc.getRandom().nextFloat() < 0.25F;
-        } else if (AiDialogueIntent.insult(text, npc.getName().getString())) {
-            // Direct player insults retaliate when eligible. NPC banter sometimes stays verbal.
-            boolean attack = (speaker instanceof ServerPlayer || npc.getRandom().nextInt(4) == 0) && startFight(npc, speaker);
-            outcome = attack ? "insult_retaliation" : "insult_no_attack";
-        } else if (speaker instanceof ServerPlayer && attackRequest(text)) {
+    AiPlayerRequests.Offer combatOffer(PlayerNpcEntity npc, ServerPlayer speaker, String text) {
+        if (AiDialogueIntent.peace(text)) {
+            if (npc.getTarget() == null) return null;
+            return truceOffer(npc, npc.getTarget());
+        }
+        boolean insult = AiDialogueIntent.insult(text, npc.getName().getString());
+        if (!insult && !attackRequest(text) && !AiRequestText.challenge(text)) return null;
+        LivingEntity target = speaker;
+        if (!insult && !AiRequestText.challenge(text) && !text.contains("打我")
+                && !text.matches(".*(?:giết|đánh|đấm|tấn công) (?:tao|tôi|tớ|t)(?:[ !?.].*|$)")) {
             List<LivingEntity> seen = visible(npc);
-            LivingEntity target = seen.stream().filter(e -> e != speaker && mentioned(e, text)).findFirst().orElse(null);
-            if (text.matches(".*\\b(?:kill|attack|fight|hit) me\\b.*") || text.contains("打我") || text.matches(".*(?:giết|đánh|đấm|tấn công) (?:tao|tôi|tớ|t)(?:[ !?.].*|$)")) target = speaker;
+            target = seen.stream().filter(e -> e != speaker && mentioned(e, text)).findFirst().orElse(null);
             Observation previous = observation(npc);
-            if (target == null && previous != null && (text.matches(".*\\b(?:him|her|it|them)\\b.*") || text.contains("他") || text.contains("它") || text.matches(".*(?:nó|thằng đó|con đó|tụi nó).*"))) {
+            if (target == null && previous != null && (text.matches(".*\\b(?:him|her|it|them)\\b.*") || text.contains("他") || text.contains("它") || text.matches(".*(?:nó|thằng đó|con đó|tụi nó).*")))
                 target = seen.stream().filter(e -> e.getUUID().equals(previous.target())).findFirst().orElse(null);
-            }
-            boolean accepted = target != null && npc.getRandom().nextFloat() < 0.65F && startFight(npc, target);
-            outcome = target == null ? "attack_target_missing" : accepted ? "attack_accepted" : "attack_refused";
-        } else if (!AiDialogueIntent.gift(text) && (text.matches(".*\\b(?:see|look|there|nearby)\\b.*") || text.contains("看到") || text.contains("那边") || text.contains("看看") || text.matches(".*(?:nhìn|thấy|bên kia|đằng kia|gần đây).*"))) {
-            List<LivingEntity> seen = visible(npc);
-            LivingEntity target = seen.stream().filter(e -> e != speaker && mentioned(e, text)).findFirst().orElse(null);
-            if (target != null) {
-                put(observations, npc.getUUID(), new Observation(target.getUUID(), now(npc) + 200, false));
-                outcome = "observed_requested_entity: " + target.getName().getString();
-            } else {
-                LivingEntity alternative = seen.stream().filter(e -> e != speaker).findFirst().orElse(null);
-                if (alternative != null) put(observations, npc.getUUID(), new Observation(alternative.getUUID(), now(npc) + 200, false));
-                outcome = "requested_entity_not_observed" + (alternative == null ? "" : "; visible instead: " + alternative.getName().getString());
+        }
+        if (target == null) return AiPlayerRequests.Offer.speech("The requested target is not visible. Ask where it is.");
+        if (target instanceof ServerPlayer && target != speaker || !canFight(npc, target)
+                || npc.getRandom().nextDouble() >= (target == speaker ? config.attackRequesterChance : config.attackMobChance))
+            return AiPlayerRequests.Offer.decline("You will not attack. Respond verbally only.");
+        UUID targetId = target.getUUID();
+        return AiPlayerRequests.Offer.decision(target == speaker ? "You are willing to fight the requester." : "You are willing to attack the visible requested mob. It is still alive.", (n, p) -> {
+            if (!(((ServerLevel) n.level()).getEntity(targetId) instanceof LivingEntity victim) || !startFight(n, victim)) return false;
+            if (victim instanceof Mob) put(hunts, n.getUUID(), new Hunt(p.getUUID(), targetId, now(n) + 2400));
+            return true;
+        });
+    }
+
+    AiPlayerRequests.Offer conversationOffer(PlayerNpcEntity npc, LivingEntity speaker, String message) {
+        if (!config.actionsEnabled) return null;
+        String text = message.toLowerCase(Locale.ROOT);
+        if (speaker instanceof PlayerNpcEntity) {
+            if (AiDialogueIntent.peace(text) && npc.getTarget() != null) return truceOffer(npc, npc.getTarget());
+            if (AiDialogueIntent.insult(text, npc.getName().getString())) {
+                if (!canFight(npc, speaker) || npc.getRandom().nextDouble() >= config.attackRequesterChance)
+                    return AiPlayerRequests.Offer.speech("You chose not to retaliate. Respond verbally.");
+                return AiPlayerRequests.Offer.decision("You are willing to retaliate against the speaker.", this::startFight);
             }
         }
-        if (outcome != null) put(outcomes, npc.getUUID(), new Fact(outcome, now(npc) + 1200));
-        return silent;
+        if (!AiDialogueIntent.gift(text) && (text.matches(".*\\b(?:see|look|there|nearby)\\b.*") || text.matches(".*(?:見える|見えた|見て|見かけた).*") || text.contains("看到") || text.contains("那边") || text.contains("看看") || text.matches(".*(?:nhìn|thấy|bên kia|đằng kia|gần đây).*"))) {
+            List<LivingEntity> seen = visible(npc);
+            LivingEntity target = seen.stream().filter(e -> e != speaker && mentioned(e, text)).findFirst().orElse(null);
+            if (target == null) return AiPlayerRequests.Offer.speech("You cannot see the requested entity.");
+            UUID targetId = target.getUUID();
+            return AiPlayerRequests.Offer.decision("You see the requested entity and can look at it.", (n, p) -> {
+                if (!(((ServerLevel) n.level()).getEntity(targetId) instanceof LivingEntity entity)
+                        || !entity.isAlive() || n.distanceToSqr(entity) > 256 || !n.hasLineOfSight(entity)) return false;
+                put(observations, n.getUUID(), new Observation(targetId, now(n) + 200, false));
+                return true;
+            });
+        }
+        return null;
     }
+
+    AiPlayerRequests.Offer truceOffer(PlayerNpcEntity npc, LivingEntity rival) {
+        if (!config.actionsEnabled || npc.getRandom().nextDouble() >= config.truceChance)
+            return AiPlayerRequests.Offer.decline("You declined the truce.");
+        UUID rivalId = rival.getUUID();
+        return AiPlayerRequests.Offer.decision("You are willing to agree to a truce and stop fighting.", (n, p) -> {
+            if (!(((ServerLevel) n.level()).getEntity(rivalId) instanceof LivingEntity enemy)
+                    || n.getTarget() != enemy && (!(enemy instanceof Mob mob) || mob.getTarget() != n)) return false;
+            stopFight(n, enemy);
+            return true;
+        });
+    }
+
     void augment(PlayerNpcEntity npc, Entity speaker, JsonObject context) {
         JsonObject world = context.getAsJsonObject("world");
         Biome.Precipitation precipitation = npc.level().getBiome(npc.blockPosition()).value().getPrecipitationAt(npc.blockPosition(), npc.level().getSeaLevel());
@@ -170,6 +227,7 @@ public final class AiWorldInteractions {
         world.addProperty("thunder", npc.level().isThundering());
         context.getAsJsonObject("npc").addProperty("cautious", npc.hasInterest(PlayerNpcInterest.CAUTIOUS));
         JsonObject self = context.getAsJsonObject("npc");
+        self.addProperty("elytra_gliding", npc.isFallFlying());
         self.add("position", coordinates(npc));
         self.addProperty("dimension", npc.level().dimension().identifier().toString());
         self.addProperty("combat_weapon", BuiltInRegistries.ITEM.getKey(npc.getMainWeaponItem().getItem()).toString());
@@ -200,9 +258,10 @@ public final class AiWorldInteractions {
                 world.add("observed_block", observed);
             }
         }
-        Fact fact = outcomes.get(npc.getUUID());
-        if (fact != null && now(npc) < fact.expiresAt() && !context.getAsJsonObject("speaker").get("message").getAsString().equals("WORLD_EVENT")) context.addProperty("interaction_result", fact.outcome());
     }
+
+
+
     private static JsonArray coordinates(Entity entity) {
         JsonArray result = new JsonArray();
         result.add(entity.blockPosition().getX());
@@ -210,18 +269,27 @@ public final class AiWorldInteractions {
         result.add(entity.blockPosition().getZ());
         return result;
     }
-    boolean hasDecision(PlayerNpcEntity npc) {
-        Fact fact = outcomes.get(npc.getUUID());
-        return fact != null && now(npc) < fact.expiresAt();
-    }
     static boolean smallTalk(String text) {
         return AiDialogueIntent.smallTalk(text);
     }
+    public boolean requestedTarget(PlayerNpcEntity npc, Entity victim) {
+        Hunt hunt = hunts.get(npc.getUUID());
+        return hunt != null && hunt.target().equals(victim.getUUID()) && now(npc) < hunt.expiresAt();
+    }
+
+    public void killed(PlayerNpcEntity npc, LivingEntity victim) {
+        if (!requestedTarget(npc, victim)) return;
+        Hunt hunt = hunts.remove(npc.getUUID());
+        ServerPlayer requester = npc.getServer().getPlayerList().getPlayer(hunt.requester());
+        service.report(npc, requester, "requested_kill_completed", "You killed the exact mob the player asked you to kill.");
+    }
+
     /** One rotating observer per second, shared global cooldown; no per-NPC world scans each tick. */
     void tick(ServerPlayer viewer, List<PlayerNpcEntity> nearby, int tick) {
+        hunts.values().removeIf(hunt -> tick >= hunt.expiresAt());
+        challenges.entrySet().removeIf(e -> tick >= e.getValue().expiresAt());
         truces.entrySet().removeIf(e -> tick >= e.getValue());
         observations.entrySet().removeIf(e -> tick >= e.getValue().expiresAt());
-        outcomes.entrySet().removeIf(e -> tick >= e.getValue().expiresAt());
         seenBlocks.entrySet().removeIf(e -> tick >= e.getValue().expiresAt());
         if (nearby.isEmpty() || !config.eventReactions) return;
         Position before = positions.get(viewer.getUUID());
@@ -300,27 +368,16 @@ public final class AiWorldInteractions {
             if (npc.getRandom().nextInt(4) != 0) service.eventSpeech(npc, event, subject, facts);
         }
     }
-    void answerPlea(PlayerNpcEntity speaker, PlayerNpcEntity rival) {
-        if (!config.actionsEnabled || rival.getTarget() != speaker && speaker.getTarget() != rival) return;
-        boolean accepted = rival.getRandom().nextFloat() < 0.6F;
-        if (accepted) stopFight(rival, speaker);
-        if (rival.getRandom().nextInt(4) != 0) service.eventSpeech(rival, accepted ? "peace_accepted" : "peace_refused", speaker,
-                List.of(accepted ? "Both NPCs agreed to stop attacking each other." : "You refused the request to stop fighting."));
-    }
-    void witnessSpeech(Entity fighter, String say) {
-        if (!(fighter instanceof PlayerNpcEntity npc) || npc.getTarget() == null || !AiDialogueIntent.peace(say)) return;
-        LivingEntity rival = npc.getTarget();
-        boolean accepted = config.actionsEnabled && npc.getRandom().nextFloat() < 0.6F;
-        if (accepted) stopFight(npc, rival);
-        if (npc.getRandom().nextInt(4) != 0) service.eventSpeech(npc, accepted ? "peace_accepted" : "peace_refused", rival,
-                List.of(accepted ? "You accepted a nearby observer's request for a truce." : "You refused a nearby observer's request for a truce."));
-    }
-    void clear() { truces.clear(); observations.clear(); outcomes.clear(); opportunities.clear(); positions.clear(); arrivals.clear(); commandArrivals.clear(); arrivalCooldowns.clear(); seenBlocks.clear(); nextAmbient = 0; }
+    void clear() { hunts.clear(); challenges.clear(); truces.clear(); observations.clear(); opportunities.clear(); positions.clear(); arrivals.clear(); commandArrivals.clear(); arrivalCooldowns.clear(); seenBlocks.clear(); nextAmbient = 0; }
     void forget(UUID id) {
-        observations.remove(id); outcomes.remove(id); opportunities.remove(id); positions.remove(id); arrivals.remove(id);
+        hunts.remove(id);
+        hunts.values().removeIf(hunt -> hunt.requester().equals(id));
+        observations.remove(id); opportunities.remove(id); positions.remove(id); arrivals.remove(id);
         commandArrivals.entrySet().removeIf(entry -> entry.getKey().equals(id) || entry.getValue().equals(id));
         arrivalCooldowns.remove(id);
         seenBlocks.remove(id);
+        challenges.remove(id);
+        challenges.values().removeIf(c -> c.player().equals(id));
         truces.keySet().removeIf(pair -> pair.a().equals(id) || pair.b().equals(id));
     }
 }

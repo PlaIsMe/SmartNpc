@@ -3,18 +3,12 @@ package com.pla.smart_npc.neoforge;
 import com.pla.smart_npc.ai.AiChatService;
 import com.pla.smart_npc.platform.event.*;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.bus.api.EventPriority;
 
 @net.neoforged.fml.common.EventBusSubscriber(modid="smart_npc")
 public final class NeoForgeEvents {
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onAcceptedChat(ServerChatEvent event) {
-        if (!event.isCanceled()) AiChatService.chat(event.getPlayer(), event.getMessage().getString());
-    }
-
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onAiLivingDeath(LivingDeathEvent event) {
         if (!event.isCanceled()) AiChatService.onLivingDeath(event.getEntity(), event.getSource());

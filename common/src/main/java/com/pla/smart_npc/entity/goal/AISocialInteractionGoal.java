@@ -30,7 +30,7 @@ public final class AISocialInteractionGoal extends Goal {
         AiChatService service = AiChatService.get(npc.getServer());
         gesture = service == null ? null : service.gesture(npc.getUUID());
         // With AI disabled or no queued gesture, do not scan the NPC's running goal owners.
-        if (gesture == null || !AiActionGuard.safe(npc) || !npc.canSociallyNotice()) return false;
+        if (gesture == null || !AiActionGuard.safe(npc) || !npc.canPerformChatGesture()) return false;
         partner = gesture == null ? null : npc.getServer().getPlayerList().getPlayer(gesture.player());
         return valid();
     }
@@ -46,7 +46,7 @@ public final class AISocialInteractionGoal extends Goal {
     @Override public void tick() {
         if (!valid()) return;
         npc.getLookControl().setLookAt(partner, 30, 30);
-        if (!performed && (gesture.type() == AiAction.Type.TROLL_SWING || gesture.type() == AiAction.Type.SOCIAL_EMOTE)) {
+        if (!performed && gesture.type() == AiAction.Type.TROLL_SWING) {
             npc.swing(InteractionHand.MAIN_HAND); // Animation only: no attack call or target assignment.
             performed = true;
         }
