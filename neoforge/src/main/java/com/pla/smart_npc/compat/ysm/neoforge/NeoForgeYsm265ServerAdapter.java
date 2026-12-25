@@ -140,7 +140,7 @@ public final class NeoForgeYsm265ServerAdapter {
         return new ModelChoice(modelId, texture);
     }
 
-    public static String chooseServerEmote(String modelId, RandomSource random) {
+    public static String chooseServerEmote(String modelId, RandomSource random, boolean preferDance) {
         O0000o0OO0o0oOOoooO00ooO model = ooo000Oo0O0o0oOoO0O00oOO.OO0OoO00ooOOo0o00O000OoO(modelId).orElse(null);
         if (model == null) {
             return "";
@@ -149,6 +149,10 @@ public final class NeoForgeYsm265ServerAdapter {
         LinkedHashSet<String> emotes = new LinkedHashSet<>(properties.Oo0o00OoooOoo00o00O00O0o().keySet());
         properties.O0OoOoO0oo0O00O0ooo0o0OO().values().forEach(group -> emotes.addAll(group.keySet()));
         emotes.removeIf(String::isBlank);
+        if (preferDance) {
+            List<String> dances = emotes.stream().filter(name -> name.toLowerCase(java.util.Locale.ROOT).contains("dance") || name.contains("\u821e")).toList();
+            if (!dances.isEmpty()) return dances.get(random.nextInt(dances.size()));
+        }
         List<String> choices = new ArrayList<>(emotes);
         return choices.isEmpty() ? "" : choices.get(random.nextInt(choices.size()));
     }

@@ -129,6 +129,26 @@ public final class AiResponseDecoder {
         JsonObject schema = schema();
         JsonObject action = schema.getAsJsonObject("properties").getAsJsonObject("action");
         JsonArray kept = new JsonArray();
+        // Explicit requests have already passed (or failed) one server-side chance roll.
+        // Generate the authorized action before its wording, with no second acceptance roll.
+        if (context.has("requested_action")) {
+            JsonObject requested = context.getAsJsonObject("requested_action");
+            if (!allowed.contains(requested.get("type").getAsString())) throw new IllegalArgumentException("Action outside request");
+            JsonObject exact = action.getAsJsonArray("oneOf").get(0).getAsJsonObject().deepCopy();
+            for (String key : Set.of("type", "target", "item", "count")) {
+                JsonObject value = new JsonObject();
+                if (requested.get(key).isJsonNull()) value.addProperty("type", "null");
+                else value.add("const", requested.get(key));
+                exact.getAsJsonObject("properties").add(key, value);
+            }
+            JsonObject fields = schema.getAsJsonObject("properties");
+            JsonObject ordered = new JsonObject();
+            ordered.add("action", exact);
+            ordered.add("say", fields.get("say"));
+            ordered.add("emotion", fields.get("emotion"));
+            schema.add("properties", ordered);
+            return schema;
+        }
         for (JsonElement branch : action.getAsJsonArray("oneOf")) {
             JsonObject type = branch.getAsJsonObject().getAsJsonObject("properties").getAsJsonObject("type");
             if (type.has("const")) {

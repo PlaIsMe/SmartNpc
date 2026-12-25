@@ -26,18 +26,29 @@ public final class AiSetupManager implements AutoCloseable {
     }, new ThreadPoolExecutor.AbortPolicy());
     private volatile boolean closed;
     private volatile boolean installing;
+    private boolean storagePrepared;
 
     public AiSetupManager(Path directory, AiModelDownloader downloader) { this.directory = directory; this.downloader = downloader; }
+    synchronized void prepareStorage() {
+        if (storagePrepared) return;
+        AiModelStorage.prepare(directory);
+        storagePrepared = true;
+    }
     public CompletableFuture<Snapshot> state(boolean canManage, boolean chatAllowed, String runtimeStatus, String message) {
         return submit(() -> {
             try {
+                prepareStorage();
                 AiConfig config = AiConfig.load(directory);
                 AiModelManifest catalog = AiModelManifest.load(directory);
+                boolean missing = AiModelStorage.missing(config, catalog);
+                String status = missing ? "smart_npc.ai.model_missing" : runtimeStatus;
                 var published = AiModelManifest.defaults().models().stream().map(AiModelManifest.Model::id).collect(java.util.stream.Collectors.toSet());
                 List<Card> cards = new ArrayList<>();
                 for (AiModelManifest.Model model : catalog.models()) {
-                    Path file = AiModelManifest.modelPath(directory, model.file());
-                    boolean installed = Files.isRegularFile(file) && Files.size(file) == model.downloadBytes();
+                    Path file = AiModelStorage.file(model.file());
+                    boolean update = AiModelStorage.updateAvailable(file, model);
+                    boolean installed = !update && Files.isRegularFile(file) && Files.size(file) == model.downloadBytes();
+                    if (update && missing && config.modelId.equals(model.id())) status = "smart_npc.ai.update_available";
                     // Preserve installed historical variants while awaiting the new release.
                     if (!installed && AiModelManifest.isBuiltInRelease(model) && AiSpeechStyle.unfiltered(model.id())
                             && AiModelTiers.all().stream().anyMatch(tier -> tier.family().equals(model.familyId())) && !published.contains(model.id())) continue;
@@ -53,10 +64,10 @@ public final class AiSetupManager implements AutoCloseable {
                         runtimeDownload = "Bundled " + EmbeddedLlamaBridge.VERSION + "; runs inside Minecraft (native RAM, outside Java heap).";
                     } catch (IllegalArgumentException error) { runtimeDownload = error.getMessage(); }
                 }
-                return new Snapshot(canManage, config.enabled, chatAllowed, installing || downloader.isDownloading(), config.showSetupReminder, config.modelId,
-                        canManage ? directory.resolve("models").toAbsolutePath().normalize().toString() : "Server: config/smart_npc/models/",
+                return new Snapshot(canManage, config.enabled && !missing && !"smart_npc.ai.start_failed".equals(runtimeStatus), chatAllowed, installing || downloader.isDownloading(), config.showSetupReminder, config.modelId,
+                        canManage ? AiModelStorage.directory().toString() : "Server: " + AiModelStorage.FOLDER + "/",
                         canManage ? directory.resolve("models.json").toAbsolutePath().normalize().toString() : "Server: config/smart_npc/models.json",
-                        downloader.transferProgress(), runtimeStatus, runtimeDownload, message, List.copyOf(cards));
+                        downloader.transferProgress(), status, runtimeDownload, message, List.copyOf(cards));
             } catch (Exception error) { throw new IllegalArgumentException("AI settings: " + error.getMessage(), error); }
         });
     }
@@ -73,7 +84,8 @@ public final class AiSetupManager implements AutoCloseable {
                 AiModelManifest catalog = AiModelManifest.load(directory);
                 AiModelManifest.Model model = catalog.find(id);
                 if (action != Action.DELETE) model.requireSupportedLanguage();
-                Path target = AiModelManifest.modelPath(directory, model.file());
+                prepareStorage();
+                Path target = AiModelStorage.file(model.file());
                 if (action == Action.DOWNLOAD) {
                     var nativeRuntime = catalog.runtimeToInstall(config, directory);
                     installing = true;
@@ -85,7 +97,8 @@ public final class AiSetupManager implements AutoCloseable {
                     return new Change(false, "smart_npc.ai.deleted");
                 }
                 if (action == Action.USE) {
-                    if (!Files.isRegularFile(target) || Files.size(target) != model.downloadBytes()) throw new IOException("Download this model first.");
+                    if (!Files.isRegularFile(target) || Files.size(target) != model.downloadBytes() || AiModelStorage.updateAvailable(target, model))
+                        throw new IOException("Download the current release of this model first.");
                     config.modelId = model.id(); config.modelFile = model.file(); config.modelLanguage = model.locale(); config.enabled = true; config.save(directory);
                     return new Change(true, "smart_npc.ai.model_selected");
                 }
@@ -100,14 +113,11 @@ public final class AiSetupManager implements AutoCloseable {
                     AiConfig selected = AiConfig.load(directory);
                     selected.modelId = download.model().id(); selected.modelFile = download.model().file(); selected.modelLanguage = download.model().locale(); selected.enabled = true;
                     selected.save(directory);
+                    AiModelStorage.cleanup(directory, AiModelManifest.load(directory), download.model());
                     return new Change(true, "smart_npc.ai.install_complete");
                 } catch (IOException error) { throw new IllegalArgumentException(error.getMessage(), error); }
             })).whenComplete((change, error) -> installing = false);
         });
-    }
-    /** Library files stay loaded for the JVM lifetime; model allocations are freed by the actor. */
-    public CompletableFuture<Void> cleanupStoppedRuntime() {
-        return CompletableFuture.completedFuture(null);
     }
     /** Filesystem work only; call on the install/settings worker after all downloads verify. */
     static String finishInstallation(Path directory, AiModelDownloader.Installation installation) throws IOException {

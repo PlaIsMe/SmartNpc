@@ -13,8 +13,10 @@ import com.pla.smart_npc.util.SmartNpcNbt;
 import com.pla.smart_npc.config.SmartNpcConfig;
 
 import com.pla.smart_npc.entity.goal.AISocialInteractionGoal;
+import com.pla.smart_npc.entity.goal.AiMeetPlayerGoal;
 import com.pla.smart_npc.entity.goal.AiObserveEntityGoal;
 import com.pla.smart_npc.ai.NpcGoalBridge;
+import com.pla.smart_npc.ai.GiftDrop;
 import com.pla.smart_npc.ai.AiChatService;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -341,6 +343,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         public void setChanged() {
             super.setChanged();
             ResourceAi.invalidate(PlayerNpcEntity.this);
+            PlayerNpcEntity.this.checkForTotem = true;
         }
     };
     private BlockPos lastSentBlockBreakProgressPos;
@@ -413,6 +416,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     private boolean teamLeaderIsPlayer;
     private boolean teamLeaderRole;
     private boolean teamUpRequestPending;
+    private boolean teamUpCrouching;
     private boolean teamMembershipValidated;
     private boolean pendingSpawnInitialization;
     @Nullable
@@ -435,6 +439,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     private final ElytraFlightAi elytraFlight = new ElytraFlightAi(this);
     private MaceCombatGoal maceCombat;
     private final InventoryEquipmentSwap totemSwap = new InventoryEquipmentSwap(EquipmentSlot.OFFHAND, Items.TOTEM_OF_UNDYING);
+    private boolean checkForTotem = true;
     private final ItemApproachAi itemApproachAi = new ItemApproachAi(this);
     private final SocialNoticeAi socialNoticeAi = new SocialNoticeAi(this);
     private final ToolAi explorationClimbToolAi = new ToolAi(this);
@@ -986,6 +991,21 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         return this.teamId != null && this.teamLeaderRole;
     }
 
+    /** Publish the pose as well as the shift flag so alternate renderers can animate the gesture. */
+    public void setTeamUpCrouching(boolean crouching) {
+        if (crouching && this.getPose() == Pose.STANDING) {
+            this.teamUpCrouching = true;
+            this.setShiftKeyDown(true);
+            this.setPose(Pose.CROUCHING);
+        } else if (!crouching && this.teamUpCrouching) {
+            this.teamUpCrouching = false;
+            this.setShiftKeyDown(false);
+            if (this.getPose() == Pose.CROUCHING) {
+                this.setPose(Pose.STANDING);
+            }
+        }
+    }
+
     public boolean isTeamUpRequestPending() {
         return this.teamUpRequestPending;
     }
@@ -1384,6 +1404,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                         && !item.getItem().isEmpty()
                         && !PlayerNpcTrashUtil.isDiscarded(item.getItem())
                         && InventoryUtils.isInventoryBackedSupplyDrop(item.getItem())
+                        && !GiftDrop.reservedForOther(item, this)
                         && this.canAcceptGroundPickup(item.getItem())
         ).isEmpty();
     }
@@ -2092,11 +2113,12 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         PlayerNpcHomeUtil.readHome(this, tag);
         this.mainWeaponDisarmed = tag.getBooleanOr("MainWeaponDisarmed", false);
         this.restoreMainHandAfterTemporaryBow();
+        // Restore the temporary rocket first. The mace swap may own the hand item under it.
+        this.elytraFlight.load(tag);
         if (maceCombat != null) maceCombat.load(tag);
         this.repairLegacyRangedMainHandAfterLoad();
         this.materializeCachedMainWeaponAfterLoad();
         this.totemSwap.load(this, tag, "TotemSwapSlot");
-        this.elytraFlight.load(tag);
     }
 
     @Override
@@ -2250,7 +2272,8 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     protected void registerGoals() {
-        this.goalSelector.addGoal(8, new AISocialInteractionGoal(this));
+        this.goalSelector.addGoal(3, new AiMeetPlayerGoal(this));
+        this.goalSelector.addGoal(3, new AISocialInteractionGoal(this));
         this.goalSelector.addGoal(4, new AiObserveEntityGoal(this));
         this.workGoalRegistrationIndex = 0;
         GatherLogsGoal gatherLogsGoal = new GatherLogsGoal(this, 1.0D);
@@ -2622,13 +2645,13 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     private void updateSurvivalTotem() {
-        if (!this.holdsSurvivalTotem() || this.getHealth() > this.getMaxHealth() * 0.30F) {
-            this.totemSwap.restore(this);
-        }
-        if (this.isNoAi() || this.getHealth() > this.getMaxHealth() * 0.30F || this.holdsSurvivalTotem()
-                || this.getMainHandItem().is(Items.TOTEM_OF_UNDYING) || !InventoryUtils.hasItem(this, Items.TOTEM_OF_UNDYING)) {
-            return;
-        }
+        if (this.isNoAi() || this.holdsSurvivalTotem() || maceCombat != null && maceCombat.ownsOffhand()) return;
+        // A consumed totem shrinks in place without an equipment-change callback.
+        if (!this.checkForTotem && !this.totemSwap.active()) return;
+        this.totemSwap.restore(this);
+        this.checkForTotem = false;
+        boolean inMainHand = this.getMainHandItem().is(Items.TOTEM_OF_UNDYING);
+        if (!inMainHand && !this.hasInventoryItem(Items.TOTEM_OF_UNDYING)) return;
         // Return temporary offhand items before taking ownership, including a raised shield.
         for (WrappedGoal running : this.goalSelector.getAvailableGoals()) {
             if (!running.isRunning()) continue;
@@ -2638,9 +2661,16 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
             }
         }
         if (this.isUsingItem() && this.getUsedItemHand() == InteractionHand.OFF_HAND) this.stopUsingItem();
-        if (isMaceAttacking()) maceCombat.releaseSpear();
         this.elytraFlight.releaseRockets();
-        this.totemSwap.equip(this, stack -> stack.is(Items.TOTEM_OF_UNDYING));
+        if (inMainHand) {
+            ItemStack totem = this.getMainHandItem();
+            ItemStack previous = this.getOffhandItem();
+            this.setOffWeaponItem(ItemStack.EMPTY);
+            this.setMainHandItemForAi(previous);
+            this.setItemSlot(EquipmentSlot.OFFHAND, totem);
+        } else {
+            this.totemSwap.equip(this, stack -> stack.is(Items.TOTEM_OF_UNDYING));
+        }
     }
 
     @Override
@@ -2651,6 +2681,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         float previousHealth = this.getHealth();
         boolean hurt = super.hurtServer(serverLevel, damageSource, f);
         if (hurt) {
+            if (this.isAlive() && !this.holdsSurvivalTotem()) this.updateSurvivalTotem();
             AiChatService service = AiChatService.get(serverLevel.getServer());
             if (service != null) {
                 service.interactions().attacked(this, damageSource.getEntity());
@@ -2985,6 +3016,12 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         }
     }
 
+    private boolean canContinueYsmEmote() {
+        AiChatService chat = AiChatService.get(this.getServer());
+        AiChatService.Gesture gesture = chat == null ? null : chat.gesture(this.getUUID());
+        return this.canSociallyNotice(gesture != null && gesture.emoteSequence() == this.getYsmEmoteSequence());
+    }
+
     public int getYsmEmoteCooldown() {
         return this.ysmEmoteCooldown;
     }
@@ -3030,6 +3067,14 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     public boolean canSociallyNotice() {
+        return canSociallyNotice(false);
+    }
+
+    public boolean canPerformChatGesture() {
+        return canSociallyNotice(true);
+    }
+
+    private boolean canSociallyNotice(boolean requested) {
         if (!this.isAlive() || this.isNoAi() || this.getTarget() != null || this.isAggressive()
                 || this.isHealing() || this.isUsingItem() || this.isSleeping() || this.isPassenger()
                 || this.isTeamUpRequestPending() || this.hurtTime > 0 || !this.onGround()
@@ -3045,6 +3090,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
             Goal goal = unwrapGoal(outer);
             if (!(outer instanceof StartupWorkGatedGoal)) {
                 // Combat, invitations, fleeing, pillar safety and other personality actions win.
+                if (requested && (goal instanceof AISocialInteractionGoal || goal instanceof FollowTeamLeaderGoal)) continue;
                 if (!(goal instanceof OpenDoorGoal) && !(goal instanceof NoticeNearbyPlayerGoal)
                         && !(goal instanceof AiBudgetWaitingStrollGoal)) {
                     return false;
@@ -3059,6 +3105,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     public boolean isMainHandReservedForAi() {
         String state = this.getCurrentAiState();
         return this.isMaceAttacking() || SpearCombatAi.using(this, InteractionHand.MAIN_HAND) || this.temporaryBowEquipped
+                || this.elytraFlight.mainHandReserved()
                 || this.isHealing()
                 || this.goalSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).anyMatch(wrapped -> {
                     Goal goal = wrapped.getGoal();
@@ -3468,6 +3515,11 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         this.playExperiencePickupSound();
     }
 
+    @Override
+    protected void pickUpItem(ServerLevel level, ItemEntity itemEntity) {
+        if (!GiftDrop.reservedForOther(itemEntity, this)) super.pickUpItem(level, itemEntity);
+    }
+
     public boolean tryPickupItemEntity(ItemEntity itemEntity) {
         return this.tryPickupItemEntity(itemEntity, true);
     }
@@ -3479,6 +3531,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                 || !itemEntity.isAlive()
                 || itemEntity.isRemoved()
                 || itemEntity.hasPickUpDelay()
+                || GiftDrop.reservedForOther(itemEntity, this)
                 || itemEntity.getItem().isEmpty()
                 || !this.isWithinPlayerLikeItemPickupReach(itemEntity)
                 || !shouldCustomInventoryPickup(itemEntity.getItem())) {
@@ -3560,7 +3613,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                 YesSteveModelCompat.initializeSpawn(this);
                 YesSteveModelCompat.refreshAvailability(this);
             }
-            if (this.ysmEmoteTicks > 0 && (--this.ysmEmoteTicks == 0 || !this.canSociallyNotice())) {
+            if (this.ysmEmoteTicks > 0 && (--this.ysmEmoteTicks == 0 || !this.canContinueYsmEmote())) {
                 this.stopYsmEmote(this.getYsmEmoteSequence());
             }
         }
@@ -3650,7 +3703,12 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     public void setElytraGliding(boolean gliding) {
+        boolean takingOff = gliding && !this.isFallFlying();
         this.setSharedFlag(7, gliding);
+        if (takingOff && this.level() instanceof ServerLevel serverLevel) {
+            AiChatService chat = AiChatService.get(serverLevel.getServer());
+            if (chat != null) chat.contextualSpeech(this, "elytra_flight", null, java.util.List.of("You just took off with your elytra."));
+        }
         if (gliding) this.setPose(Pose.FALL_FLYING);
         else if (this.getPose() == Pose.FALL_FLYING) this.setPose(Pose.STANDING);
     }
@@ -5076,6 +5134,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         if (currentTarget != null
                 && !this.hasInterest(PlayerNpcInterest.HUNT_PLAYERS)
                 && this.isPassiveBuildingBlockedByPlayerTarget(currentTarget)
+                && !this.isChatChallenge(currentTarget)
                 && !this.isRecentRetaliationTarget(currentTarget)
                 && !this.isChestProtectionTarget(currentTarget)) {
             this.setTarget(null);
@@ -5128,6 +5187,11 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                 this.setCurrentAiState(AI_IDLE);
             }
         }
+    }
+
+    private boolean isChatChallenge(LivingEntity target) {
+        AiChatService chat = AiChatService.get(this.getServer());
+        return chat != null && chat.interactions().challenging(this, target);
     }
 
     private boolean isPassiveBuildingBlockedByPlayerTarget(LivingEntity target) {
@@ -5232,6 +5296,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         this.mainWeaponItem = this.getMainHandItem().copy();
         this.offWeaponItem = this.getOffWeaponItem().copy();
         this.seedInventory();
+        this.updateSurvivalTotem();
         this.fishingStarterStringVersion = FISHING_STARTER_STRING_VERSION;
 
         ChatUtil.joinGame(this);
@@ -5277,6 +5342,14 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     @Override
+    public boolean killedEntity(@NotNull ServerLevel level, @NotNull LivingEntity victim, @NotNull DamageSource source) {
+        boolean killed = super.killedEntity(level, victim, source);
+        AiChatService chat = AiChatService.get(level.getServer());
+        if (killed && chat != null) chat.interactions().killed(this, victim);
+        return killed;
+    }
+
+    @Override
     public void awardKillScore(@NotNull Entity entity, @NotNull DamageSource damageSource) {
         super.awardKillScore(entity, damageSource);
         if (entity instanceof LivingEntity livingEntity) {
@@ -5284,13 +5357,18 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                 this.awardStoredExperience(livingEntity.getExperienceReward(serverLevel, this));
             }
         }
-        if (ChatUtil.shouldPlayerNpcTauntKill(this, entity)) {
+        // Vanilla awards the score before killedEntity confirms the kill and reports it to the requester.
+        AiChatService chat = AiChatService.get(this.getServer());
+        if ((chat == null || !chat.interactions().requestedTarget(this, entity)) && ChatUtil.shouldPlayerNpcTauntKill(this, entity)) {
             ChatUtil.scheduleKillerTaunt(this, entity);
         }
     }
 
     @Override
     public void onEquipItem(@NotNull EquipmentSlot pSlot, @NotNull ItemStack pOldItem, @NotNull ItemStack pNewItem) {
+        if (pSlot == EquipmentSlot.OFFHAND || (pSlot == EquipmentSlot.MAINHAND && pNewItem.is(Items.TOTEM_OF_UNDYING))) {
+            this.checkForTotem = true;
+        }
         if (pSlot == EquipmentSlot.MAINHAND && !this.suppressHeldItemCacheUpdate) {
             this.promoteMainWeaponItemFromEquip(pNewItem, pOldItem);
         }

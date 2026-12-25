@@ -1,6 +1,5 @@
 package com.pla.smart_npc.fabric;
 
-import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import com.pla.smart_npc.ai.AiChatService;
 import com.pla.smart_npc.SmartNpc;
@@ -44,9 +43,6 @@ import java.util.concurrent.Executor;
 public final class SmartNpcFabric implements ModInitializer {
     @Override
     public void onInitialize() {
-        ServerMessageEvents.CHAT_MESSAGE.register((message, sender, parameters) -> {
-            if (message.filterMask().isEmpty()) AiChatService.chat(sender, message.decoratedContent().getString());
-        });
         SmartNpcConfigFiles.migrate();
         ModConfigEvents.loading(SmartNpc.MODID).register(SmartNpcNamesConfig::onConfigLoading);
         ModConfigEvents.reloading(SmartNpc.MODID).register(SmartNpcNamesConfig::onConfigReloading);

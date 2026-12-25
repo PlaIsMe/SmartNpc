@@ -133,11 +133,15 @@ public final class YesSteveModelCompat {
 
     /** Returns an ownership token; only that owner may cancel the resulting animation. */
     public static int playRandomEmote(PlayerNpcEntity npc, int ticks) {
-        if (!(npc.level() instanceof ServerLevel serverLevel) || !npc.isYsmActive() || !isEnabled()) {
+        return playRequestedEmote(npc, ticks, false);
+    }
+
+    public static int playRequestedEmote(PlayerNpcEntity npc, int ticks, boolean preferDance) {
+        if (!(npc.level() instanceof ServerLevel) || !npc.isYsmActive() || !isEnabled()) {
             return 0;
         }
         try {
-            String emote = Ysm265ServerAdapter.chooseServerEmote(npc.getYsmModelId(), npc.getRandom());
+            String emote = Ysm265ServerAdapter.chooseServerEmote(npc.getYsmModelId(), npc.getRandom(), preferDance);
             return emote.isEmpty() ? 0 : npc.startYsmEmote(emote, ticks);
         } catch (LinkageError | RuntimeException error) {
             disable(error);

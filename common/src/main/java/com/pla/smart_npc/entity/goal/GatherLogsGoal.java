@@ -303,7 +303,7 @@ public class GatherLogsGoal extends Goal implements GatheringGoal {
             this.traceCanUseBlocked("gather logs blocked: return home priority");
             return false;
         }
-        if (GatherStoneGoal.isStoneSupplyPhaseActive(this.playerNpc, serverLevel)) {
+        if (!NpcGoalBridge.needsLogs(this.playerNpc) && GatherStoneGoal.isStoneSupplyPhaseActive(this.playerNpc, serverLevel)) {
             this.traceCanUseBlocked("gather logs blocked: stone supply phase");
             return false;
         }

@@ -30,7 +30,7 @@ public final class AISocialInteractionGoal extends Goal {
         AiChatService service = AiChatService.get(npc.getServer());
         gesture = service == null ? null : service.gesture(npc.getUUID());
         // With AI disabled or no queued gesture, do not scan the NPC's running goal owners.
-        if (gesture == null || !AiActionGuard.safe(npc) || !npc.canSociallyNotice()) return false;
+        if (gesture == null || !AiActionGuard.safe(npc) || !npc.canPerformChatGesture()) return false;
         partner = gesture == null ? null : npc.getServer().getPlayerList().getPlayer(gesture.player());
         return valid();
     }
@@ -39,6 +39,7 @@ public final class AISocialInteractionGoal extends Goal {
         AiChatService service = AiChatService.get(npc.getServer());
         return service != null && service.ready() && gesture != null && service.gesture(npc.getUUID()) == gesture
                 && npc.getServer().getTickCount() < gesture.expiresAt() && AiActionGuard.safe(npc)
+                && (gesture.emoteSequence() == 0 || npc.getYsmEmoteSequence() == gesture.emoteSequence() && !npc.getYsmEmote().isEmpty())
                 && partner != null && partner.isAlive() && partner.level() == npc.level() && npc.distanceToSqr(partner) <= 256
                 && AiPlayerPreferences.get(npc.getServer()).allows(partner.getUUID());
     }
@@ -46,10 +47,8 @@ public final class AISocialInteractionGoal extends Goal {
     @Override public void tick() {
         if (!valid()) return;
         npc.getLookControl().setLookAt(partner, 30, 30);
-        if (!performed && (gesture.type() == AiAction.Type.TROLL_SWING || gesture.type() == AiAction.Type.SOCIAL_EMOTE)) {
-            var heldItem = npc.getMainHandItem();
-            var animation = gesture.type() == AiAction.Type.TROLL_SWING ? heldItem.getAttackAnimation() : heldItem.getInteractAnimation();
-            npc.swing(InteractionHand.MAIN_HAND, animation, true); // Animation only: no attack call or target assignment.
+        if (!performed && gesture.type() == AiAction.Type.TROLL_SWING) {
+            npc.swing(InteractionHand.MAIN_HAND, npc.getMainHandItem().getAttackAnimation(), true); // Animation only: no attack call or target assignment.
             performed = true;
         }
         if (gesture.type() == AiAction.Type.APPROACH_ENTITY && npc.distanceToSqr(partner) > 9
@@ -62,6 +61,7 @@ public final class AISocialInteractionGoal extends Goal {
     @Override public void stop() {
         AiChatService service = AiChatService.get(npc.getServer());
         if (service != null && service.gesture(npc.getUUID()) == gesture) service.clearGesture(npc.getUUID());
+        if (gesture != null && gesture.emoteSequence() != 0) npc.stopYsmEmote(gesture.emoteSequence());
         if (moved) npc.getNavigation().stop();
         gesture = null; partner = null;
     }

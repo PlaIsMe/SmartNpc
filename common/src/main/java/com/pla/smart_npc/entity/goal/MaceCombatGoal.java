@@ -6,6 +6,7 @@ import com.pla.smart_npc.entity.ai.ElytraFlightAi;
 import com.pla.smart_npc.entity.ai.InventoryEquipmentSwap;
 import com.pla.smart_npc.entity.ai.MaceCombatAi;
 import com.pla.smart_npc.entity.ai.SpearCombatAi;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -36,7 +37,10 @@ public final class MaceCombatGoal extends Goal {
     // A rocket rebound takes about 70 ticks from armor swap to the next hit.
     // Leave room for steering so the combat deadline cannot cut a normal dive short.
     private static final int ROCKET_CHAIN_TICKS = 90;
-    private enum Phase { READY, THROW, LAUNCH, WINGS, JUMP, BOOST, ARMOR, DIVE, LAND }
+    private static final int DIVE_ROCKET_HOLD_TICKS = 3;
+    private static final int POWERED_DESCENT_LIMIT = 26;
+
+    private enum Phase { READY, THROW, LAUNCH, WINGS, JUMP, BOOST, DIVE_BOOST, POWERED_DESCENT, ARMOR, DIVE, LAND }
 
     private final PlayerNpcEntity npc;
     private LivingEntity target;
@@ -52,6 +56,9 @@ public final class MaceCombatGoal extends Goal {
     private Vec3 targetVelocity;
     private boolean suppressRescue;
     private boolean advanced;
+    private boolean rocketDescent;
+    private boolean spearForDive;
+    private int spearWindupTicks;
 
     public MaceCombatGoal(PlayerNpcEntity npc) {
         this.npc = npc;
@@ -181,7 +188,10 @@ public final class MaceCombatGoal extends Goal {
             }
             case LAUNCH -> {
                 if (!npc.onGround() && npc.getDeltaMovement().y > 0) {
-                    if (hold(Items.MACE)) beginDive();
+                    if (hold(Items.MACE)) {
+                        chooseOffhandForDive();
+                        beginDive();
+                    }
                     else stop();
                 } else if (phaseTick > 8) stop();
             }
@@ -200,8 +210,21 @@ public final class MaceCombatGoal extends Goal {
                 if (!npc.isFallFlying() || phaseTick > 45 || !clearAhead(level)) {
                     stop();
                 } else if (npc.getY() >= climbY || phaseTick >= 8 && npc.getDeltaMovement().y <= 0) {
-                    if (!holdArmor()) stop();
-                    else enter(Phase.ARMOR);
+                    if ((spearForDive || npc.holdsSurvivalTotem()) && delta.y < -6) prepareDescent();
+                    else armForDive();
+                }
+            }
+            case DIVE_BOOST -> {
+                if (!npc.isFallFlying() || shouldEndPoweredDescent(level, delta)) {
+                    armForDive();
+                } else if (phaseTick >= DIVE_ROCKET_HOLD_TICKS) {
+                    if (npc.getElytraFlight().boostWithRocket(level)) enter(Phase.POWERED_DESCENT);
+                    else armForDive();
+                }
+            }
+            case POWERED_DESCENT -> {
+                if (!npc.isFallFlying() || phaseTick >= POWERED_DESCENT_LIMIT || shouldEndPoweredDescent(level, delta)) {
+                    armForDive();
                 }
             }
             case ARMOR -> {
@@ -218,16 +241,31 @@ public final class MaceCombatGoal extends Goal {
         }
     }
 
+    private void chooseOffhandForDive() {
+        ItemStack candidate = findOffhandSpear();
+        if (candidate.isEmpty() && SpearCombatAi.isSpear(npc.getMainHandItem())) candidate = npc.getMainHandItem();
+        var kineticWeapon = candidate.get(DataComponents.KINETIC_WEAPON);
+        boolean hasSpear = kineticWeapon != null && !bound(npc.getOffhandItem());
+        spearForDive = hasSpear && (!npc.holdsSurvivalTotem() || npc.getRandom().nextBoolean());
+        spearWindupTicks = spearForDive ? kineticWeapon.delayTicks() : 0;
+    }
+
+    private ItemStack findOffhandSpear() {
+        if (SpearCombatAi.isSpear(npc.getOffhandItem())) return npc.getOffhandItem();
+        for (int i = 0; i < npc.getInventory().getContainerSize(); i++) {
+            ItemStack stack = npc.getInventory().getItem(i);
+            if (SpearCombatAi.isSpear(stack)) return stack;
+        }
+        return ItemStack.EMPTY;
+    }
+
     private void beginDive() {
         enter(Phase.DIVE);
         // A short wind-charge arc needs the wind-up to begin on ascent. A rocket
-        // dive starts only after the wings and offhand rocket have been put away.
-        if (npc.holdsSurvivalTotem() || bound(npc.getOffhandItem())) return;
-        ItemStack candidate = npc.getOffhandItem();
-        for (int i = 0; !SpearCombatAi.isSpear(candidate) && i < npc.getInventory().getContainerSize(); i++) {
-            candidate = npc.getInventory().getItem(i);
-        }
-        if (!SpearCombatAi.isSpear(candidate)) return;
+        // dive starts only after the wings and rocket have been put away.
+        if (!spearForDive || bound(npc.getOffhandItem())) return;
+        ItemStack candidate = findOffhandSpear();
+        if (candidate.isEmpty()) return;
         spear = new InventoryEquipmentSwap(EquipmentSlot.OFFHAND, candidate.getItem());
         if (spear.equip(npc, SpearCombatAi::isSpear)) SpearCombatAi.prime(npc, InteractionHand.OFF_HAND);
         else spear = null;
@@ -244,6 +282,36 @@ public final class MaceCombatGoal extends Goal {
         if (SpearCombatAi.using(npc, InteractionHand.OFF_HAND)) npc.stopUsingItem();
         spear.restore(npc);
         spear = null;
+    }
+
+    public boolean ownsOffhand() {
+        return spear != null;
+    }
+
+    private void prepareDescent() {
+        var flight = npc.getElytraFlight();
+        flight.stopRocketBoost();
+        rocketDescent = true;
+        if (flight.prepareRocket()) enter(Phase.DIVE_BOOST);
+        else armForDive();
+    }
+
+    private boolean shouldEndPoweredDescent(ServerLevel level, Vec3 delta) {
+        double descentSpeed = Math.max(0, -npc.getDeltaMovement().y);
+        // Allow time for the armor and mace swaps plus the spear's charge before impact.
+        double changeoverHeight = 4.5 + 3 * descentSpeed;
+        if (spearWindupTicks > 0) {
+            int ticksToSmash = spearWindupTicks + 3;
+            changeoverHeight = Math.max(changeoverHeight,
+                    2.3 + ticksToSmash * (descentSpeed + 0.04 * (ticksToSmash + 1)));
+        }
+        return -delta.y <= changeoverHeight || !clearAhead(level);
+    }
+
+    private void armForDive() {
+        if (rocketDescent) npc.getElytraFlight().stopRocketBoost();
+        if (holdArmor()) enter(Phase.ARMOR);
+        else stop();
     }
 
     private void dive(ServerLevel level, Vec3 delta) {
@@ -277,6 +345,7 @@ public final class MaceCombatGoal extends Goal {
             } else if (!burst) {
                 enter(Phase.LAND);
             } else {
+                chooseOffhandForDive();
                 beginDive();
             }
             return;
@@ -335,7 +404,11 @@ public final class MaceCombatGoal extends Goal {
             stop();
             return;
         }
-        climbY = Math.max(npc.getY() + 5, target.getY() + npc.getRandom().nextIntBetweenInclusive(10, 18));
+        rocketDescent = false;
+        chooseOffhandForDive();
+        // A spear dive needs room for rocket thrust followed by a charged fall in armor.
+        int extraClimb = spearWindupTicks == 0 ? 0 : spearWindupTicks + 6;
+        climbY = Math.max(npc.getY() + 5, target.getY() + npc.getRandom().nextIntBetweenInclusive(10, 18) + extraClimb);
         if (ElytraFlightAi.usableWings(npc.getItemBySlot(EquipmentSlot.CHEST))) prepareJump();
         else if (hold(Items.ELYTRA)) enter(Phase.WINGS);
         else stop();
@@ -358,13 +431,17 @@ public final class MaceCombatGoal extends Goal {
     /** Applied after LookControl, before the vanilla flight and rocket updates. */
     public void aim() {
         Vec3 delta = target.getEyePosition().subtract(npc.getEyePosition());
-        if (phase == Phase.BOOST) delta = delta.add(targetVelocity.scale(5));
+        if (phase == Phase.BOOST || phase == Phase.DIVE_BOOST || phase == Phase.POWERED_DESCENT) {
+            delta = delta.add(targetVelocity.scale(5));
+        }
         float yaw = (float) Math.toDegrees(Math.atan2(-delta.x, delta.z));
         double distance = delta.horizontalDistance();
         double pitch = -Math.toDegrees(Math.atan2(delta.y, distance));
         if (phase == Phase.THROW || phase == Phase.LAUNCH) pitch = 90;
-        if (phase == Phase.WINGS || phase == Phase.JUMP || phase == Phase.BOOST || phase == Phase.ARMOR) {
+        if (phase == Phase.WINGS || phase == Phase.JUMP || phase == Phase.BOOST || phase == Phase.ARMOR && !rocketDescent) {
             pitch = -Math.toDegrees(Math.atan2(Math.max(5, climbY - npc.getY()), Math.max(0, distance - 1.5)));
+        } else if (phase == Phase.DIVE_BOOST || phase == Phase.POWERED_DESCENT) {
+            pitch = Mth.clamp(pitch, 25, 85);
         }
         if (distance > 0.2) {
             npc.setYRot(yaw);
@@ -405,6 +482,7 @@ public final class MaceCombatGoal extends Goal {
         npc.getElytraFlight().endBoost();
         restoreHand();
         phase = null;
+        rocketDescent = false;
         if (advanced) npc.equipBestArmorFromInventory();
         npc.setXRot(0);
         npc.setCurrentAiState(PlayerNpcEntity.AI_IDLE);

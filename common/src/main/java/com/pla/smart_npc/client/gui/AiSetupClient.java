@@ -3,6 +3,7 @@ package com.pla.smart_npc.client.gui;
 import com.google.gson.Gson;
 import com.mojang.blaze3d.Blaze3D;
 import com.pla.smart_npc.ai.AiModelDownloader;
+import com.pla.smart_npc.ai.AiModelStorage;
 import com.pla.smart_npc.ai.AiSetupManager;
 import com.pla.smart_npc.network.AiSetupRequestPacket;
 import com.pla.smart_npc.network.AiSetupStatePacket;
@@ -35,12 +36,10 @@ public final class AiSetupClient {
             return;
         }
         // Resolve locally; a remote settings packet must never choose a path to open on the client.
-        var models = Platform.getConfigFolder().resolve("smart_npc").resolve("models").toAbsolutePath().normalize();
         error = "";
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             try {
-                java.nio.file.Files.createDirectories(models);
-                Blaze3D.openPath(models);
+                Blaze3D.openPath(AiModelStorage.directory());
             } catch (Exception failure) {
                 minecraft.execute(() -> error = "Could not open model directory: " + message(failure));
             }
@@ -68,7 +67,7 @@ public final class AiSetupClient {
         }
         if (local == null) {
             var directory = Platform.getConfigFolder().resolve("smart_npc");
-            downloader = new AiModelDownloader(directory);
+            downloader = new AiModelDownloader();
             local = new AiSetupManager(directory, downloader);
         }
         AiSetupManager manager = local;
