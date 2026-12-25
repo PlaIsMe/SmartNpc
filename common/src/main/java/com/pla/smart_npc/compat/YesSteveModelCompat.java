@@ -30,6 +30,10 @@ public final class YesSteveModelCompat {
     }
 
     public static int playRandomEmote(PlayerNpcEntity npc, int ticks) {
+        return playRequestedEmote(npc, ticks, false);
+    }
+
+    public static int playRequestedEmote(PlayerNpcEntity npc, int ticks, boolean preferDance) {
         return 0;
     }
 

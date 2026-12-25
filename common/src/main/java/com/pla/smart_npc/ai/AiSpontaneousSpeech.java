@@ -49,7 +49,6 @@ final class AiSpontaneousSpeech {
                 if (npc.getRandom().nextBoolean()) spoke = noticeCreature(npc);
                 if (!spoke) spoke = service.spontaneousSpeech(npc, "activity_commentary", null, List.of(
                         "Current activity: " + npc.getCurrentAiState().replace("ai.player_npc.", "").replace('_', ' '),
-                        "Activity detail: " + npc.getCurrentAiDetail(),
                         "Use the current world.weather and world.exposed facts for any weather remark."), false);
             }
             if (spoke) {

@@ -8,6 +8,8 @@
     "ServerChunkCacheAccessor",
     "MonsterMixin",
     "EntityAllianceMixin",
+    "ItemEntityMixin",
+    "PlayerListChatMixin",
     "BoatMixin",
     "MinecartMixin"
   ],

@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.ai.NpcGoalBridge;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.BreakingBlockAi;
@@ -46,6 +47,14 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
     private static final Set<PlayerNpcEntity> ACTIVE_STONE_GATHERERS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<PlayerNpcEntity, NearbyStoneTargetCache> NEARBY_STONE_TARGET_CACHE = new WeakHashMap<>();
     private static final int SEARCH_RADIUS = 24;
+    // The routine scan starts below the NPC. An explicit request checks nearby exposed stone first.
+    private static final List<BlockPos> REQUEST_OFFSETS = BlockPos.betweenClosedStream(-4, -2, -4, 4, 2, 4)
+            .filter(pos -> pos.getX() != 0 || pos.getZ() != 0)
+            .map(BlockPos::immutable)
+            .sorted(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.ZERO) + 4 * Math.abs(pos.getY())))
+            .toList();
+    private int requestCursor;
+    private int lastRequestTick = -1;
     private static final int MAX_GATHER_TICKS = 20 * 120;
     private static final int REQUIRED_BREAK_TICKS = 70;
     private static final int REPATH_INTERVAL_TICKS = 20;
@@ -208,6 +217,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
     }
 
     private static boolean isStoneSupplyPhaseActiveWithAvailablePickaxe(PlayerNpcEntity playerNpc, ServerLevel serverLevel) {
+        if (playerNpc != null && NpcGoalBridge.needsStone(playerNpc)) return true;
         if (playerNpc == null || !hasEnoughLogsForStonePhase(playerNpc)) {
             return false;
         }
@@ -598,6 +608,20 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
 
         this.stoneQueue.clear();
         BlockPos center = this.playerNpc.blockPosition();
+        var order = NpcGoalBridge.order(this.playerNpc);
+        if (order != null && order.stone()) {
+            if (lastRequestTick != order.issuedAt()) {
+                lastRequestTick = order.issuedAt();
+                requestCursor = 0;
+            }
+            // Replace the ordinary scan for this slice and reuse the normal protection and path checks.
+            for (int i = 0; i < 16; i++) {
+                BlockPos candidate = center.offset(REQUEST_OFFSETS.get(requestCursor));
+                requestCursor = (requestCursor + 1) % REQUEST_OFFSETS.size();
+                if (this.isValidTarget(serverLevel, candidate)) this.stoneQueue.addLast(candidate);
+            }
+            return this.selectQueuedTarget(serverLevel, pathBudget);
+        }
         for (StoneCluster cluster : StoneAi.findNearby(
                 serverLevel,
                 center,
@@ -625,6 +649,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
             }
             if (!serverLevel.hasChunkAt(candidate)
                     || !StoneAi.isGatherableStone(serverLevel.getBlockState(candidate))
+                    || !NpcGoalBridge.acceptsStone(this.playerNpc, serverLevel.getBlockState(candidate))
                     || isCurrentFeetColumnTarget(this.playerNpc, candidate)
                     || isInsideProtectedStoneTarget(this.playerNpc, candidate)) {
                 continue;
@@ -806,6 +831,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
         }
         BlockState state = serverLevel.getBlockState(pos);
         return StoneAi.isGatherableStone(state)
+                && NpcGoalBridge.acceptsStone(this.playerNpc, state)
                 && !isCurrentFeetColumnTarget(this.playerNpc, pos)
                 && !isInsideProtectedStoneTarget(this.playerNpc, pos);
     }
@@ -1736,6 +1762,7 @@ public class GatherStoneGoal extends Goal implements GatheringGoal {
         boolean stayHomeForWeather = this.shouldStayHomeForWeather(serverLevel);
         boolean preparedBase = hasPreparedBaseForStone(this.playerNpc, serverLevel);
         boolean accessAllowed = this.clearedAccessForTarget
+                || NpcGoalBridge.needsStone(this.playerNpc)
                 || fishingSupportJob
                 || farmingSupportJob
                 || exploringSupplyJob

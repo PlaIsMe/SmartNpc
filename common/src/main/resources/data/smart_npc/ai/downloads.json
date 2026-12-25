@@ -33,9 +33,9 @@
       "id": "qwen2.5-0.5b-en_us",
       "name": "Qwen2.5 0.5B",
       "file": "en_us_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
-      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-en-us-v1.0/en_us_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-en-us-v1.1/en_us_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
       "downloadBytes": 397807488,
-      "sha256": "3c0fde03367c587684f0d8ecaeef73cf2596b74edd82b0204fe479d9f467e331",
+      "sha256": "84e89520f33f63227373f46c80eae656204a29b4ec94897cc0b583e4d08350a2",
       "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
       "engineRequirement": "Qwen3.5-capable llama.cpp; startup compatibility probe required",
       "description": "Smart NPC fine-tuned model; English",
@@ -47,9 +47,9 @@
       "id": "qwen2.5-0.5b-zh_cn",
       "name": "Qwen2.5 0.5B",
       "file": "zh_cn_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
-      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-zh-cn-v1.0/zh_cn_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-zh-cn-v1.1/zh_cn_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
       "downloadBytes": 397807488,
-      "sha256": "4b72c5735b82f7b01cfa47070ef446a69069068a2695f7216cd5183374ca6d9a",
+      "sha256": "bb09d056d3de6fdbc4776529c58a7e7880c59ae29b0aaa1418f3e5d570cc498a",
       "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
       "engineRequirement": "Qwen3.5-capable llama.cpp; startup compatibility probe required",
       "description": "Smart NPC fine-tuned model; Simplified Chinese",
@@ -89,9 +89,9 @@
       "id": "qwen3.5-0.8b-en_us",
       "name": "Qwen3.5 0.8B",
       "file": "en_us_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
-      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-en-us-v1.0/en_us_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-en-us-v1.1/en_us_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
       "downloadBytes": 541903392,
-      "sha256": "41c986129a11d247dee1e72e9620f9e5bc06760c17ba4c971ee10cfc51449717",
+      "sha256": "eda71bec223f7a2d939e1664be233e85875413c72bc1efd69bd0672010b80ac7",
       "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen3.5-0.8B",
       "engineRequirement": "Qwen3.5-capable llama.cpp; startup compatibility probe required",
       "description": "Smart NPC fine-tuned model; English",
@@ -103,9 +103,9 @@
       "id": "qwen3.5-0.8b-zh_cn",
       "name": "Qwen3.5 0.8B",
       "file": "zh_cn_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
-      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-zh-cn-v1.0/zh_cn_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-zh-cn-v1.1/zh_cn_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
       "downloadBytes": 541903392,
-      "sha256": "7a9358bde6948c5f36a1ebdbbc1df2a2037fa8215e2ce3a8ea97392c414b85ee",
+      "sha256": "35b189b8d2c2c84bc1ba2860a4c5e55b40d0b710e4181925023c89778a34b5a6",
       "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen3.5-0.8B",
       "engineRequirement": "Qwen3.5-capable llama.cpp; startup compatibility probe required",
       "description": "Smart NPC fine-tuned model; Simplified Chinese",
@@ -131,9 +131,9 @@
       "id": "qwen2.5-0.5b-vi_vn",
       "name": "Qwen2.5 0.5B",
       "file": "vi_vn_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
-      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-vi-vn-v1.0/vi_vn_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-vi-vn-v1.1/vi_vn_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
       "downloadBytes": 397807488,
-      "sha256": "cc139af02f341f9ebd33a06160b50ba0249baac6c53185d2445f55c3db36a641",
+      "sha256": "bde05e1a7fa49b7a3d2d4d62755f73f4ec1382474cc5405e0d30e84d6b226f5d",
       "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
       "engineRequirement": "Qwen3.5-capable llama.cpp; startup compatibility probe required",
       "description": "Smart NPC fine-tuned model; Vietnamese",
@@ -159,9 +159,9 @@
       "id": "qwen3.5-0.8b-vi_vn",
       "name": "Qwen3.5 0.8B",
       "file": "vi_vn_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
-      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-vi-vn-v1.0/vi_vn_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-vi-vn-v1.1/vi_vn_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
       "downloadBytes": 541903392,
-      "sha256": "49e8a4812e8b3b2a883ad35d04fec0f21534205aca5042c312025186e59f3888",
+      "sha256": "0dd9bf36375323a48171b1d7d269c5d8427884a02e16f84d733e29100f1a71da",
       "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen3.5-0.8B",
       "engineRequirement": "Qwen3.5-capable llama.cpp; startup compatibility probe required",
       "description": "Smart NPC fine-tuned model; Vietnamese",
@@ -201,9 +201,9 @@
       "id": "qwen3.5-0.8b-en_us-unfiltered",
       "name": "Qwen3.5 0.8B",
       "file": "en_us_smartnpc-qwen3.5-0.8b-unfiltered-Q4_K_M.gguf",
-      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-en-us-v1.0/en_us_smartnpc-qwen3.5-0.8b-unfiltered-Q4_K_M.gguf",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-en-us-v1.1/en_us_smartnpc-qwen3.5-0.8b-unfiltered-Q4_K_M.gguf",
       "downloadBytes": 541903392,
-      "sha256": "a6bc918b49f1fdde6115b3eacc587aac12c5d8cfb053122223b22d9706c0315e",
+      "sha256": "78fb2c0a5f0719d496fea0d27a3e06a4509c0ba0bb82ab508f7ebd995e78a0b2",
       "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen3.5-0.8B",
       "engineRequirement": "Qwen3.5-capable llama.cpp; startup compatibility probe required",
       "description": "Smart NPC fine-tuned model; English (Unfiltered; frequent profanity)",
@@ -222,8 +222,64 @@
       "description": "Smart NPC fine-tuned model; English (Unfiltered)",
       "file": "en_us_smartnpc-qwen2.5-0.5b-instruct-unfiltered-Q4_K_M.gguf",
       "downloadBytes": 397807488,
-      "sha256": "ba332f7c72cfbcff106922567c4c7fcafc24856b7aa03d9f4319a1bdb4b219c8",
-      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-en-us-v1.0/en_us_smartnpc-qwen2.5-0.5b-instruct-unfiltered-Q4_K_M.gguf"
+      "sha256": "8ee138856f4bc160641384cdf7ca9db5439f875b5a2f16d30500da3c9bd47018",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-en-us-v1.1/en_us_smartnpc-qwen2.5-0.5b-instruct-unfiltered-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen2.5-0.5b-ko_kr",
+      "name": "Qwen2.5 0.5B",
+      "family": "qwen2.5-0.5b",
+      "language": "ko_kr",
+      "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+      "engineRequirement": "llama.cpp with Qwen2 support; startup compatibility probe required",
+      "ramEstimate": "≈ 0.5 GB",
+      "description": "Smart NPC fine-tuned model; Korean",
+      "file": "ko_kr_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
+      "downloadBytes": 397807488,
+      "sha256": "ee66d8f146a418d787197aaa91412855df8a3c133c955e475ac1ebd93948bd59",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-ko-kr-v1.1/ko_kr_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen3.5-0.8b-ko_kr",
+      "name": "Qwen3.5 0.8B",
+      "family": "qwen3.5-0.8b",
+      "language": "ko_kr",
+      "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen3.5-0.8B",
+      "engineRequirement": "Qwen3.5-capable llama.cpp; startup compatibility probe required",
+      "ramEstimate": "≈ 1 GB",
+      "description": "Smart NPC fine-tuned model; Korean",
+      "file": "ko_kr_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
+      "downloadBytes": 541903392,
+      "sha256": "4bf5735561229a0449c6ad79bd7c8872332e36e482128634f3067739aafa8377",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-ko-kr-v1.1/ko_kr_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen2.5-0.5b-ja_jp",
+      "name": "Qwen2.5 0.5B",
+      "family": "qwen2.5-0.5b",
+      "language": "ja_jp",
+      "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+      "engineRequirement": "llama.cpp with Qwen2 support; startup compatibility probe required",
+      "ramEstimate": "≈ 0.5 GB",
+      "description": "Smart NPC fine-tuned model; Japanese",
+      "file": "ja_jp_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
+      "downloadBytes": 397807488,
+      "sha256": "2ccd305ed843ff8abf70d5f126d2244eb458643a820650ca7fae79644bb69065",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-ja-jp-v1.1/ja_jp_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen3.5-0.8b-ja_jp",
+      "name": "Qwen3.5 0.8B",
+      "family": "qwen3.5-0.8b",
+      "language": "ja_jp",
+      "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen3.5-0.8B",
+      "engineRequirement": "Qwen3.5-capable llama.cpp; startup compatibility probe required",
+      "ramEstimate": "≈ 1 GB",
+      "description": "Smart NPC fine-tuned model; Japanese",
+      "file": "ja_jp_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
+      "downloadBytes": 541903392,
+      "sha256": "be0fc98bc7a376c95dc8c9350da55f09efb9eb0c567e9ecf6c7c56d84670ac79",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-ja-jp-v1.1/ja_jp_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf"
     }
   ],
   "runtimes": [
@@ -234,5 +290,55 @@
       "executable": "llama-server.exe"
     }
   ],
-  "catalogRevision": 17
+  "catalogRevision": 20,
+  "superseded": [
+    {
+      "id": "qwen2.5-0.5b-en_us",
+      "file": "en_us_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
+      "downloadBytes": 397807488,
+      "sha256": "3c0fde03367c587684f0d8ecaeef73cf2596b74edd82b0204fe479d9f467e331"
+    },
+    {
+      "id": "qwen3.5-0.8b-en_us",
+      "file": "en_us_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
+      "downloadBytes": 541903392,
+      "sha256": "41c986129a11d247dee1e72e9620f9e5bc06760c17ba4c971ee10cfc51449717"
+    },
+    {
+      "id": "qwen3.5-0.8b-en_us-unfiltered",
+      "file": "en_us_smartnpc-qwen3.5-0.8b-unfiltered-Q4_K_M.gguf",
+      "downloadBytes": 541903392,
+      "sha256": "a6bc918b49f1fdde6115b3eacc587aac12c5d8cfb053122223b22d9706c0315e"
+    },
+    {
+      "id": "qwen2.5-0.5b-en_us-unfiltered",
+      "file": "en_us_smartnpc-qwen2.5-0.5b-instruct-unfiltered-Q4_K_M.gguf",
+      "downloadBytes": 397807488,
+      "sha256": "ba332f7c72cfbcff106922567c4c7fcafc24856b7aa03d9f4319a1bdb4b219c8"
+    },
+    {
+      "id": "qwen2.5-0.5b-zh_cn",
+      "file": "zh_cn_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
+      "downloadBytes": 397807488,
+      "sha256": "4b72c5735b82f7b01cfa47070ef446a69069068a2695f7216cd5183374ca6d9a"
+    },
+    {
+      "id": "qwen3.5-0.8b-zh_cn",
+      "file": "zh_cn_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
+      "downloadBytes": 541903392,
+      "sha256": "7a9358bde6948c5f36a1ebdbbc1df2a2037fa8215e2ce3a8ea97392c414b85ee"
+    },
+    {
+      "id": "qwen2.5-0.5b-vi_vn",
+      "file": "vi_vn_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
+      "downloadBytes": 397807488,
+      "sha256": "cc139af02f341f9ebd33a06160b50ba0249baac6c53185d2445f55c3db36a641"
+    },
+    {
+      "id": "qwen3.5-0.8b-vi_vn",
+      "file": "vi_vn_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
+      "downloadBytes": 541903392,
+      "sha256": "49e8a4812e8b3b2a883ad35d04fec0f21534205aca5042c312025186e59f3888"
+    }
+  ]
 }

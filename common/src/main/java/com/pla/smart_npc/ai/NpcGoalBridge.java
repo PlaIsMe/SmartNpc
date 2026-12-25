@@ -2,9 +2,17 @@ package com.pla.smart_npc.ai;
 
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.ResourceAi;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.UUID;
@@ -13,8 +21,9 @@ import java.util.List;
 
 /** Short, session-owned requests; existing work goals keep all their normal safety checks. */
 public final class NpcGoalBridge {
-    public record Order(AiAction.Type type, UUID player, String item, int targetCount, int expiresAt) {
+    public record Order(AiAction.Type type, UUID player, String item, int targetCount, int issuedAt, int expiresAt) {
         public boolean work() { return type == AiAction.Type.GATHER_ITEM || type == AiAction.Type.MINE_RESOURCE; }
+        public boolean stone() { return "minecraft:stone".equals(item) || "minecraft:cobblestone".equals(item); }
     }
     private NpcGoalBridge() {}
     public static Order order(PlayerNpcEntity npc) {
@@ -30,6 +39,23 @@ public final class NpcGoalBridge {
         return order != null && order.type() == AiAction.Type.STOP_CURRENT_GOAL;
     }
     public static boolean blocksFollowing(PlayerNpcEntity npc) { return order(npc) != null; }
+    public static boolean needsOre(PlayerNpcEntity npc) {
+        Order order = order(npc);
+        return order != null && order.type() == AiAction.Type.MINE_RESOURCE && !order.stone() && count(npc, order.item()) < order.targetCount();
+    }
+    public static boolean needsStone(PlayerNpcEntity npc) {
+        Order order = order(npc);
+        return order != null && order.stone() && workCount(npc, order.item()) < order.targetCount();
+    }
+    public static boolean acceptsStone(PlayerNpcEntity npc, BlockState state) {
+        Order order = order(npc);
+        return order == null || !order.stone() || state.is(net.minecraft.world.level.block.Blocks.STONE)
+                || state.is(net.minecraft.world.level.block.Blocks.COBBLESTONE);
+    }
+    static int workCount(PlayerNpcEntity npc, String item) {
+        // Normal pickaxes drop cobblestone. Silk Touch can return stone itself.
+        return count(npc, item) + ("minecraft:stone".equals(item) ? count(npc, "minecraft:cobblestone") : 0);
+    }
     public static boolean needsLogs(PlayerNpcEntity npc) {
         Order order = order(npc);
         return order != null && order.type() == AiAction.Type.GATHER_ITEM && count(npc, order.item()) < order.targetCount();
@@ -70,52 +96,105 @@ public final class NpcGoalBridge {
         }
         return candidates;
     }
-    /** Resolve once on the server thread, then use the existing atomic inventory transfer. */
-    public static boolean give(PlayerNpcEntity npc, ServerPlayer player, AiAction action, AiConfig config) {
+    /** Resolve a request to one exact carried ID before travel or transfer. */
+    static AiAction resolveGift(PlayerNpcEntity npc, AiAction request, AiConfig config) {
+        String key = request.item();
+        if (request.count() < 1 || request.count() > config.maxGiftCount) return null;
+        boolean wood = key.equals("wood");
+        boolean food = key.equals("food");
+        boolean blocks = key.matches("(?:building_)?blocks?|building_stuff");
+        if (wood || food || blocks || key.matches("items?|anything|something|stuff")) {
+            List<String> eligible = new ArrayList<>();
+            for (int slot = 0; slot < npc.getInventory().getContainerSize(); slot++) {
+                ItemStack stack = npc.getInventory().getItem(slot);
+                if (stack.isEmpty()) continue;
+                if (wood && !stack.is(ItemTags.LOGS) && !stack.is(ItemTags.PLANKS)) continue;
+                if (food && !stack.has(DataComponents.FOOD)) continue;
+                if (blocks && (!(stack.getItem() instanceof BlockItem block)
+                        || !block.getBlock().defaultBlockState().isSolidRender())) continue;
+                String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                if (!eligible.contains(id) && (config.giftItems.contains("*") || config.giftItems.contains(id))
+                        && count(npc, id) >= request.count()) eligible.add(id);
+            }
+            if (eligible.isEmpty()) return null;
+            return new AiAction(request.type(), "PLAYER", eligible.get(npc.getRandom().nextInt(eligible.size())), request.count());
+        }
+        List<String> forms = new ArrayList<>();
+        forms.add(key);
+        if (key.endsWith("s")) forms.add(key.substring(0, key.length() - 1));
+        if (key.endsWith("es")) forms.add(key.substring(0, key.length() - 2));
+        if (key.endsWith("ies")) forms.add(key.substring(0, key.length() - 3) + "y");
+        for (String form : forms) {
+            AiAction query = new AiAction(request.type(), "PLAYER", form, request.count());
+            for (String candidate : giftCandidates(npc, query, config)) {
+                if (candidate.equals(form) || candidate.endsWith(":" + form))
+                    return new AiAction(request.type(), "PLAYER", candidate, request.count());
+            }
+        }
+        for (String form : forms) {
+            // Never turn "diamonds" into a diamond sword or "iron" into iron armor.
+            if (!form.matches("log|plank|sapling|wool|sword|axe|pickaxe|shovel|hoe|helmet|boots|chestplate|leggings|wood")) continue;
+            AiAction query = new AiAction(request.type(), "PLAYER", form, request.count());
+            List<String> matches = giftCandidates(npc, query, config).stream().filter(id -> id.endsWith("_" + form) || id.endsWith("_" + form + "s")).toList();
+            if (matches.size() == 1 || !matches.isEmpty() && form.matches("log|plank")) return new AiAction(request.type(), "PLAYER", matches.get(0), request.count());
+        }
+        return null;
+    }
+
+    private record Portion(int slot, ItemStack stack) {}
+
+    /** A gift leaves storage only when the world accepts every drop. Pickup is ordinary contact pickup. */
+    public static boolean give(PlayerNpcEntity npc, LivingEntity recipient, AiAction action, AiConfig config) {
+        if (!(npc.level() instanceof ServerLevel level) || action.type() != AiAction.Type.GIVE_ITEM
+                || !config.actionsEnabled || !config.giftsEnabled || !AiActionGuard.safe(npc)
+                || !(recipient instanceof ServerPlayer || recipient instanceof PlayerNpcEntity && config.npcConversations)
+                || recipient == npc || recipient.level() != level || !recipient.isAlive() || recipient.isSpectator()
+                || npc.distanceToSqr(recipient) > 16 || !npc.hasLineOfSight(recipient)) return false;
         List<String> candidates = giftCandidates(npc, action, config);
         if (candidates.isEmpty()) return false;
         String item = candidates.get(npc.getRandom().nextInt(candidates.size()));
-        int amount = action.count() == 0 ? 1 + npc.getRandom().nextInt(Math.min(config.maxGiftCount, count(npc, item))) : action.count();
-        return give(npc, player, new AiAction(AiAction.Type.GIVE_ITEM, "PLAYER", item, amount));
-    }
-    /** Preflight total capacity for each exact component-bearing stack before committing anything. */
-    public static boolean give(PlayerNpcEntity npc, ServerPlayer player, AiAction action) {
-        ResourceLocation id = ResourceLocation.tryParse(action.item());
-        if (id == null || count(npc, action.item()) < action.count()) return false;
-        ItemStack[] destination = new ItemStack[36];
-        for (int i = 0; i < destination.length; i++) destination[i] = player.getInventory().getItem(i).copy();
-        int remaining = action.count();
-        int[] remove = new int[npc.getInventory().getContainerSize()];
-        for (int slot = 0; slot < remove.length && remaining > 0; slot++) {
-            ItemStack source = npc.getInventory().getItem(slot);
-            if (!BuiltInRegistries.ITEM.getKey(source.getItem()).equals(id)) continue;
+        int remaining = action.count() == 0 ? 1 + npc.getRandom().nextInt(Math.min(config.maxGiftCount, count(npc, item))) : action.count();
+        var inventory = npc.getInventory();
+        List<Portion> portions = new ArrayList<>();
+        for (int slot = 0; slot < inventory.getContainerSize() && remaining > 0; slot++) {
+            ItemStack source = inventory.getItem(slot);
+            if (source.isEmpty() || !BuiltInRegistries.ITEM.getKey(source.getItem()).toString().equals(item)) continue;
             int amount = Math.min(remaining, source.getCount());
-            ItemStack transfer = source.copyWithCount(amount);
-            for (int pass = 0; pass < 2 && !transfer.isEmpty(); pass++) {
-                for (int i = 0; i < destination.length && !transfer.isEmpty(); i++) {
-                    ItemStack target = destination[i];
-                    if (pass == 0 && !target.isEmpty() && ItemStack.isSameItemSameComponents(target, transfer)) {
-                        int inserted = Math.min(transfer.getCount(), Math.min(64, target.getMaxStackSize()) - target.getCount());
-                        if (inserted > 0) { target.grow(inserted); transfer.shrink(inserted); }
-                    } else if (pass == 1 && target.isEmpty()) {
-                        int inserted = Math.min(transfer.getCount(), Math.min(64, transfer.getMaxStackSize()));
-                        destination[i] = transfer.copyWithCount(inserted);
-                        transfer.shrink(inserted);
-                    }
-                }
-            }
-            if (!transfer.isEmpty()) return false;
-            remove[slot] = amount;
+            portions.add(new Portion(slot, source.copyWithCount(amount)));
             remaining -= amount;
         }
         if (remaining != 0) return false;
-        // Both containers belong to this server thread, and no callbacks run during preflight.
-        for (int slot = 0; slot < remove.length; slot++) if (remove[slot] > 0) npc.getInventory().removeItem(slot, remove[slot]);
-        for (int slot = 0; slot < destination.length; slot++) player.getInventory().setItem(slot, destination[slot]);
-        npc.getInventory().setChanged();
-        player.getInventory().setChanged();
-        player.containerMenu.broadcastChanges();
+
+        // Aim for the requester's feet after ~10 ticks of gravity and horizontal drag.
+        Vec3 origin = npc.getEyePosition().add(0, -0.3, 0);
+        Vec3 delta = recipient.position().subtract(origin);
+        Vec3 velocity = new Vec3(delta.x / 9.15, (delta.y + 2.15) / 9.15, delta.z / 9.15);
+        List<ItemEntity> drops = new ArrayList<>();
+        for (Portion portion : portions) {
+            ItemEntity drop = new ItemEntity(level, origin.x, origin.y, origin.z, portion.stack().copy());
+            drop.setDeltaMovement(velocity);
+            drop.setThrower(npc);
+            drop.setTarget(recipient.getUUID());
+            drop.addTag(GiftDrop.TAG);
+            drop.setPickUpDelay(10);
+            if (!level.addFreshEntity(drop)) {
+                drops.forEach(ItemEntity::discard);
+                return false;
+            }
+            drops.add(drop);
+        }
+        // Other mods may run callbacks during addFreshEntity.
+        for (Portion portion : portions) {
+            ItemStack source = inventory.getItem(portion.slot());
+            if (source.getCount() < portion.stack().getCount() || !ItemStack.isSameItemSameComponents(source, portion.stack())) {
+                drops.forEach(ItemEntity::discard);
+                return false;
+            }
+        }
+        for (Portion portion : portions) inventory.removeItem(portion.slot(), portion.stack().getCount());
         ResourceAi.invalidate(npc);
+        npc.getLookControl().setLookAt(recipient, 60, 60);
+        npc.swing(InteractionHand.MAIN_HAND);
         return true;
     }
 }

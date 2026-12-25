@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.ai;
 
+import com.pla.smart_npc.ai.GiftDrop;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 
@@ -19,7 +20,7 @@ public final class ItemApproachAi {
     }
 
     public boolean canAttempt(ItemEntity item) {
-        if (item == null) {
+        if (item == null || GiftDrop.reservedForOther(item, npc)) {
             return false;
         }
         Episode episode = this.episodes.get(item.getUUID());

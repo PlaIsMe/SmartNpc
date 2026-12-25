@@ -1,13 +1,13 @@
 package com.pla.smart_npc.entity.goal;
 
-import net.minecraft.server.level.ServerLevel;
-
+import com.pla.smart_npc.ai.GiftDrop;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.PathNavigationAi;
 import com.pla.smart_npc.util.InventoryUtils;
 import com.pla.smart_npc.util.PlayerNpcTrashUtil;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -336,7 +336,7 @@ public class RecoverWeaponInCombatGoal extends Goal {
     }
 
     private boolean forceEquipWeaponFromItemEntity(ItemEntity itemEntity) {
-        if (itemEntity == null || !itemEntity.isAlive()) {
+        if (itemEntity == null || !itemEntity.isAlive() || GiftDrop.reservedForOther(itemEntity, mob)) {
             return false;
         }
         if (mob instanceof PlayerNpcEntity playerNpcEntity
@@ -403,6 +403,7 @@ public class RecoverWeaponInCombatGoal extends Goal {
                 mob.getBoundingBox().inflate(searchRadius),
                 itemEntity -> itemEntity.isAlive()
                         && !itemEntity.hasPickUpDelay()
+                        && !GiftDrop.reservedForOther(itemEntity, mob)
                         && !itemEntity.getItem().isEmpty()
                         && !PlayerNpcTrashUtil.isDiscarded(itemEntity.getItem())
                         && isUsefulWeapon(itemEntity.getItem())

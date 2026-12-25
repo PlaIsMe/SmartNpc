@@ -21,6 +21,10 @@ public final class InventoryEquipmentSwap {
         this.item = item;
     }
 
+    public boolean active() {
+        return index >= 0;
+    }
+
     public boolean equip(PlayerNpcEntity npc, Predicate<ItemStack> usable) {
         if (usable.test(npc.getItemBySlot(slot))) return true;
         if (index >= 0) return false;
