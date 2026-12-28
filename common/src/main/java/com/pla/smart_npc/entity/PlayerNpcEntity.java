@@ -3,6 +3,8 @@ package com.pla.smart_npc.entity;
 import com.pla.smart_npc.config.SmartNpcConfig;
 
 import com.pla.smart_npc.entity.goal.AISocialInteractionGoal;
+import com.pla.smart_npc.compat.ysm.YsmBaseModels;
+import com.pla.smart_npc.entity.goal.PunchyIdleEmoteGoal;
 import com.pla.smart_npc.entity.goal.AiMeetPlayerGoal;
 import com.pla.smart_npc.entity.goal.AiObserveEntityGoal;
 import com.pla.smart_npc.ai.NpcGoalBridge;
@@ -204,6 +206,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     private static final EntityDataAccessor<Boolean> EPIC_FIGHT_DIGGING = SynchedEntityData.defineId(PlayerNpcEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SNEAKING_AI_HIDES_DISPLAY_NAME = SynchedEntityData.defineId(PlayerNpcEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> FISHING_ROD_CAST_HAND = SynchedEntityData.defineId(PlayerNpcEntity.class, EntityDataSerializers.BYTE);
+    private static final byte PUNCHY_EMOTE_EVENT = -64;
     private static final int MAIN_HAND_ATTACK_ANIMATION_DURATION = 10;
     private static final int BETTER_COMBAT_ATTACK_ANIMATION_DURATION = 120;
     private static final int MAIN_HAND_USE_ANIMATION_DURATION = 6;
@@ -304,7 +307,10 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     private int lootChestCooldown = 0;
     private int manageHomeCooldown = 0;
     private int fishingCooldown = 0;
+    private byte punchyEmote;
+    private int punchyEmoteUntil;
     int clientFishingBobberId = -1;
+    private @Nullable ClientFishingReel clientFishingReel;
     private int returnHomeCooldown = 0;
     private int explorationReturnHomeRequestTicks = 0;
     private int sleepCooldown = 0;
@@ -2560,6 +2566,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         this.goalSelector.addGoal(4, this.gated(new UseFlintAndSteelGoal(this), PlayerNpcInterest.HUNT_MONSTERS, PlayerNpcInterest.HUNT_PLAYERS, PlayerNpcInterest.HUNT_VILLAGERS, PlayerNpcInterest.TROLL_HIT));
         this.goalSelector.addGoal(4, this.gated(new UseLavaBucketGoal(this), PlayerNpcInterest.HUNT_MONSTERS, PlayerNpcInterest.HUNT_PLAYERS, PlayerNpcInterest.HUNT_VILLAGERS, PlayerNpcInterest.TROLL_HIT));
         this.addWorkGoal(8, new FillWaterBucketGoal(this, 1.0D));
+        this.goalSelector.addGoal(12, new PunchyIdleEmoteGoal(this));
     }
 
     public boolean removeWhenFarAway(double d0) {
@@ -2961,7 +2968,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     /** Actual running owners, never inspector strings, decide whether an idle gesture fits. */
-    public boolean canPlayIdleYsmEmote() {
+    public boolean canPlayIdleEmote() {
         if (!this.canSociallyNotice() || !this.getNavigation().isDone() || this.isCrouching()
                 || this.getDeltaMovement().horizontalDistanceSqr() > 0.0025D) {
             return false;
@@ -2976,7 +2983,8 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
             } else if (goal instanceof MiningNightCampGoal camp) {
                 if (!camp.isRelaxingForYsm()) return false;
             } else if (!(goal instanceof ExploreAroundGoal) && !(goal instanceof AiBudgetWaitingStrollGoal)
-                    && !(goal instanceof YsmIdleEmoteGoal) && !(goal instanceof NoticeNearbyPlayerGoal)
+                    && !(goal instanceof YsmIdleEmoteGoal) && !(goal instanceof PunchyIdleEmoteGoal)
+                    && !(goal instanceof NoticeNearbyPlayerGoal)
                     && !(goal instanceof OpenDoorGoal)) {
                 return false;
             }
@@ -2994,6 +3002,38 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
             this.entityData.set(MAIN_HAND_ATTACK_ANIMATION_TICKS, 0);
             this.entityData.set(BETTER_COMBAT_ATTACK_ANIMATION_TICKS, 0);
         }
+    }
+
+    public byte getPunchyEmote() {
+        return this.tickCount < this.punchyEmoteUntil ? this.punchyEmote : 0;
+    }
+
+    public void setPunchyEmote(PunchyNpcEmote emote) {
+        this.updatePunchyEmote(emote);
+        this.level().broadcastEntityEvent(this, (byte) (PUNCHY_EMOTE_EVENT + this.punchyEmote));
+    }
+
+    private void updatePunchyEmote(@Nullable PunchyNpcEmote emote) {
+        this.punchyEmote = emote == null ? 0 : emote.id();
+        this.punchyEmoteUntil = this.tickCount + (emote == null ? 0 : emote.durationTicks());
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        int emoteId = id - PUNCHY_EMOTE_EVENT;
+        PunchyNpcEmote emote = PunchyNpcEmote.fromId(emoteId);
+        if (emoteId == 0 || emote != null) {
+            this.updatePunchyEmote(emote);
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
+
+    public boolean canPlayPunchyIdleEmote() {
+        return !this.getSocialNoticeAi().isActive() && !this.swinging
+                && !this.isFishingRodCast(InteractionHand.MAIN_HAND) && !this.isFishingRodCast(InteractionHand.OFF_HAND)
+                && (!this.isYsmActive() || (YsmBaseModels.isBaseModel(this.getYsmModelId()) && this.getYsmEmote().isEmpty()))
+                && this.canPlayIdleEmote();
     }
 
     public boolean canSociallyNotice() {
@@ -3022,7 +3062,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
                 // Combat, invitations, fleeing, pillar safety and other personality actions win.
                 if (requested && (goal instanceof AISocialInteractionGoal || goal instanceof FollowTeamLeaderGoal)) continue;
                 if (!(goal instanceof OpenDoorGoal) && !(goal instanceof NoticeNearbyPlayerGoal)
-                        && !(goal instanceof AiBudgetWaitingStrollGoal)) {
+                        && !(goal instanceof AiBudgetWaitingStrollGoal) && !(goal instanceof PunchyIdleEmoteGoal)) {
                     return false;
                 }
             } else if (goal instanceof SleepAtHomeGoal || goal instanceof CleanupTemporaryPillarGoal) {
@@ -3252,6 +3292,24 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         }
         return null;
     }
+
+    void startClientFishingReel(PlayerNpcFishingBobberEntity bobber) {
+        ItemStack rod = this.getMainHandItem();
+        if (rod.is(Items.FISHING_ROD)) {
+            this.clientFishingReel = new ClientFishingReel(bobber.getId(), bobber.position(), rod.copy(), this.level().getGameTime());
+        }
+    }
+
+    @Nullable
+    public ClientFishingReel getClientFishingReel() {
+        if (this.clientFishingReel != null
+                && (!this.isAlive() || this.level().getGameTime() - this.clientFishingReel.startedAt() >= 26)) {
+            this.clientFishingReel = null;
+        }
+        return this.clientFishingReel;
+    }
+
+    public record ClientFishingReel(int bobberId, Vec3 position, ItemStack rod, long startedAt) {}
 
     public void setFishingRodCast(InteractionHand hand, boolean cast) {
         byte handId = (byte) (hand == InteractionHand.MAIN_HAND ? 1 : 2);

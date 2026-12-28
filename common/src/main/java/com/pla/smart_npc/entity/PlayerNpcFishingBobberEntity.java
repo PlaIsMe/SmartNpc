@@ -52,6 +52,7 @@ public class PlayerNpcFishingBobberEntity extends Projectile {
     private static final int MAX_OUT_OF_WATER_TICKS = 10;
     private static final int KEEP_ALIVE_TICKS = 100;
     private static final int XP_PER_CATCH = 2;
+    private static final byte REEL_EVENT = 64;
     private static final double CAST_SPEED_MIN = 0.48D;
     private static final double CAST_SPEED_MAX = 1.15D;
     private static final double CAST_ARC_MIN = 0.11D;
@@ -552,6 +553,7 @@ public class PlayerNpcFishingBobberEntity extends Projectile {
             rodDamage = Math.max(rodDamage, 2);
         }
 
+        this.level().broadcastEntityEvent(this, REEL_EVENT);
         this.discard();
         return rodDamage;
     }
@@ -613,6 +615,13 @@ public class PlayerNpcFishingBobberEntity extends Projectile {
 
     @Override
     public void handleEntityEvent(byte id) {
+        if (id == REEL_EVENT) {
+            PlayerNpcEntity npc = this.getAngler();
+            if (this.level().isClientSide && npc != null) {
+                npc.startClientFishingReel(this);
+            }
+            return;
+        }
         if (id == 31 && this.level().isClientSide && this.hookedIn != null) {
             this.pullEntity(this.hookedIn);
         }
