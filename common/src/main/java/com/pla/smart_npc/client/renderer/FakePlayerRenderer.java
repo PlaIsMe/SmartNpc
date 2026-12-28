@@ -11,6 +11,7 @@ import com.pla.smart_npc.client.model.BetterCombatPlayerNpcModel;
 import com.pla.smart_npc.client.renderer.layer.BetterCombatItemInHandLayer;
 import com.pla.smart_npc.compat.BetterCombatCompat;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
+import com.pla.smart_npc.entity.PlayerNpcFishingBobberEntity;
 import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
@@ -84,6 +85,10 @@ public class FakePlayerRenderer<T extends FakePlayer> extends HumanoidMobRendere
         this.addLayer(arrowLayer);
         this.armorLayerIndex = this.layers.indexOf(arrowLayer);
         this.addLayer(new FakePlayerCapeLayer<>(this));
+    }
+
+    boolean renderAnimatedFishingBobber(PlayerNpcEntity npc, PlayerNpcFishingBobberEntity bobber, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int light) {
+        return this.punchyMoves.renderFishingBobber(npc, bobber, yaw, partialTick, poses, buffers, light);
     }
 
     @Override

@@ -30,6 +30,10 @@ public class PlayerNpcFishingBobberRenderer extends EntityRenderer<PlayerNpcFish
         if (angler == null) {
             return;
         }
+        if (this.entityRenderDispatcher.getRenderer(angler) instanceof FakePlayerRenderer<?> renderer
+                && renderer.renderAnimatedFishingBobber(angler, entity, entityYaw, partialTicks, poseStack, buffer, packedLight)) {
+            return;
+        }
 
         poseStack.pushPose();
         poseStack.pushPose();
