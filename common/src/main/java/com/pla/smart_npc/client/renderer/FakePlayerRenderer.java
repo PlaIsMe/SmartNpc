@@ -10,6 +10,7 @@ import com.pla.smart_npc.client.model.BetterCombatPlayerNpcModel;
 import com.pla.smart_npc.client.renderer.layer.BetterCombatItemInHandLayer;
 import com.pla.smart_npc.compat.BetterCombatCompat;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
+import com.pla.smart_npc.entity.PlayerNpcFishingBobberEntity;
 import com.pla.smart_npc.platform.NpcPlatform;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
@@ -36,6 +37,8 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 public class FakePlayerRenderer<T extends FakePlayer> extends MobRenderer<T, PlayerRenderState, PlayerModel> {
     private final PlayerModel defaultModel;
@@ -62,6 +65,11 @@ public class FakePlayerRenderer<T extends FakePlayer> extends MobRenderer<T, Pla
         addLayer(new CapeLayer(this, context.getModelSet(), context.getEquipmentAssets()));
     }
 
+    @Nullable Vec3 getAnimatedFishingLineOffset(PlayerNpcEntity npc, PlayerNpcFishingBobberEntity bobber, float partialTick) {
+        if (SmartNpcInspectorOverlay.shouldRenderInspectatorCameraTargetBody(npc)) return null;
+        return this.punchyMoves.getFishingLineOffset(npc, bobber, partialTick);
+    }
+
     @Override
     public PlayerRenderState createRenderState() {
         return new FakePlayerRenderState();
@@ -71,7 +79,7 @@ public class FakePlayerRenderer<T extends FakePlayer> extends MobRenderer<T, Pla
     public void render(PlayerRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light) {
         FakePlayerRenderState npcState = (FakePlayerRenderState) state;
         if (npcState.npc != null && !npcState.hideHead
-                && this.punchyMoves.render(npcState.npc, npcState.partialTick, getRenderOffset(state), poseStack, buffers, light)) {
+                && this.punchyMoves.render(npcState.npc, npcState, getRenderOffset(state), poseStack, buffers, light)) {
             if (state.nameTag != null) {
                 this.renderNameTag(state, state.nameTag, poseStack, buffers, light);
             }

@@ -115,9 +115,19 @@ public class PlayerNpcFishingBobberRenderer extends EntityRenderer<PlayerNpcFish
     public void extractRenderState(PlayerNpcFishingBobberEntity entity, FishingHookRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         PlayerNpcEntity angler = entity.getAngler();
-        state.lineOriginOffset = angler == null ? null
-                : getHandPosition(angler, entity.getCastHand(), partialTick)
-                        .subtract(entity.getPosition(partialTick))
-                        .add(0, angler.isCrouching() ? -0.4375 : -0.25, 0);
+        if (angler == null) {
+            state.lineOriginOffset = null;
+            return;
+        }
+        if (this.entityRenderDispatcher.getRenderer(angler) instanceof FakePlayerRenderer<?> renderer) {
+            Vec3 animatedOffset = renderer.getAnimatedFishingLineOffset(angler, entity, partialTick);
+            if (animatedOffset != null) {
+                state.lineOriginOffset = animatedOffset;
+                return;
+            }
+        }
+        state.lineOriginOffset = getHandPosition(angler, entity.getCastHand(), partialTick)
+                .subtract(entity.getPosition(partialTick))
+                .add(0, angler.isCrouching() ? -0.4375 : -0.25, 0);
     }
 }
