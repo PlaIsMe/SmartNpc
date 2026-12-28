@@ -18,7 +18,7 @@ public final class YsmIdleEmoteGoal extends Goal {
     public boolean canUse() {
         return this.npc.isYsmActive() && this.npc.getYsmEmoteCooldown() == 0
                 && !this.npc.getSocialNoticeAi().isActive() && this.throttle.canCheck(this.npc)
-                && this.npc.canPlayIdleYsmEmote();
+                && this.npc.canPlayIdleEmote();
     }
 
     @Override
@@ -31,7 +31,7 @@ public final class YsmIdleEmoteGoal extends Goal {
     public boolean canContinueToUse() {
         return this.ownerSequence != 0 && this.npc.isYsmActive()
                 && this.npc.getYsmEmoteSequence() == this.ownerSequence && !this.npc.getYsmEmote().isEmpty()
-                && !this.npc.getSocialNoticeAi().isActive() && this.npc.canPlayIdleYsmEmote();
+                && !this.npc.getSocialNoticeAi().isActive() && this.npc.canPlayIdleEmote();
     }
 
     @Override

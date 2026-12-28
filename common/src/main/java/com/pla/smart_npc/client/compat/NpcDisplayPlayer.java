@@ -4,16 +4,20 @@ import com.mojang.authlib.GameProfile;
 import com.pla.smart_npc.client.renderer.FakePlayerTextureUtils;
 import com.pla.smart_npc.entity.FishingRodCastState;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
+import com.pla.smart_npc.entity.PunchyNpcEmote;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -28,6 +32,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class NpcDisplayPlayer extends RemotePlayer implements FishingRodCastState {
     private static final AtomicInteger NEXT_DISPLAY_ID = new AtomicInteger(-1);
     private int lastTick = -1;
+    private FishingHook reelingHook;
+    private byte punchyEmote;
+    private String pendingPunchyEmote;
     private InteractionHand castHand;
     private GameProfile skinProfile;
     private PlayerSkin skin;
@@ -42,6 +49,17 @@ public final class NpcDisplayPlayer extends RemotePlayer implements FishingRodCa
     private float previousSwingAnimation;
     private float swingAnimation;
 
+    public boolean hasPunchyEmote() {
+        return this.punchyEmote != 0;
+    }
+
+    @Nullable
+    public String takePunchyEmote() {
+        String clip = this.pendingPunchyEmote;
+        this.pendingPunchyEmote = null;
+        return clip;
+    }
+
     public NpcDisplayPlayer(PlayerNpcEntity npc) {
         super((ClientLevel) npc.level(), new GameProfile(npc.getUUID(), npc.getName().getString()));
         setId(nextDisplayId());
@@ -53,6 +71,10 @@ public final class NpcDisplayPlayer extends RemotePlayer implements FishingRodCa
     }
 
     public void copyFrom(PlayerNpcEntity npc) {
+        copyFrom(npc, null);
+    }
+
+    void copyFrom(PlayerNpcEntity npc, @Nullable ItemStack reelingRod) {
         setPos(npc.getX(), npc.getY(), npc.getZ());
         xo = npc.xo;
         yo = npc.yo;
@@ -81,6 +103,12 @@ public final class NpcDisplayPlayer extends RemotePlayer implements FishingRodCa
         setPose(npc.getPose());
         setShiftKeyDown(npc.isShiftKeyDown());
         setSprinting(npc.isSprinting());
+        byte emote = npc.getPunchyEmote();
+        if (emote != this.punchyEmote) {
+            this.punchyEmote = emote;
+            PunchyNpcEmote requested = PunchyNpcEmote.fromId(emote);
+            this.pendingPunchyEmote = requested == null ? null : requested.clip();
+        }
         setSwimming(npc.isSwimming());
         setInvisible(npc.isInvisible());
         setMainArm(npc.getMainArm());
@@ -111,8 +139,14 @@ public final class NpcDisplayPlayer extends RemotePlayer implements FishingRodCa
         setStingerCount(npc.getStingerCount());
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(npc.getMaxHealth());
         setHealth(npc.getHealth());
-        castHand = npc.isFishingRodCast(InteractionHand.MAIN_HAND) ? InteractionHand.MAIN_HAND
+        castHand = reelingRod != null ? null
+                : npc.isFishingRodCast(InteractionHand.MAIN_HAND) ? InteractionHand.MAIN_HAND
                 : npc.isFishingRodCast(InteractionHand.OFF_HAND) ? InteractionHand.OFF_HAND : null;
+
+        ItemStack mainHand = reelingRod != null ? reelingRod : npc.getMainHandItem();
+        if (!ItemStack.matches(getMainHandItem(), mainHand)) {
+            setItemSlot(EquipmentSlot.MAINHAND, mainHand.copy());
+        }
 
         if (lastTick != tickCount) {
             lastTick = tickCount;
@@ -120,7 +154,7 @@ public final class NpcDisplayPlayer extends RemotePlayer implements FishingRodCa
             skinProfile = npc.getProfile();
             skin = FakePlayerTextureUtils.getPlayerSkinData(npc);
             for (EquipmentSlot slot : EquipmentSlot.values()) {
-                if (slot == EquipmentSlot.BODY) continue;
+                if (slot == EquipmentSlot.BODY || slot == EquipmentSlot.MAINHAND) continue;
                 ItemStack stack = npc.getItemBySlot(slot);
                 if (!ItemStack.matches(getItemBySlot(slot), stack)) {
                     setItemSlot(slot, stack.copy());
@@ -133,6 +167,24 @@ public final class NpcDisplayPlayer extends RemotePlayer implements FishingRodCa
             useItem = using ? getItemInHand(npc.getUsedItemHand()) : ItemStack.EMPTY;
             useItemRemaining = using ? npc.getUseItemRemainingTicks() : 0;
         }
+    }
+
+    FishingHook reelingHook(Vec3 position) {
+        if (reelingHook == null) {
+            FishingHook activeHook = fishing;
+            reelingHook = new FishingHook(EntityTypes.FISHING_BOBBER, level());
+            reelingHook.setId(nextDisplayId());
+            reelingHook.setOwner(this);
+            fishing = activeHook; // FishingHook.setOwner temporarily replaces Player.fishing.
+        }
+        reelingHook.setPos(position);
+        reelingHook.xo = position.x;
+        reelingHook.yo = position.y;
+        reelingHook.zo = position.z;
+        reelingHook.xOld = position.x;
+        reelingHook.yOld = position.y;
+        reelingHook.zOld = position.z;
+        return reelingHook;
     }
 
     @Override

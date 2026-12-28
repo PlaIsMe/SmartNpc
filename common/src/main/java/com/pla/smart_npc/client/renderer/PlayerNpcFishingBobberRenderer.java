@@ -46,18 +46,7 @@ public class PlayerNpcFishingBobberRenderer
         });
         poseStack.popPose();
 
-        float x = (float) state.lineOriginOffset.x;
-        float y = (float) state.lineOriginOffset.y;
-        float z = (float) state.lineOriginOffset.z;
-        float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
-        collector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
-            for (int i = 0; i < 16; i++) {
-                float from = fraction(i, 16);
-                float to = fraction(i + 1, 16);
-                stringVertex(x, y, z, buffer, pose, from, to, width);
-                stringVertex(x, y, z, buffer, pose, to, from, width);
-            }
-        });
+        submitLine(poseStack, collector, state.lineOriginOffset, 0.0F);
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
     }
@@ -105,8 +94,19 @@ public class PlayerNpcFishingBobberRenderer
         return hand == InteractionHand.OFF_HAND ? -side : side;
     }
 
-    private static float fraction(int numerator, int denominator) {
-        return (float) numerator / denominator;
+    public static void submitLine(PoseStack poseStack, SubmitNodeCollector collector, Vec3 lineOffset, float progress) {
+        float x = (float) lineOffset.x;
+        float y = (float) lineOffset.y;
+        float z = (float) lineOffset.z;
+        float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
+        collector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
+            for (int i = 0; i < 16; i++) {
+                float from = Mth.lerp(progress, i / 16.0F, 1.0F);
+                float to = Mth.lerp(progress, (i + 1) / 16.0F, 1.0F);
+                stringVertex(x, y, z, buffer, pose, from, to, width);
+                stringVertex(x, y, z, buffer, pose, to, from, width);
+            }
+        });
     }
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, int light,

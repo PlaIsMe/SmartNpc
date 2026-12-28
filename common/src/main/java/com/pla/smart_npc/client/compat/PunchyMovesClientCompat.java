@@ -3,8 +3,10 @@ package com.pla.smart_npc.client.compat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.pla.smart_npc.SmartNpc;
 import com.pla.smart_npc.client.renderer.FakePlayerRenderState;
+import com.pla.smart_npc.client.renderer.PlayerNpcFishingBobberRenderer;
 import com.pla.smart_npc.config.SmartNpcCompatConfig;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
+import com.pla.smart_npc.entity.PlayerNpcEntity.ClientFishingReel;
 import com.pla.smart_npc.entity.PlayerNpcFishingBobberEntity;
 import com.pla.smart_npc.mixin.FishingHookAccessor;
 import dev.architectury.platform.Platform;
@@ -14,6 +16,7 @@ import net.minecraft.client.renderer.entity.FishingHookRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.HumanoidArm;
@@ -26,10 +29,11 @@ import java.util.WeakHashMap;
 
 /** Uses the player renderer hooks installed by Punchy Moves and Expressions, with no dependency on their internals. */
 public final class PunchyMovesClientCompat {
-    public record Frame(AvatarRenderer<?> renderer, AvatarRenderState state, Vec3 offset) {}
+    public record Frame(AvatarRenderer<?> renderer, AvatarRenderState state, Vec3 offset, @Nullable ReelingLine reel) {}
 
     private static final boolean INSTALLED = Platform.isModLoaded("punchy_moves");
     private static final Map<PlayerNpcEntity, NpcDisplayPlayer> DISPLAYS = new WeakHashMap<>();
+    private static final float REEL_LINE_TICKS = 10.0F;
     private boolean failed;
     private boolean fishingLineFailed;
 
@@ -40,7 +44,9 @@ public final class PunchyMovesClientCompat {
     public @Nullable Frame extract(PlayerNpcEntity npc, FakePlayerRenderState npcState, Vec3 npcOffset) {
         if (!isEnabledFor(npc)) return null;
         try {
-            NpcDisplayPlayer player = syncDisplay(npc, npc.getClientFishingBobber());
+            PlayerNpcFishingBobberEntity bobber = npc.getClientFishingBobber();
+            ClientFishingReel reel = activeReel(npc, bobber);
+            NpcDisplayPlayer player = syncDisplay(npc, bobber, reel);
             // Expressions registers its face layer on the dispatcher's live renderers at resource reload.
             var renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
             if (!(renderer instanceof AvatarRenderer<?> avatar)
@@ -58,7 +64,8 @@ public final class PunchyMovesClientCompat {
             state.elytraRotY = npcState.elytraRotY;
             state.elytraRotZ = npcState.elytraRotZ;
             // The dispatcher applies the NPC renderer's offset when it submits this frame.
-            return new Frame(avatar, state, avatar.getRenderOffset(state).subtract(npcOffset));
+            ReelingLine line = extractReelingLine(npc, npcState, npcOffset, player, reel);
+            return new Frame(avatar, state, avatar.getRenderOffset(state).subtract(npcOffset), line);
         } catch (LinkageError | RuntimeException error) {
             disable(error);
             return null;
@@ -69,7 +76,7 @@ public final class PunchyMovesClientCompat {
         InteractionHand hand = bobber.getCastHand();
         if (fishingLineFailed || !isEnabledFor(npc) || !npc.isFishingRodCast(hand)) return null;
         try {
-            NpcDisplayPlayer player = syncDisplay(npc, bobber);
+            NpcDisplayPlayer player = syncDisplay(npc, bobber, null);
             FishingHook hook = player.fishing;
             HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
             if (hook == null || FishingHookRenderer.getHoldingArm(player) != arm
@@ -90,9 +97,46 @@ public final class PunchyMovesClientCompat {
                 && !BetterCombatClientCompat.hasActiveAttackAnimation(npc);
     }
 
-    private static NpcDisplayPlayer syncDisplay(PlayerNpcEntity npc, @Nullable PlayerNpcFishingBobberEntity bobber) {
+    private static @Nullable ClientFishingReel activeReel(PlayerNpcEntity npc, @Nullable PlayerNpcFishingBobberEntity bobber) {
+        ClientFishingReel reel = npc.getClientFishingReel();
+        if (reel == null || npc.isUsingItem() || (bobber != null && bobber.getId() != reel.bobberId())) {
+            return null;
+        }
+        return reel;
+    }
+
+    private @Nullable ReelingLine extractReelingLine(PlayerNpcEntity npc, FakePlayerRenderState state, Vec3 npcOffset, NpcDisplayPlayer player, @Nullable ClientFishingReel reel) {
+        if (reel == null || fishingLineFailed) return null;
+        float progress = Mth.clamp((npc.level().getGameTime() - reel.startedAt() + state.partialTick) / REEL_LINE_TICKS, 0.0F, 1.0F);
+        if (progress >= 1.0F) return null;
+        try {
+            FishingHook hook = player.reelingHook(reel.position());
+            if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(hook) instanceof FishingHookRenderer renderer)) return null;
+            Vec3 lineOffset = renderer.createRenderState(hook, state.partialTick).lineOriginOffset;
+            Vec3 offset = reel.position().subtract(state.x, state.y, state.z).subtract(npcOffset);
+            return new ReelingLine(offset, lineOffset, progress);
+        } catch (LinkageError | RuntimeException error) {
+            fishingLineFailed = true;
+            SmartNpc.LOGGER.warn("Smart NPC could not render the retracting fishing line.", error);
+            return null;
+        }
+    }
+
+    private record ReelingLine(Vec3 offset, Vec3 lineOffset, float progress) {
+        private void submit(PoseStack poses, SubmitNodeCollector collector) {
+            poses.pushPose();
+            try {
+                poses.translate(offset.x, offset.y, offset.z);
+                PlayerNpcFishingBobberRenderer.submitLine(poses, collector, lineOffset, progress);
+            } finally {
+                poses.popPose();
+            }
+        }
+    }
+
+    private static NpcDisplayPlayer syncDisplay(PlayerNpcEntity npc, @Nullable PlayerNpcFishingBobberEntity bobber, @Nullable ClientFishingReel reel) {
         NpcDisplayPlayer player = DISPLAYS.computeIfAbsent(npc, NpcDisplayPlayer::new);
-        player.copyFrom(npc);
+        player.copyFrom(npc, reel != null ? reel.rod() : null);
         if (!player.isFishingRodCast(InteractionHand.MAIN_HAND) && !player.isFishingRodCast(InteractionHand.OFF_HAND)) {
             player.fishing = null;
             return player;
@@ -123,6 +167,7 @@ public final class PunchyMovesClientCompat {
             Vec3 offset = frame.offset();
             isolated.translate(offset.x, offset.y, offset.z);
             frame.renderer().submit(frame.state(), isolated, collector, camera);
+            if (frame.reel() != null) frame.reel().submit(poses, collector);
             return true;
         } catch (LinkageError | RuntimeException error) {
             disable(error);
