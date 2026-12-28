@@ -17,8 +17,10 @@
     "ClientPacketListenerMixin",
     "ClientSuggestionProviderMixin",
     "FishingHookAccessor",
+    "FishingHookRendererMixin",
     "GameRendererMixin",
     "GuiMixin",
+    "PunchyLocomotionControllerMixin",
     "PlayerRendererMixin"
   ],
   "minVersion": "0.8"
