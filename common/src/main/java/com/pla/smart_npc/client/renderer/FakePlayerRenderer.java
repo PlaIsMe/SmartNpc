@@ -14,6 +14,7 @@ import com.pla.smart_npc.client.renderer.layer.BetterCombatItemInHandLayer;
 import com.pla.smart_npc.compat.BetterCombatCompat;
 import com.pla.smart_npc.compat.ysm.YsmBaseModels;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
+import com.pla.smart_npc.entity.PlayerNpcFishingBobberEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
@@ -38,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 public class FakePlayerRenderer<T extends FakePlayer>
         extends HumanoidMobRenderer<T, AvatarRenderState, PlayerModel> {
@@ -130,6 +132,11 @@ public class FakePlayerRenderer<T extends FakePlayer>
         return HumanoidModel.ArmPose.ITEM;
     }
 
+    @Nullable Vec3 getAnimatedFishingLineOffset(PlayerNpcEntity npc, PlayerNpcFishingBobberEntity bobber, float partialTick) {
+        if (SmartNpcInspectorOverlay.shouldRenderInspectatorCameraTargetBody(npc)) return null;
+        return this.punchyMoves.getFishingLineOffset(npc, bobber, partialTick);
+    }
+
     @Override
     public FakePlayerRenderState createRenderState() {
         return new FakePlayerRenderState();
@@ -186,6 +193,8 @@ public class FakePlayerRenderer<T extends FakePlayer>
                 npcState.ysmFrame = this.yesSteveModel.extract(npc, state, partialTick);
                 if (npcState.ysmFrame == null || YsmBaseModels.isBaseModel(npc.getYsmModelId()) && npc.getYsmEmote().isEmpty()) {
                     npcState.punchyFrame = this.punchyMoves.extract(npc, npcState, getRenderOffset(state));
+                } else {
+                    this.punchyMoves.useNativeRig(npc);
                 }
             }
         }

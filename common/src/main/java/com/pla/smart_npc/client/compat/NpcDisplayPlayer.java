@@ -6,14 +6,20 @@ import com.pla.smart_npc.entity.FishingRodCastState;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.GameType;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 /** A stable client-side player for player renderers. Never ticked or added to the world or tab list. */
 public final class NpcDisplayPlayer extends RemotePlayer implements FishingRodCastState {
@@ -25,6 +31,7 @@ public final class NpcDisplayPlayer extends RemotePlayer implements FishingRodCa
     private boolean underWater;
     private boolean inLava;
     private boolean climbing;
+    private Optional<BlockPos> climbablePos = Optional.empty();
     private float swimAmount;
 
     public NpcDisplayPlayer(PlayerNpcEntity npc) {
@@ -144,6 +151,22 @@ public final class NpcDisplayPlayer extends RemotePlayer implements FishingRodCa
     @Override
     public boolean onClimbable() {
         return climbing;
+    }
+
+    void copyClimbingPose(PlayerNpcEntity npc) {
+        climbablePos = climbing ? npc.getLastClimbablePos() : Optional.empty();
+        if (climbablePos.isEmpty()) return;
+        var surface = level().getBlockState(climbablePos.get());
+        if (surface.getBlock() instanceof LadderBlock || surface.getBlock() instanceof TrapDoorBlock) {
+            float yaw = surface.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite().toYRot();
+            setYRot(yaw);
+            yRotO = yBodyRot = yBodyRotO = yHeadRot = yHeadRotO = yaw;
+        }
+    }
+
+    @Override
+    public Optional<BlockPos> getLastClimbablePos() {
+        return climbablePos;
     }
 
     @Override
