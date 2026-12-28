@@ -202,6 +202,9 @@ public class PlayerNpcFishingBobberEntity extends Projectile {
             this.discard();
             return;
         }
+        if (this.level().isClientSide) {
+            currentAngler.clientFishingBobberId = this.getId();
+        }
         if (!this.level().isClientSide && --this.keepAliveTicks <= 0) {
             this.discard();
             return;
@@ -507,7 +510,7 @@ public class PlayerNpcFishingBobberEntity extends Projectile {
     }
 
     public boolean isReadyToCatch() {
-        return this.nibbleTicks > 0;
+        return this.level().isClientSide ? this.getEntityData().get(DATA_BITING) : this.nibbleTicks > 0;
     }
 
     public boolean isOpenWaterFishing() {

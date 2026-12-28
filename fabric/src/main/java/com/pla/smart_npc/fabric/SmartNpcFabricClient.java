@@ -1,21 +1,28 @@
 package com.pla.smart_npc.fabric;
 
+import com.pla.smart_npc.SmartNpc;
 import com.pla.smart_npc.client.gui.AiConfigButton;
 import com.pla.smart_npc.client.SmartNpcClientItemProperties;
 import com.pla.smart_npc.client.gui.InventoryViewerScreen;
 import com.pla.smart_npc.client.renderer.FakePlayerRenderer;
 import com.pla.smart_npc.client.renderer.PlayerNpcFishingBobberRenderer;
+import com.pla.smart_npc.config.SmartNpcClientConfig;
+import com.pla.smart_npc.config.SmartNpcConfigFiles;
 import com.pla.smart_npc.init.SmartNpcModEntities;
 import com.pla.smart_npc.init.SmartNpcModMenus;
 import com.pla.smart_npc.platform.event.*;
 import dev.architectury.registry.menu.MenuRegistry;
+import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.neoforged.fml.config.ModConfig;
+
 public final class SmartNpcFabricClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
+        NeoForgeConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.CLIENT, SmartNpcClientConfig.SPEC, SmartNpcConfigFiles.CLIENT);
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             AiConfigButton button = AiConfigButton.create(screen);
             if (button != null) net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(button);

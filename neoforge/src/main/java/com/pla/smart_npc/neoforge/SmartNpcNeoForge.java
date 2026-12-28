@@ -8,6 +8,7 @@ import com.pla.smart_npc.compat.epicfight.EpicFight;
 import com.pla.smart_npc.compat.epicfight.EpicFightCloneAnimations;
 import com.pla.smart_npc.compat.epicfight.EpicFightSmartNpcPatchedRenderer;
 import com.pla.smart_npc.compat.epicfight.EpicFightSmartNpcPatches;
+import com.pla.smart_npc.config.SmartNpcClientConfig;
 import com.pla.smart_npc.config.SmartNpcConfig;
 import com.pla.smart_npc.config.SmartNpcConfigFiles;
 import com.pla.smart_npc.config.SmartNpcCompatConfig;
@@ -69,6 +70,7 @@ public class SmartNpcNeoForge {
         }
 
         if (FMLEnvironment.dist.isClient()) {
+            modContainer.registerConfig(ModConfig.Type.CLIENT, SmartNpcClientConfig.SPEC, SmartNpcConfigFiles.CLIENT);
             modEventBus.register(SmartNpcModEntityRenderers.class);
             modEventBus.addListener(this::clientSetup);
             modEventBus.addListener(this::registerScreens);
