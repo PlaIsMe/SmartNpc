@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.pla.smart_npc.clazz.FakePlayer;
 import com.pla.smart_npc.client.compat.BetterCombatClientCompat;
+import com.pla.smart_npc.client.compat.PunchyMovesClientCompat;
 import com.pla.smart_npc.client.gui.SmartNpcInspectorOverlay;
 import com.pla.smart_npc.client.model.BetterCombatPlayerNpcModel;
 import com.pla.smart_npc.client.renderer.layer.BetterCombatItemInHandLayer;
@@ -43,6 +44,7 @@ public class FakePlayerRenderer<T extends FakePlayer>
     private final RenderLayer<AvatarRenderState, PlayerModel> defaultArmorLayer;
     private final RenderLayer<AvatarRenderState, PlayerModel> slimArmorLayer;
     private final int armorLayerIndex;
+    private final PunchyMovesClientCompat punchyMoves = new PunchyMovesClientCompat();
 
     public FakePlayerRenderer(EntityRendererProvider.Context context) {
         super(context, new BetterCombatPlayerNpcModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
@@ -82,6 +84,11 @@ public class FakePlayerRenderer<T extends FakePlayer>
     @Override
     public void submit(AvatarRenderState state, PoseStack poseStack,
                        SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state instanceof FakePlayerRenderState npcState && npcState.playerNpc != null && !npcState.hideHead
+                && punchyMoves.submit(npcState.playerNpc, npcState, getRenderOffset(state), poseStack, collector, camera)) {
+            this.submitNameTag(state, poseStack, collector, camera);
+            return;
+        }
         boolean slim = state instanceof FakePlayerRenderState npcState && npcState.slim;
         this.model = slim ? this.slimModel : this.defaultModel;
         this.layers.remove(this.defaultArmorLayer);

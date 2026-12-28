@@ -352,6 +352,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     private int lootChestCooldown = 0;
     private int manageHomeCooldown = 0;
     private int fishingCooldown = 0;
+    int clientFishingBobberId = -1;
     private int returnHomeCooldown = 0;
     private int explorationReturnHomeRequestTicks = 0;
     private int sleepCooldown = 0;
@@ -2459,7 +2460,8 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         // avoiding_alert spike seen in the TPS trace.
         this.goalSelector.addGoal(1, new RespondToNpcAlertGoal(this));
         this.goalSelector.addGoal(4, new FollowTeamLeaderGoal(this, 1.05D));
-        this.goalSelector.addGoal(8, new TeamUpGoal(this));
+        // A short invitation can interrupt gathering and exploration.
+        this.goalSelector.addGoal(4, new TeamUpGoal(this));
         this.targetSelector.addGoal(4, this.gated(new PlayerNpcSmartTargetGoal(this), PlayerNpcInterest.HUNT_MONSTERS, PlayerNpcInterest.HUNT_ANIMALS, PlayerNpcInterest.HUNT_PLAYERS, PlayerNpcInterest.HUNT_VILLAGERS));
     }
 
@@ -2597,6 +2599,9 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
         if (chat != null && target != null && chat.interactions().blocksTarget(this, target)) target = null;
         // Cautious avoidance owns threats; target goals must not turn them into retaliation.
         super.setTarget(this.hasInterest(PlayerNpcInterest.CAUTIOUS) ? null : target);
+        if (this.isTeamUpRequestPending() && !this.level().isClientSide() && this.getTarget() != null) {
+            PlayerNpcTeamUpManager.cancelInvitationFor(this);
+        }
     }
 
     protected void actuallyHurt(ServerLevel level, @NotNull DamageSource source, float amount) {
@@ -3173,6 +3178,15 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     @Override
     public boolean isFishingRodCast(InteractionHand hand) {
         return this.isAlive() && this.entityData.get(FISHING_ROD_CAST_HAND) == (hand == InteractionHand.MAIN_HAND ? 1 : 2);
+    }
+
+    @Nullable
+    public PlayerNpcFishingBobberEntity getClientFishingBobber() {
+        if (clientFishingBobberId >= 0 && level().getEntity(clientFishingBobberId) instanceof PlayerNpcFishingBobberEntity bobber
+                && bobber.isAlive() && bobber.getAngler() == this) {
+            return bobber;
+        }
+        return null;
     }
 
     public void setFishingRodCast(InteractionHand hand, boolean cast) {

@@ -12,6 +12,7 @@ public final class SmartNpcConfigFiles {
     public static final String COMMON = fileName("common.toml");
     public static final String NAMES = fileName("names.toml");
     public static final String CLIENT = fileName("client.toml");
+    public static final String COMPATIBILITY = fileName("compatibility.toml");
 
     private SmartNpcConfigFiles() {
     }
@@ -34,6 +35,7 @@ public final class SmartNpcConfigFiles {
         moveIfAbsent(COMMON, "smart_npc-server.toml", "smart_npc-common.toml");
         moveIfAbsent(NAMES, "smart_npc-names.toml");
         moveIfAbsent(CLIENT, "smart_npc-client.toml");
+        moveIfAbsent(COMPATIBILITY, "smart_npc-compat.toml");
     }
 
     private static void moveIfAbsent(String name, String... legacyNames) {

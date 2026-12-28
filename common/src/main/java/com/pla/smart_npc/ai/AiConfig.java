@@ -110,7 +110,7 @@ public final class AiConfig {
             throw new IllegalArgumentException("endpoint must be an HTTP numeric loopback address with a port (1024-65535)");
         }
         if (modelId == null || !modelId.matches("[a-zA-Z0-9._-]{1,80}")) throw new IllegalArgumentException("Invalid modelId");
-        if (!List.of("en_us", "zh_cn", "vi_vn", "ko_kr", "ja_jp").contains(modelLanguage)) throw new IllegalArgumentException("Unsupported model language");
+        if (!List.of("en_us", "zh_cn", "vi_vn", "ko_kr", "ja_jp", "es_es").contains(modelLanguage)) throw new IllegalArgumentException("Unsupported model language");
         if (giftItems != null && giftItems.stream().anyMatch(item -> item == null || !(item.equals("*") || item.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")))) throw new IllegalArgumentException("giftItems must contain item IDs or '*'");
         AiModelManifest.validateFileName(modelFile);
         if (executable == null) throw new IllegalArgumentException("executable cannot be null");

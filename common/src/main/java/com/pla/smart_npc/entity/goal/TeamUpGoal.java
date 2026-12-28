@@ -7,7 +7,6 @@ import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.util.PlayerNpcTeamUpManager;
 import com.pla.smart_npc.util.ChatUtil;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -18,6 +17,7 @@ import java.util.EnumSet;
 
 /** A bounded, non-worker invitation accepted through reciprocal crouching. */
 public final class TeamUpGoal extends Goal {
+    private static final String AWAITING_REPLY_STATE = "ai.player_npc.awaiting_teamup_reply";
     private static final int INVITATION_CHECK_INTERVAL_TICKS = 20 * 5;
     private static final int RETRY_COOLDOWN_TICKS = 20 * 30;
     private static final int NPC_REPLY_PHASE_TICKS = 4;
@@ -81,7 +81,7 @@ public final class TeamUpGoal extends Goal {
         this.offerCrouches = 5 + this.playerNpc.getRandom().nextInt(6);
         this.waitTicks = this.offerTicks + 40 + this.playerNpc.getRandom().nextInt(21);
         var chat = AiChatService.get(this.playerNpc.getServer());
-        this.aiInvitation = chat != null && chat.enabledIn((ServerLevel) this.playerNpc.level());
+        this.aiInvitation = chat != null && chat.usesTeamInvitationDialogue(this.playerNpc, this.inviteTarget);
         this.aiInvitationSpoken = false;
         if (this.aiInvitation) this.waitTicks = Math.max(this.waitTicks, 20 * 60);
         this.swingTick = this.playerNpc.getRandom().nextFloat() < 0.35F ? 8 + this.playerNpc.getRandom().nextInt(this.offerTicks - 16) : -1;
@@ -98,7 +98,7 @@ public final class TeamUpGoal extends Goal {
         }
         this.playerNpc.getNavigation().stop();
         this.playerNpc.setTeamUpCrouching(true);
-        this.playerNpc.setCurrentAiState("ai.player_npc.awaiting_teamup_reply");
+        this.playerNpc.setCurrentAiState(AWAITING_REPLY_STATE);
         this.updateDetail();
         if (this.aiInvitation) this.aiInvitationSpoken = chat.teamInvitationStarted(this.playerNpc, this.inviteTarget);
     }
@@ -155,7 +155,7 @@ public final class TeamUpGoal extends Goal {
     @Override
     public void stop() {
         PlayerNpcTeamUpManager.cancelInvitation(this.playerNpc, this.inviteTarget);
-        if (!this.playerNpc.isTeamFollower()) {
+        if (AWAITING_REPLY_STATE.equals(this.playerNpc.getCurrentAiState())) {
             this.playerNpc.setCurrentAiState(PlayerNpcEntity.AI_IDLE);
             this.playerNpc.setCurrentAiDetail("");
         }
