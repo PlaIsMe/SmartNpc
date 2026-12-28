@@ -26,6 +26,7 @@
     "GameRendererMixin",
     "GuiMixin",
     "OptionsScreenMixin",
+    "PunchyLocomotionControllerMixin",
     "PlayerRendererMixin"
   ],
   "minVersion": "0.8"
