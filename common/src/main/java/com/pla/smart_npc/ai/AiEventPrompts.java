@@ -34,11 +34,16 @@ public final class AiEventPrompts {
             "위 봐 나 떴다!", "야 나 진짜 난다 ㅋㅋ", "나 먼저 날아간다!", "위에 나 보임?", "땅에서 보자!", "겉날개 펴고 간다!"
     };
 
+    private static final String[] TAKEOFF_ES = {
+            "¡Ya estoy volando!", "Mira arriba, ahí voy", "Nos vemos abajo", "¡Despegué con las élitras!"
+    };
+
     static String takeoff(String language, net.minecraft.util.RandomSource random) {
         String[] lines = switch (language) {
             case "zh_cn" -> TAKEOFF_ZH;
             case "vi_vn" -> TAKEOFF_VI;
             case "ko_kr" -> TAKEOFF_KO;
+            case "es_es" -> TAKEOFF_ES;
             default -> TAKEOFF;
         };
         return lines[random.nextInt(lines.length)];
@@ -49,12 +54,14 @@ public final class AiEventPrompts {
             case "zh_cn" -> SYSTEM.replace("natural English chat", "natural Chinese chat");
             case "vi_vn" -> SYSTEM.replace("natural English chat", "natural Vietnamese chat");
             case "ko_kr" -> SYSTEM.replace("natural English chat", "natural Korean chat");
+            case "es_es" -> SYSTEM.replace("natural English chat", "natural Spanish chat");
             default -> SYSTEM;
         };
         String ending = switch (language) {
             case "ko_kr" -> "\n게임 채팅처럼 짧게 한국어로 답해. 이름과 JSON 키는 그대로 써.";
             case "zh_cn" -> "\n你必须只用简体中文说话。人名和 JSON 字段名保持原样。不要用英语写 say 的内容。";
             case "vi_vn" -> "\nViết say bằng tiếng Việt kiểu chat game, ngắn gọn. Giữ nguyên tên người và khóa JSON.";
+            case "es_es" -> "\nEscribe como en el chat de Minecraft, en español breve y natural. Conserva los nombres y las claves JSON.";
             default -> "\nThe say field must contain English speech only.";
         };
         return prompt + "\n" + instruction(event) + ending;

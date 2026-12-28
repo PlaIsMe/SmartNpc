@@ -39,11 +39,11 @@ public final class AiModelLanguageScreen extends Screen {
         panelTop = Math.max(4, (height - panelHeight) / 2);
         int x = panelLeft + 12;
         int y = panelTop + 77;
-        boolean twoColumns = panelHeight < 252;
+        List<String> languages = List.of("en_us", "en_us", "zh_cn", "vi_vn", "ko_kr", "ja_jp", "es_es");
+        boolean twoColumns = panelHeight < 264;
         int columns = twoColumns ? 2 : 1;
         int columnWidth = (panelWidth - 24 - (columns - 1) * 4) / columns;
-        int spacing = twoColumns ? 22 : Math.min(27, (panelHeight - 144) / 5);
-        List<String> languages = List.of("en_us", "en_us", "zh_cn", "vi_vn", "ko_kr", "ja_jp");
+        int spacing = twoColumns ? 22 : Math.min(27, (panelHeight - 144) / (languages.size() - 1));
         for (int i = 0; i < languages.size(); i++) {
             languageButton(languages.get(i), i == 1, x + (columnWidth + 4) * (i % columns), y + spacing * (i / columns), columnWidth);
         }
@@ -121,6 +121,7 @@ public final class AiModelLanguageScreen extends Screen {
             case "vi_vn" -> "Tiếng Việt (vi_vn)";
             case "ko_kr" -> "한국어 (ko_kr)";
             case "ja_jp" -> "日本語 (ja_jp)";
+            case "es_es" -> "Español (es_es)";
             default -> locale;
         };
     }

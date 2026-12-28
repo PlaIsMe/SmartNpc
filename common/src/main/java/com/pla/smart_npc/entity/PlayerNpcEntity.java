@@ -368,6 +368,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     private int lootChestCooldown = 0;
     private int manageHomeCooldown = 0;
     private int fishingCooldown = 0;
+    int clientFishingBobberId = -1;
     private int returnHomeCooldown = 0;
     private int explorationReturnHomeRequestTicks = 0;
     private int sleepCooldown = 0;
@@ -3316,6 +3317,15 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     @Override
     public boolean isFishingRodCast(InteractionHand hand) {
         return this.isAlive() && this.entityData.get(FISHING_ROD_CAST_HAND) == (hand == InteractionHand.MAIN_HAND ? 1 : 2);
+    }
+
+    @Nullable
+    public PlayerNpcFishingBobberEntity getClientFishingBobber() {
+        if (clientFishingBobberId >= 0 && level().getEntity(clientFishingBobberId) instanceof PlayerNpcFishingBobberEntity bobber
+                && bobber.isAlive() && bobber.getAngler() == this) {
+            return bobber;
+        }
+        return null;
     }
 
     public void setFishingRodCast(InteractionHand hand, boolean cast) {

@@ -85,6 +85,7 @@ public final class AiChatService {
             case "vi_vn" -> SYSTEM_PROMPT.replace("English", "Vietnamese");
             case "ko_kr" -> SYSTEM_PROMPT.replace("English", "Korean");
             case "ja_jp" -> SYSTEM_PROMPT.replace("English", "Japanese");
+            case "es_es" -> SYSTEM_PROMPT.replace("English", "Spanish");
             default -> SYSTEM_PROMPT;
         };
     }
@@ -962,6 +963,7 @@ public final class AiChatService {
             String language = switch (config.modelLanguage) {
                 case "ko_kr" -> "Korean";
                 case "ja_jp" -> "Japanese";
+                case "es_es" -> "Spanish";
                 case "vi_vn" -> "Vietnamese";
                 case "zh_cn" -> "Chinese";
                 default -> "English";
