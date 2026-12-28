@@ -4,7 +4,9 @@ import com.pla.smart_npc.platform.event.NpcClientEvents.*;
 public final class NpcClientEventHooks {
     public static void fire(ClientPlayerNetworkEvent.LoggingOut event) {
         com.pla.smart_npc.client.gui.AiSetupClient.reset();
+        com.pla.smart_npc.client.gui.NpcDialogueOverlay.clear();
         com.pla.smart_npc.client.compat.YesSteveModelClientCompat.onLogout(event);
+        com.pla.smart_npc.client.compat.PunchyMovesClientCompat.onLogout();
     }
     public static void fire(ClientTickEvent.Post event) {
         com.pla.smart_npc.client.gui.SmartNpcInspectorOverlay.onClientTick(event);

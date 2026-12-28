@@ -280,6 +280,34 @@
       "downloadBytes": 541903392,
       "sha256": "be0fc98bc7a376c95dc8c9350da55f09efb9eb0c567e9ecf6c7c56d84670ac79",
       "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-ja-jp-v1.1/ja_jp_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen2.5-0.5b-es_es",
+      "name": "Qwen2.5 0.5B",
+      "family": "qwen2.5-0.5b",
+      "language": "es_es",
+      "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+      "engineRequirement": "llama.cpp with Qwen2 support; startup compatibility probe required",
+      "ramEstimate": "≈ 0.5 GB",
+      "description": "Smart NPC fine-tuned model; Spanish",
+      "file": "es_es_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf",
+      "downloadBytes": 397807488,
+      "sha256": "b43f4d820204dcb486c9ccc2be54ec8fa05db3f1d51e1afbb6573e89c372d3aa",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-es-es-v1.1/es_es_smartnpc-qwen2.5-0.5b-instruct-Q4_K_M.gguf"
+    },
+    {
+      "id": "qwen3.5-0.8b-es_es",
+      "name": "Qwen3.5 0.8B",
+      "family": "qwen3.5-0.8b",
+      "language": "es_es",
+      "license": "Apache-2.0; https://huggingface.co/Qwen/Qwen3.5-0.8B",
+      "engineRequirement": "Qwen3.5-capable llama.cpp; startup compatibility probe required",
+      "ramEstimate": "≈ 1 GB",
+      "description": "Smart NPC fine-tuned model; Spanish",
+      "file": "es_es_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf",
+      "downloadBytes": 541903392,
+      "sha256": "454f0e4c63ddf580950962382e6bd9755bbdcb1f621294629af5f4bc2240055b",
+      "url": "https://github.com/PlaIsMe/SmartNpc/releases/download/llm-es-es-v1.1/es_es_smartnpc-qwen3.5-0.8b-Q4_K_M.gguf"
     }
   ],
   "runtimes": [
@@ -290,7 +318,7 @@
       "executable": "llama-server.exe"
     }
   ],
-  "catalogRevision": 20,
+  "catalogRevision": 21,
   "superseded": [
     {
       "id": "qwen2.5-0.5b-en_us",

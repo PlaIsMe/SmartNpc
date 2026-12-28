@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.pla.smart_npc.clazz.FakePlayer;
 import com.pla.smart_npc.client.compat.BetterCombatClientCompat;
+import com.pla.smart_npc.client.compat.PunchyMovesClientCompat;
 import com.pla.smart_npc.client.gui.SmartNpcInspectorOverlay;
 import com.pla.smart_npc.client.model.BetterCombatPlayerNpcModel;
 import com.pla.smart_npc.client.renderer.layer.BetterCombatItemInHandLayer;
@@ -41,6 +42,7 @@ public class FakePlayerRenderer<T extends FakePlayer> extends MobRenderer<T, Pla
     private final PlayerModel slimModel;
     private final RenderLayer<PlayerRenderState, PlayerModel> defaultArmorLayer;
     private final RenderLayer<PlayerRenderState, PlayerModel> slimArmorLayer;
+    private final PunchyMovesClientCompat punchyMoves = new PunchyMovesClientCompat();
 
     public FakePlayerRenderer(EntityRendererProvider.Context context) {
         super(context, new BetterCombatPlayerNpcModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
@@ -67,6 +69,14 @@ public class FakePlayerRenderer<T extends FakePlayer> extends MobRenderer<T, Pla
 
     @Override
     public void render(PlayerRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        FakePlayerRenderState npcState = (FakePlayerRenderState) state;
+        if (npcState.npc != null && !npcState.hideHead
+                && this.punchyMoves.render(npcState.npc, npcState.partialTick, getRenderOffset(state), poseStack, buffers, light)) {
+            if (state.nameTag != null) {
+                this.renderNameTag(state, state.nameTag, poseStack, buffers, light);
+            }
+            return;
+        }
         boolean slim = state.skin.model() == PlayerSkin.Model.SLIM;
         this.model = slim ? slimModel : defaultModel;
         this.layers.set(0, slim ? slimArmorLayer : defaultArmorLayer);

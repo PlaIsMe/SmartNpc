@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public class ChatUtil {
+    public static final String NPC_SPEECH_KEY = "chat.smart_npc.speech";
     // Session-only speech pacing. Weak keys retain neither unloaded entities nor stopped servers.
     private static final Map<Entity, Long> NEXT_LEGACY_REACTION = new WeakHashMap<>();
     private static final Map<MinecraftServer, Long> NEXT_LEGACY_SERVER_REACTION = new WeakHashMap<>();
@@ -270,7 +271,8 @@ public class ChatUtil {
                 .append(speakerName)
                 .append("> ")
                 .append(body);
-        return message;
+        // The fallback keeps the exact formatted system message on older and unmodded clients.
+        return Component.translatableWithFallback(NPC_SPEECH_KEY, "%s", message);
     }
 
     private static net.minecraft.network.chat.MutableComponent withNpcPrefix(Component body) {

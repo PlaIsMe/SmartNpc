@@ -3,6 +3,7 @@ import com.pla.smart_npc.SmartNpc;
 
 import com.mojang.serialization.MapCodec;
 import com.pla.smart_npc.client.gui.InventoryViewerScreen;
+import com.pla.smart_npc.config.SmartNpcClientConfig;
 import com.pla.smart_npc.config.SmartNpcConfig;
 import com.pla.smart_npc.config.SmartNpcConfigFiles;
 import com.pla.smart_npc.config.SmartNpcCompatConfig;
@@ -53,6 +54,7 @@ public class SmartNpcNeoForge {
         modContainer.registerConfig(ModConfig.Type.COMMON, SmartNpcNamesConfig.SPEC, SmartNpcConfigFiles.NAMES);
 
         if (FMLEnvironment.dist.isClient()) {
+            modContainer.registerConfig(ModConfig.Type.CLIENT, SmartNpcClientConfig.SPEC, SmartNpcConfigFiles.CLIENT);
             modEventBus.register(SmartNpcModEntityRenderers.class);
             modEventBus.addListener(this::registerScreens);
         }

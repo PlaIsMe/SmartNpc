@@ -5,6 +5,20 @@ import java.util.regex.Pattern;
 
 /** Translates common, explicit requests into the same syntax used by the server's action parser. */
 final class AiLocalizedRequests {
+    private static final Pattern SPANISH_ITEM = Pattern.compile(
+            "^(?:(?:oye|bro|puedes|podrias) )*(dame|pasame|me das|me pasas|me prestas|picar?|minar?|juntar?|recolectar?|reunir|reune) "
+            + "(?:(\\d{1,4}|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho) )?(.+?)(?: (?:pls|por favor))?$");
+    private static final Map<String, String> SPANISH_ITEMS = Map.ofEntries(
+            Map.entry("pan", "bread"), Map.entry("panes", "bread"), Map.entry("manzana", "apple"), Map.entry("manzanas", "apple"),
+            Map.entry("cuerda", "string"), Map.entry("hilo", "string"), Map.entry("antorchas", "torch"),
+            Map.entry("pico de piedra", "stone_pickaxe"), Map.entry("pico de hierro", "iron_pickaxe"),
+            Map.entry("diamante", "diamond"), Map.entry("diamantes", "diamond"),
+            Map.entry("roca", "cobblestone"), Map.entry("adoquin", "cobblestone"), Map.entry("adoquines", "cobblestone"),
+            Map.entry("piedra", "stone"), Map.entry("carbon", "coal"), Map.entry("hierro en bruto", "raw_iron"),
+            Map.entry("cobre en bruto", "raw_copper"), Map.entry("oro en bruto", "raw_gold"), Map.entry("lingote de hierro", "iron_ingot"),
+            Map.entry("madera", "oak_log"), Map.entry("tronco de roble", "oak_log"), Map.entry("troncos de roble", "oak_log"),
+            Map.entry("tronco de abedul", "birch_log"), Map.entry("troncos de abedul", "birch_log"),
+            Map.entry("tronco de abeto", "spruce_log"), Map.entry("troncos de abeto", "spruce_log"));
     private static final Map<String, String> ITEMS = Map.ofEntries(
             Map.entry("パン", "bread"), Map.entry("石", "stone"), Map.entry("丸石", "cobblestone"),
             Map.entry("石炭", "coal"), Map.entry("鉄", "raw_iron"), Map.entry("鉄鉱石", "raw_iron"),
@@ -78,6 +92,8 @@ final class AiLocalizedRequests {
 
     static String canonical(String text) {
         if (negativeRequest(text)) return text;
+        String spanish = spanishRequest(text);
+        if (spanish != null) return spanish;
         String command = social(text);
         if (command != null) return command;
 
@@ -121,6 +137,48 @@ final class AiLocalizedRequests {
             }
         }
         return text;
+    }
+
+    private static String spanishRequest(String text) {
+        String normalized = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").replaceFirst("^[¿¡]+", "");
+        if (normalized.matches("(?:hacemos|armamos|formamos) (?:team|equipo)|(?:quieres|vamos a) hacer equipo")) return "wanna team up";
+        if (normalized.matches("sigueme|ven conmigo")) return "follow me";
+        if (normalized.matches("(?:oye )?ven (?:aca|aqui)|(?:te puedes|puedes) acercar(?: un poco)?")) return "come here";
+        if (normalized.matches("pausa (?:tu|el) trabajo|deja de (?:trabajar|talar) un rato")) return "pause your work";
+        if (normalized.matches("sigue con (?:lo tuyo|tu rutina|tu trabajo|lo que estabas haciendo)")) return "resume your usual work";
+        var request = SPANISH_ITEM.matcher(normalized);
+        if (!request.matches()) return null;
+        String verb = switch (request.group(1)) {
+            case "pica", "picar", "mina", "minar" -> "mine";
+            case "junta", "juntar", "recolecta", "recolectar", "reunir", "reune" -> "gather";
+            default -> "give me";
+        };
+        String label = request.group(3).replaceFirst("^(?:bloques? de |de )", "");
+        if (verb.equals("mine")) {
+            label = switch (label) {
+                case "hierro", "mineral de hierro" -> "hierro en bruto";
+                case "cobre", "mineral de cobre" -> "cobre en bruto";
+                case "oro", "mineral de oro" -> "oro en bruto";
+                default -> label;
+            };
+        }
+        String item = SPANISH_ITEMS.get(label);
+        if (item == null) return null;
+        String count = request.group(2);
+        if (count == null) count = "un";
+        String quantity = switch (count) {
+            case "un", "una", "uno" -> "1";
+            case "dos" -> "2";
+            case "tres" -> "3";
+            case "cuatro" -> "4";
+            case "cinco" -> "5";
+            case "seis" -> "6";
+            case "siete" -> "7";
+            case "ocho" -> "8";
+            default -> count;
+        };
+        return verb + " " + quantity + " " + item;
     }
 
     private static String item(String original, String verb, String count, String label) {

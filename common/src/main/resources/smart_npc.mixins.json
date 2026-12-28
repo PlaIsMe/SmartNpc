@@ -15,8 +15,12 @@
   ],
   "client": [
     "CameraMixin",
+    "ChatComponentMixin",
+    "ChatListenerMixin",
     "ClientPacketListenerMixin",
     "ClientSuggestionProviderMixin",
+    "FishingHookAccessor",
+    "GameRendererMixin",
     "GuiMixin",
     "OptionsScreenMixin",
     "PlayerRendererMixin",

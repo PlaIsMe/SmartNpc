@@ -55,12 +55,12 @@ public record AiModelManifest(int schema, List<Model> models, List<Runtime> runt
             this(id, name, file, url, downloadBytes, sha256, license, engineRequirement, "", "");
         }
         public void requireSupportedLanguage() {
-            if (!List.of("en_us", "zh_cn", "vi_vn", "ko_kr", "ja_jp").contains(locale())) throw new IllegalArgumentException("This model language release is not supported yet.");
+            if (!List.of("en_us", "zh_cn", "vi_vn", "ko_kr", "ja_jp", "es_es").contains(locale())) throw new IllegalArgumentException("This model language release is not supported yet.");
         }
         public String locale() { return language == null ? "en_us" : language; }
         public String familyId() { return family == null ? id : family; }
         public void validate() {
-            if (language != null && !List.of("en_us", "vi_vn", "zh_cn", "ko_kr", "ja_jp").contains(language)) throw new IllegalArgumentException("Invalid model language");
+            if (language != null && !List.of("en_us", "vi_vn", "zh_cn", "ko_kr", "ja_jp", "es_es").contains(language)) throw new IllegalArgumentException("Invalid model language");
             if (AiSpeechStyle.unfiltered(id) && !locale().equals("en_us")) throw new IllegalArgumentException("Unfiltered English release must use en_us");
             if (family != null && (!family.matches("[a-zA-Z0-9._-]{1,80}") || family.contains(".."))) throw new IllegalArgumentException("Invalid model family");
             if (id == null || !id.matches("[a-zA-Z0-9._-]{1,80}") || name == null || name.isBlank() || name.length() > 120
