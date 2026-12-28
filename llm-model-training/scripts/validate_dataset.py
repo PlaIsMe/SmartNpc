@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ACTIONS = {"NONE", "FOLLOW_PLAYER", "STOP_CURRENT_GOAL", "RESUME_PREVIOUS_GOAL", "GATHER_ITEM", "MINE_RESOURCE", "GIVE_ITEM", "ASK_PLAYER_FOR_ITEM", "APPROACH_ENTITY", "SOCIAL_LOOK_AT", "REQUEST_HELP", "SOCIAL_EMOTE", "TROLL_SWING"}
 TEAM_ACTIONS = {"ACCEPT_TEAM_INVITE", "DECLINE_TEAM_INVITE"}
 ACTIONS |= TEAM_ACTIONS
-LANGUAGES = {"en_us": "English", "zh_cn": "Chinese", "vi_vn": "Vietnamese", "ko_kr": "Korean", "ja_jp": "Japanese"}
+LANGUAGES = {"en_us": "English", "zh_cn": "Chinese", "vi_vn": "Vietnamese", "ko_kr": "Korean", "ja_jp": "Japanese", "es_es": "Spanish"}
 
 
 def gift_matches(query, item):

@@ -78,6 +78,7 @@ public final class AiChatService {
             case "vi_vn" -> SYSTEM_PROMPT.replace("English", "Vietnamese");
             case "ko_kr" -> SYSTEM_PROMPT.replace("English", "Korean");
             case "ja_jp" -> SYSTEM_PROMPT.replace("English", "Japanese");
+            case "es_es" -> SYSTEM_PROMPT.replace("English", "Spanish");
             default -> SYSTEM_PROMPT;
         };
     }
@@ -275,6 +276,19 @@ public final class AiChatService {
     }
     public boolean ready() { return !closed && config.enabled && runtime.isReady() && SmartNpcConfig.TURN_ON_NPC_CHAT.get(); }
     public boolean enabledIn(ServerLevel level) { return ready() && !config.disabledDimensions.contains(level.dimension().location().toString()); }
+    public boolean usesTeamInvitationDialogue(PlayerNpcEntity npc, LivingEntity target) {
+        if (!(npc.level() instanceof ServerLevel level) || !enabledIn(level)) return false;
+        // NPC dialogue requires an invitation announcement that a player can receive.
+        return !(target instanceof PlayerNpcEntity)
+                || config.eventReactions && config.npcConversations && config.actionsEnabled && hasAudience(level, npc, true);
+    }
+
+    private boolean hasAudience(ServerLevel level, PlayerNpcEntity npc, boolean announcement) {
+        return server.getPlayerList().getPlayers().stream().anyMatch(player -> player.level() == level
+                && !player.isSpectator() && (announcement || player.distanceToSqr(npc) <= config.hearingRadius * config.hearingRadius)
+                && AiPlayerPreferences.get(server).allows(player.getUUID()));
+    }
+
     public boolean teamInvitationStarted(PlayerNpcEntity npc, LivingEntity target) {
         if (AiTeamInvitations.between(npc, target) == null || eventFutures.containsKey(npc.getUUID())) return false;
         eventSpeech(npc, "teamup_request", target, List.of("You are inviting " + target.getName().getString() + " to team up.",
@@ -459,9 +473,7 @@ public final class AiChatService {
         boolean terminal = event.equals("warn_death") || event.equals("death_reaction") || event.equals("leaving_game") || event.equals("npc_died");
         if (!terminal && (!canSpeak(npc) || !urgent && (pending.containsKey(npc.getUUID()) || directMessages.containsKey(npc.getUUID())))) return true;
         if (!terminal && !urgent && !lifecycleReply && !event.equals("sudden_arrival") && !event.startsWith("witness_") && server.getTickCount() < npcCooldown.getOrDefault(npc.getUUID(), 0)) return true;
-        boolean audience = server.getPlayerList().getPlayers().stream().anyMatch(player -> player.level() == level
-                && !player.isSpectator() && (announcement || player.distanceToSqr(npc) <= config.hearingRadius * config.hearingRadius) && AiPlayerPreferences.get(server).allows(player.getUUID()));
-        if (!audience) return true;
+        if (!hasAudience(level, npc, announcement)) return true;
         if (combat) {
             double chance = event.equals("low_health") ? 0.6 : event.equals("npc_died") || event.equals("warn_death") || event.equals("death_reaction") ? 0.75 : 1.0;
             if (npc.getRandom().nextDouble() >= chance || !combatSpeechLimiter.tryAdmit(npc.getUUID(), server.getTickCount())) return true;
@@ -915,6 +927,7 @@ public final class AiChatService {
             String language = switch (config.modelLanguage) {
                 case "ko_kr" -> "Korean";
                 case "ja_jp" -> "Japanese";
+                case "es_es" -> "Spanish";
                 case "vi_vn" -> "Vietnamese";
                 case "zh_cn" -> "Chinese";
                 default -> "English";

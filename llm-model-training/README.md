@@ -7,14 +7,14 @@ The 1.20.1 branch uses the two Qwen families in `configs/model_registry.json`.
 | Lightweight | Qwen2.5 0.5B Instruct | Unsloth text LoRA |
 | Standard | Qwen3.5 0.8B | Unsloth language-only LoRA |
 
-The runner trains standard English, English Unfiltered, Simplified Chinese, Vietnamese, Korean, and Japanese.
+The runner trains standard English, English Unfiltered, Simplified Chinese, Vietnamese, Korean, Japanese, and Spanish.
 
 ## One retraining command
 
 Run from the SmartNpc repository root in WSL. Choose one or more source datasets:
 
 ```bash
-# Both Qwen models for all five datasets (10 exports)
+# Both Qwen models for all seven datasets (14 exports)
 python3 llm-model-training/scripts/retrain.py --all
 
 # Standard English (2 exports)
@@ -23,11 +23,12 @@ python3 llm-model-training/scripts/retrain.py --en_us
 # Both English styles (4 exports)
 python3 llm-model-training/scripts/retrain.py --en_us --en_us_unfiltered
 
-# Chinese, Vietnamese, Korean or Japanese (2 exports per language)
+# Chinese, Vietnamese, Korean, Japanese or Spanish (2 exports per language)
 python3 llm-model-training/scripts/retrain.py --zh_cn
 python3 llm-model-training/scripts/retrain.py --vi_vn
 python3 llm-model-training/scripts/retrain.py --ko_kr
 python3 llm-model-training/scripts/retrain.py --ja_jp
+python3 llm-model-training/scripts/retrain.py --es_es
 
 # Preview without changing files
 python3 llm-model-training/scripts/retrain.py --all --dry-run
@@ -63,6 +64,19 @@ The runner resolves the WSL training and export interpreters. `--resume` reuses 
 
 For a Korean-only batch use `retrain.py --ko_kr`. To train just the lightweight Korean model, add `--models qwen2.5-0.5b`. `train_lora.py` is the per-model training engine. Its `--max-steps 5` option supports a short training check in a new output directory.
 
+## Spanish dialogue
+
+The Spanish profile uses `es_es` as its locale ID and conversational Spanish for a broad audience. The editable source is [my_chats_es_es.toml](data/my_chats_es_es.toml). It adapts the English scenarios using OPUS-MT and editorial edits. The original game facts, action IDs, and scenario splits carry over. Public examples informed the style, including direct requests, short callouts, and occasional terms like `server`, `spawn`, and `gg`. The dataset contains synthetic examples from the repository. [KobiCraft](https://kobicraft.net/en/blog/learn-spanish-playing-minecraft-server), [Spanish Minecraft discussion](https://www.reddit.com/r/minecraftespanol/comments/1h1jj1i/), [6b6t chat archive](https://archive.argus.tools/chat/2022-07-03/), [OPUS-MT model](https://huggingface.co/Helsinki-NLP/opus-mt-en-es/tree/5bc4493d463cf000c1f0b50f8d56886a392ed4ab)
+
+Run from the repository root in WSL with the existing CUDA training and export environments.
+
+```bash
+python3 llm-model-training/scripts/retrain.py --es_es --dry-run
+python3 llm-model-training/scripts/retrain.py --es_es
+```
+
+Add `--models qwen2.5-0.5b` to train and export only the lightweight tier. The runner writes `es_es_smartnpc-*-Q4_K_M.gguf` to `llm-model/`. See the [prepared split counts](DATA_USAGE_es_es.md) and try unseen Spanish chat prompts after export.
+
 ## Export tools
 
 Reuse an installed Windows llama.cpp runtime with `prepare_export_tools.py` from WSL. This copies its quantizer and downloads matching converter sources; it does not build CMake:
@@ -83,11 +97,12 @@ Run with the prepared export Python. Keep the current publisher chat template. C
 
 ## Upload and checksum synchronization
 
-Manually upload the final files to the language releases (`llm-en-us-v1.1`, `llm-zh-cn-v1.1`, `llm-vi-vn-v1.1`, `llm-ko-kr-v1.1`, `llm-ja-jp-v1.1`). Standard English and English Unfiltered share the [English release](https://github.com/PlaIsMe/SmartNpc/releases/tag/llm-en-us-v1.1). Use the same dataset flags for synchronization.
+Manually upload the final files to the language releases (`llm-en-us-v1.1`, `llm-zh-cn-v1.1`, `llm-vi-vn-v1.1`, `llm-ko-kr-v1.1`, `llm-ja-jp-v1.1`, and `llm-es-es-v1.1`). Standard English and English Unfiltered share the English release. Use the same dataset flags for synchronization. [English release](https://github.com/PlaIsMe/SmartNpc/releases/tag/llm-en-us-v1.1) · [Spanish release](https://github.com/PlaIsMe/SmartNpc/releases/tag/llm-es-es-v1.1)
 
 ```bash
 python3 llm-model-training/scripts/sync_model_releases.py --en_us --en_us_unfiltered
 python3 llm-model-training/scripts/sync_model_releases.py --zh_cn
+python3 llm-model-training/scripts/sync_model_releases.py --es_es
 python3 llm-model-training/scripts/sync_model_releases.py --all
 ```
 

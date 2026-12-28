@@ -1,0 +1,19 @@
+{
+  "language": "es_es",
+  "source": "data/my_chats_es_es.toml",
+  "source_sha256": "151085bc1368ae514e2177c2f8f68dfd0f4fcd689ec399030d7bb33c8eab6f2d",
+  "system_prompt_sha256": "838816728e8437d97572487703098d1bf7d450cfe4646008fb006c22dfe5c33d",
+  "counts": {
+    "train": 10119,
+    "validation": 1180,
+    "test": 8
+  },
+  "sha256": {
+    "data/train_es_es.jsonl": "518a2c9b347c56e39b9f2da10297b11a881167618e8e4d315bc90ddb2dfbcd3c",
+    "data/validation_es_es.jsonl": "e2f8c080808a7f84b032b2caf2f7689110bb5585c938bab0edbcc182c9c2757a",
+    "data/test_es_es.jsonl": "2bcee8a6aa44ba699ffeca728a87f8ddb373c1edeecae354a0df672258e48718",
+    "scripts/event_prompt.py": "5208aad96e3188ab978518801a41e9950bacf4510b013d337a21a9e3d05f5fba",
+    "../common/src/main/java/com/pla/smart_npc/ai/AiEventPrompts.java": "5ed0db8b8d64bef6f60559fe0c54ebcc7d5da6b7ca74b8d34e3ce98814e25708"
+  },
+  "model_training_performed_by_preparation": false
+}

@@ -39,6 +39,9 @@ def event_prompt(language, event):
     elif language == "ko_kr":
         system = system.replace("natural English chat", "natural Korean chat")
         ending = "\n게임 채팅처럼 짧게 한국어로 답해. 이름과 JSON 키는 그대로 써."
+    elif language == "es_es":
+        system = system.replace("natural English chat", "natural Spanish chat")
+        ending = "\nEscribe como en el chat de Minecraft, en español breve y natural. Conserva los nombres y las claves JSON."
     else:
         ending = "\nThe say field must contain English speech only."
     return system + "\n" + cases.get(event, default) + ending

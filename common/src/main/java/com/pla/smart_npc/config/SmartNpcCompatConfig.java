@@ -15,6 +15,7 @@ import java.util.Map;
 
 public final class SmartNpcCompatConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.BooleanValue PUNCHY_MOVES_ENABLED;
     public static final ForgeConfigSpec.BooleanValue YES_STEVE_MODEL_ENABLED;
     public static final ForgeConfigSpec.DoubleValue YES_STEVE_MODEL_CHANCE;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> WEAPON_CAPABILITY_REDIRECTS;
@@ -25,6 +26,12 @@ public final class SmartNpcCompatConfig {
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        builder.push("punchy_moves");
+        PUNCHY_MOVES_ENABLED = builder.comment("Use installed Punchy Moves and its active animation pack for NPC player skins (client only).",
+                "Includes YSM Steve/Alex. Custom YSM models and YSM emotes keep their native renderer.")
+                .define("enabled", true);
+        builder.pop();
+
         builder.push("yes_steve_model");
         YES_STEVE_MODEL_ENABLED = builder.comment("Enable Yes Steve Model compatibility for Player NPCs when a supported YSM version is installed.",
                 "False uses normal NPC skins, including for existing NPCs. Saved YSM choices are retained for re-enabling.")

@@ -18,7 +18,7 @@ from release_workflow import REPOSITORY, artifact, write_json
 from retrain import PROFILES, RECEIPTS, profile_language, identity as job_identity, final_filename
 
 CATALOG = REPOSITORY_ROOT / "common/src/main/resources/data/smart_npc/ai/downloads.json"
-RELEASE_VERSIONS = {"en_us": "1.1", "zh_cn": "1.1", "vi_vn": "1.1", "ko_kr": "1.1", "ja_jp": "1.1"}
+RELEASE_VERSIONS = {"en_us": "1.1", "zh_cn": "1.1", "vi_vn": "1.1", "ko_kr": "1.1", "ja_jp": "1.1", "es_es": "1.1"}
 
 
 def release_tag(language, version=None, profile="standard"):
@@ -140,7 +140,7 @@ def synchronize(check=False, release_version=None, model_dir=None, profiles=None
         if entry is None:
             # New locales become selectable only after a real uploaded asset passes every check.
             metadata = model_metadata(model)
-            label = "English (Unfiltered)" if profile == "unfiltered" else {"en_us": "English", "zh_cn": "Simplified Chinese", "vi_vn": "Vietnamese", "ko_kr": "Korean", "ja_jp": "Japanese"}[language]
+            label = "English (Unfiltered)" if profile == "unfiltered" else {"en_us": "English", "zh_cn": "Simplified Chinese", "vi_vn": "Vietnamese", "ko_kr": "Korean", "ja_jp": "Japanese", "es_es": "Spanish"}[language]
             entry = {"id": identity, "name": metadata["name"], "family": model, "language": language,
                      "license": metadata["license"], "engineRequirement": metadata["engine_requirement"],
                      "ramEstimate": model_metadata(model)["ram"], "description": f"Smart NPC fine-tuned model; {label}"}
@@ -171,7 +171,7 @@ def synchronize(check=False, release_version=None, model_dir=None, profiles=None
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify and preview changes without writing the catalog")
-    parser.add_argument("--release-version", help="Override the release version for every selected language (defaults to 1.1 for all supported languages)")
+    parser.add_argument("--release-version", help="Override the per-language defaults for all selected languages")
     parser.add_argument("--model-dir", type=Path, help="Directory containing selected GGUFs; default checks llm-model then llm-model/export")
     parser.add_argument("--all", action="store_true", help="Sync all dataset profiles (default)")
     for profile in PROFILES:

@@ -1,6 +1,6 @@
 """Sequential train/export runner for selected my_chats datasets and two Qwen models.
 
-Examples: retrain.py --all | --en_us | --en_us --en_us_unfiltered | --zh_cn | --vi_vn | --ko_kr | --ja_jp
+Examples: retrain.py --all | --en_us | --en_us --en_us_unfiltered | --zh_cn | --vi_vn | --ko_kr | --ja_jp | --es_es
 --resume skips completed stages with identical inputs, not partial training checkpoints.
 """
 import argparse
