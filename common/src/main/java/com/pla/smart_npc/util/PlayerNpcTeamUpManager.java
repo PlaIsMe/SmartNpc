@@ -35,7 +35,7 @@ public final class PlayerNpcTeamUpManager {
         if (!(initiator.level() instanceof ServerLevel serverLevel)
                 || !initiator.hasInterest(PlayerNpcInterest.TEAMUP)
                 || initiator.isTeamFollower()
-                || initiator.isTeamUpRequestPending()) {
+                || !initiator.canSociallyNotice()) {
             return null;
         }
         AABB area = initiator.getBoundingBox().inflate(INVITE_RADIUS, 4.0D, INVITE_RADIUS);
@@ -49,7 +49,8 @@ public final class PlayerNpcTeamUpManager {
     }
 
     public static boolean beginInvitation(PlayerNpcEntity initiator, LivingEntity target, long expiresAtTick) {
-        if (getInvitation(initiator) != null || getInvitation(target) != null
+        if (initiator.getTarget() != null || initiator.isAggressive()
+                || getInvitation(initiator) != null || getInvitation(target) != null
                 || !isAvailableCandidate(initiator, target)) {
             return false;
         }
@@ -114,7 +115,7 @@ public final class PlayerNpcTeamUpManager {
                 || initiator.isNoAi()
                 || initiator.isHealing() || initiator.isSleeping() || initiator.isPassenger()
                 || initiator.isTeamFollower()
-                || initiator.getTarget() != null
+                || initiator.getTarget() != null || initiator.isAggressive()
                 || !target.isAlive()
                 || target.isRemoved()
                 || target.level() != initiator.level()
@@ -130,7 +131,7 @@ public final class PlayerNpcTeamUpManager {
                 && !initiator.isTeamAlliedWith(npcTarget)
                 && npcTarget.isTeamUpRequestPending()
                 && !npcTarget.isNoAi() && !npcTarget.isHealing() && !npcTarget.isSleeping() && !npcTarget.isPassenger()
-                && npcTarget.getTarget() == null;
+                && npcTarget.getTarget() == null && !npcTarget.isAggressive();
     }
 
     public static boolean acceptNpcResponse(PlayerNpcEntity initiator, PlayerNpcEntity target) {
@@ -409,11 +410,9 @@ public final class PlayerNpcTeamUpManager {
                 && !npc.isTeamFollower()
                 // A team leader is explicitly eligible so the two leader-led teams can merge.
                 && (!npc.isTeamMember() || npc.isTeamLeader())
-                && !npc.isTeamUpRequestPending()
-                && !npc.isNoAi() && !npc.isHealing() && !npc.isSleeping() && !npc.isPassenger()
-                && npc.getTarget() == null
-                && (PlayerNpcEntity.AI_IDLE.equals(npc.getCurrentAiState())
-                || "ai.player_npc.looking_for_work".equals(npc.getCurrentAiState()));
+                // Pending invitations suspend routine work. Check live safety and goal ownership
+                // here, since the inspector can still show a job even while the NPC is available.
+                && npc.canSociallyNotice();
     }
 
     @Nullable

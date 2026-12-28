@@ -19,9 +19,13 @@
     "EntityRenderDispatcherMixin",
     "FishingRodCastMixin",
     "CameraMixin",
+    "ChatComponentMixin",
+    "ChatListenerMixin",
     "ClientPacketListenerMixin",
     "ClientSuggestionProviderMixin",
+    "FishingHookAccessor",
     "GuiMixin",
+    "NpcDialogueGuiMixin",
     "OptionsScreenMixin",
     "PlayerRendererMixin"
   ],

@@ -6,12 +6,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.pla.smart_npc.clazz.FakePlayer;
 import com.pla.smart_npc.client.compat.BetterCombatClientCompat;
+import com.pla.smart_npc.client.compat.PunchyMovesClientCompat;
 import com.pla.smart_npc.client.compat.YesSteveModelClientCompat;
 import com.pla.smart_npc.client.gui.SmartNpcInspectorOverlay;
 import com.pla.smart_npc.client.model.BetterCombatPlayerNpcModel;
 import com.pla.smart_npc.client.renderer.layer.BetterCombatItemInHandLayer;
 import com.pla.smart_npc.compat.BetterCombatCompat;
+import com.pla.smart_npc.compat.ysm.YsmBaseModels;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
+import com.pla.smart_npc.entity.PlayerNpcFishingBobberEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
@@ -36,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class FakePlayerRenderer<T extends FakePlayer>
         extends HumanoidMobRenderer<T, AvatarRenderState, PlayerModel> {
@@ -45,6 +49,7 @@ public class FakePlayerRenderer<T extends FakePlayer>
     private final RenderLayer<AvatarRenderState, PlayerModel> slimArmorLayer;
     private final int armorLayerIndex;
     private final YesSteveModelClientCompat yesSteveModel;
+    private final PunchyMovesClientCompat punchyMoves = new PunchyMovesClientCompat();
 
     public FakePlayerRenderer(EntityRendererProvider.Context context) {
         super(context, new BetterCombatPlayerNpcModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
@@ -85,8 +90,14 @@ public class FakePlayerRenderer<T extends FakePlayer>
     @Override
     public void submit(AvatarRenderState state, PoseStack poseStack,
                        SubmitNodeCollector collector, CameraRenderState camera) {
-        if (state instanceof FakePlayerRenderState npcState && this.yesSteveModel.submit(npcState.ysmFrame, poseStack, collector, camera)) {
-            return;
+        if (state instanceof FakePlayerRenderState npcState) {
+            if (punchyMoves.submit(npcState.punchyFrame, poseStack, collector, camera)) {
+                this.submitNameDisplay(state, poseStack, collector, camera);
+                return;
+            }
+            if (this.yesSteveModel.submit(npcState.ysmFrame, poseStack, collector, camera)) {
+                return;
+            }
         }
         boolean slim = state instanceof FakePlayerRenderState npcState && npcState.slim;
         this.model = slim ? this.slimModel : this.defaultModel;
@@ -94,6 +105,11 @@ public class FakePlayerRenderer<T extends FakePlayer>
         this.layers.remove(this.slimArmorLayer);
         this.layers.add(Math.min(this.armorLayerIndex, this.layers.size()), slim ? this.slimArmorLayer : this.defaultArmorLayer);
         super.submit(state, poseStack, collector, camera);
+    }
+
+    @Nullable Vec3 getAnimatedFishingLineOffset(PlayerNpcEntity npc, PlayerNpcFishingBobberEntity bobber, float partialTick) {
+        if (SmartNpcInspectorOverlay.shouldRenderInspectatorCameraTargetBody(npc)) return null;
+        return punchyMoves.getFishingLineOffset(npc, bobber, partialTick);
     }
 
     @Override
@@ -170,7 +186,15 @@ public class FakePlayerRenderer<T extends FakePlayer>
         }
         extractCapeState(entity, state, partialTick);
         if (state instanceof FakePlayerRenderState npcState) {
-            npcState.ysmFrame = entity instanceof PlayerNpcEntity playerNpc ? this.yesSteveModel.extract(playerNpc, state, partialTick) : null;
+            npcState.ysmFrame = null;
+            npcState.punchyFrame = null;
+            if (npcState.playerNpc != null && !npcState.hideHead) {
+                PlayerNpcEntity npc = npcState.playerNpc;
+                npcState.ysmFrame = this.yesSteveModel.extract(npc, state, partialTick);
+                if (npcState.ysmFrame == null || YsmBaseModels.isBaseModel(npc.getYsmModelId()) && npc.getYsmEmote().isEmpty()) {
+                    npcState.punchyFrame = this.punchyMoves.extract(npc, npcState, getRenderOffset(state));
+                }
+            }
         }
     }
 

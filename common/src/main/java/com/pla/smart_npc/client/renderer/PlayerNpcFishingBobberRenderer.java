@@ -76,6 +76,13 @@ public class PlayerNpcFishingBobberRenderer
             state.lineOriginOffset = Vec3.ZERO;
             return;
         }
+        if (this.entityRenderDispatcher.getRenderer(angler) instanceof FakePlayerRenderer<?> renderer) {
+            Vec3 animatedOffset = renderer.getAnimatedFishingLineOffset(angler, entity, partialTicks);
+            if (animatedOffset != null) {
+                state.lineOriginOffset = animatedOffset;
+                return;
+            }
+        }
         Vec3 hand = getHandPosition(angler, entity.getCastHand(), partialTicks);
         Vec3 bobber = entity.getPosition(partialTicks).add(0.0D, 0.25D, 0.0D);
         state.lineOriginOffset = hand.subtract(bobber);
