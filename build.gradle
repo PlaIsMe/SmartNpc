@@ -1,8 +1,8 @@
 plugins {
     id 'base'
     id 'maven-publish'
-    id 'architectury-plugin' version '3.5.170'
-    id 'dev.architectury.loom-no-remap' version '1.17.493' apply false
+    id 'architectury-plugin' version '3.5.171'
+    id 'dev.architectury.loom-no-remap' version '1.17.495' apply false
     id 'com.gradleup.shadow' version '9.4.2' apply false
 }
 architectury { minecraft = minecraft_version }
@@ -28,7 +28,7 @@ subprojects {
         minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
         compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
         compileOnly 'com.google.j2objc:j2objc-annotations:3.1'
-        compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.5.0'))
+        compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"))
     }
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25; options.compilerArgs.addAll(['-Xmaxerrs', '200']) }
     tasks.withType(JavaExec).configureEach {

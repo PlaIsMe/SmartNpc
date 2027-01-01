@@ -1,5 +1,7 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.util.PlayerNpcBlockSoundUtil;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.tags.ItemTags;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.PlacingBlockAi;
@@ -92,7 +94,7 @@ public class IronGolemTrollGoal extends Goal {
         this.playerNpc.setCurrentAiState("ai.player_npc.trolling_golem");
         this.playerNpc.setCurrentAiDetail(this.golem.getDisplayName().getString());
         this.playerNpc.swing(InteractionHand.MAIN_HAND, this.playerNpc.getItemInHand(InteractionHand.MAIN_HAND).getInteractAnimation(), true);
-        serverLevel.playSound(null, this.pillarBase, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.9F, 1.0F);
+        PlayerNpcBlockSoundUtil.playPlaceCue(serverLevel, this.pillarBase, BlockSoundSets.STONE, SoundSource.BLOCKS, 0.9F, 1.0F);
         serverLevel.playSound(null, this.playerNpc.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 0.6F, 1.1F);
         this.playerNpc.setIronGolemTrollCooldown(20 * 60 * 10 + this.playerNpc.getRandom().nextInt(20 * 60 * 10));
         this.golem = null;

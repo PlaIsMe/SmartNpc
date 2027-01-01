@@ -1444,8 +1444,8 @@ public class SmartNpcInspectorOverlay {
             int screenWidth,
             int screenHeight
     ) {
-        int mouseX = (int) (minecraft.mouseHandler.xpos() * screenWidth / minecraft.getWindow().getScreenWidth());
-        int mouseY = (int) (minecraft.mouseHandler.ypos() * screenHeight / minecraft.getWindow().getScreenHeight());
+        int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+        int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
         if (requirementsVisible && !cachedRequirementRows.isEmpty()) {
             int requirementsX = Math.max(4, panelX - REQUIREMENTS_PANEL_WIDTH - 8);
             ItemStack hoveredRequirement = getHoveredRequirementItem(requirementsX, panelY, mouseX, mouseY);

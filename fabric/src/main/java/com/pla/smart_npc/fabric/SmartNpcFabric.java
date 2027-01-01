@@ -14,8 +14,9 @@ import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.ModConfigEvents;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -36,7 +37,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.tags.BiomeTags;
-import net.neoforged.fml.config.ModConfig;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
@@ -44,11 +44,11 @@ public final class SmartNpcFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         SmartNpcConfigFiles.migrate();
-        ModConfigEvents.loading(SmartNpc.MODID).register(SmartNpcNamesConfig::onConfigLoading);
-        ModConfigEvents.reloading(SmartNpc.MODID).register(SmartNpcNamesConfig::onConfigReloading);
-        ConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcConfig.SPEC, SmartNpcConfigFiles.COMMON);
-        ConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcNamesConfig.SPEC, SmartNpcConfigFiles.NAMES);
-        ConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.COMMON, SmartNpcCompatConfig.SPEC, SmartNpcConfigFiles.COMPATIBILITY);
+        ModConfigEvents.loading(SmartNpc.MODID).register(SmartNpcFabric::onConfigChanged);
+        ModConfigEvents.reloading(SmartNpc.MODID).register(SmartNpcFabric::onConfigChanged);
+        ConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.LOCAL, SmartNpcConfig.SPEC, SmartNpcConfigFiles.COMMON);
+        ConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.LOCAL, SmartNpcNamesConfig.SPEC, SmartNpcConfigFiles.NAMES);
+        ConfigRegistry.INSTANCE.register(SmartNpc.MODID, ModConfig.Type.LOCAL, SmartNpcCompatConfig.SPEC, SmartNpcConfigFiles.COMPATIBILITY);
         SmartNpc.init();
         FabricDefaultAttributeRegistry.register(SmartNpcModEntities.PLAYER_NPC.get(), PlayerNpcEntity.createAttributes());
         SpawnPlacementsInvoker.smartNpc$register(SmartNpcModEntities.PLAYER_NPC.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PlayerNpcEntity::canSpawn);
@@ -56,6 +56,10 @@ public final class SmartNpcFabric implements ModInitializer {
         if (spawn.weight() > 0) BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_OVERWORLD), SmartNpcModEntities.PLAYER_NPC.get().getCategory(), SmartNpcModEntities.PLAYER_NPC.get(), spawn.weight(), spawn.minCount(), spawn.maxCount());
         registerEvents();
         NpcEventHooks.fire(new NpcEvents.AddReloadListenerEvent((id, listener) -> ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new ReloadAdapter(id, listener))));
+    }
+
+    private static void onConfigChanged(ModConfig config) {
+        SmartNpcNamesConfig.onConfigChanged(config.getSpec(), config.getLoadedConfig());
     }
 
     private static void registerEvents() {

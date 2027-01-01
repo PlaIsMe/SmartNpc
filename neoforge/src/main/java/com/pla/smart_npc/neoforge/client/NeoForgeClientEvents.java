@@ -40,7 +40,7 @@ public final class NeoForgeClientEvents {
     }
 
     @net.neoforged.bus.api.SubscribeEvent
-    public static void onSmartNpcInspectorOverlay_onRenderGuiOverlayPre(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
+    public static void onSmartNpcInspectorOverlay_onRenderGuiOverlayPre(net.neoforged.neoforge.client.event.RenderHudLayerEvent.Pre event) {
         var shared=new NpcClientEvents.RenderGuiLayerEvent.Pre(event.getName());
         shared.setCanceled(event.isCanceled());
         com.pla.smart_npc.client.gui.SmartNpcInspectorOverlay.onRenderGuiOverlayPre(shared);
@@ -48,7 +48,7 @@ public final class NeoForgeClientEvents {
     }
 
     @net.neoforged.bus.api.SubscribeEvent
-    public static void onSmartNpcInspectorOverlay_onRenderGui(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+    public static void onSmartNpcInspectorOverlay_onRenderGui(net.neoforged.neoforge.client.event.RenderHudEvent.Post event) {
         var shared=new NpcClientEvents.RenderGuiEvent.Post(event.getGuiGraphics());
         com.pla.smart_npc.client.gui.SmartNpcInspectorOverlay.onRenderGui(shared);
     }

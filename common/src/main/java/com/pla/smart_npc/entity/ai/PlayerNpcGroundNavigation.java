@@ -88,7 +88,7 @@ public final class PlayerNpcGroundNavigation extends GroundPathNavigation {
             // Paths from a selection probe have not been installed in vanilla's target state.
             this.targetPos = active.getTarget();
             this.reachRange = 0;
-            this.resetStuckTimeout();
+            this.resetTimeout();
         }
         return true;
     }

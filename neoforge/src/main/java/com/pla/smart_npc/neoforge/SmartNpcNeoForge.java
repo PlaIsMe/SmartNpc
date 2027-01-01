@@ -2,11 +2,9 @@ package com.pla.smart_npc.neoforge;
 import com.pla.smart_npc.SmartNpc;
 
 import com.mojang.serialization.MapCodec;
-import com.pla.smart_npc.client.gui.InventoryViewerScreen;
 import com.pla.smart_npc.config.SmartNpcClientConfig;
 import com.pla.smart_npc.config.SmartNpcCompatConfig;
 import com.pla.smart_npc.config.SmartNpcConfig;
-import com.pla.smart_npc.config.SmartNpcCompatConfig;
 import com.pla.smart_npc.config.SmartNpcConfigFiles;
 import com.pla.smart_npc.config.SmartNpcNamesConfig;
 import com.pla.smart_npc.event.NpcGearLoadEvent;
@@ -14,11 +12,9 @@ import com.pla.smart_npc.init.SmartNpcModCreativeTabs;
 import com.pla.smart_npc.init.SmartNpcModEntities;
 import com.pla.smart_npc.neoforge.client.SmartNpcModEntityRenderers;
 import com.pla.smart_npc.init.SmartNpcModItems;
-import com.pla.smart_npc.init.SmartNpcModMenus;
 import com.pla.smart_npc.network.SmartNpcNetwork;
 import com.pla.smart_npc.util.PlayerNpcForceTickManager;
 import com.pla.smart_npc.world.PlayerNpcMobSpawnBiomeModifier;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
@@ -53,8 +49,8 @@ public class SmartNpcNeoForge {
         BIOME_MODIFIERS.register(modEventBus);
 
 
-        modEventBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Loading event) -> SmartNpcNamesConfig.onConfigLoading(event.getConfig()));
-        modEventBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) -> SmartNpcNamesConfig.onConfigReloading(event.getConfig()));
+        modEventBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Loading event) -> onConfigChanged(event.getConfig()));
+        modEventBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) -> onConfigChanged(event.getConfig()));
         SmartNpcConfigFiles.migrate();
         modContainer.registerConfig(ModConfig.Type.LOCAL, SmartNpcConfig.SPEC, SmartNpcConfigFiles.COMMON);
         modContainer.registerConfig(ModConfig.Type.LOCAL, SmartNpcNamesConfig.SPEC, SmartNpcConfigFiles.NAMES);
@@ -63,16 +59,16 @@ public class SmartNpcNeoForge {
         if (FMLEnvironment.getDist().isClient()) {
             modContainer.registerConfig(ModConfig.Type.CLIENT, SmartNpcClientConfig.SPEC, SmartNpcConfigFiles.CLIENT);
             modEventBus.register(SmartNpcModEntityRenderers.class);
-            modEventBus.addListener(this::registerScreens);
         }
     }
 
+
+    private static void onConfigChanged(ModConfig config) {
+        SmartNpcNamesConfig.onConfigChanged(config.getSpec(), config.getLoadedConfig());
+    }
 
     private void registerTicketControllers(final RegisterTicketControllersEvent event) {
         event.register(com.pla.smart_npc.platform.neoforge.NpcPlatformImpl.NPC_TICKET);
     }
 
-    private void registerScreens(final RegisterMenuScreensEvent event) {
-        event.register(SmartNpcModMenus.INVENTORY_VIEWER.get(), InventoryViewerScreen::new);
-    }
 }

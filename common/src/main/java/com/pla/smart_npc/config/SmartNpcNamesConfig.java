@@ -5,7 +5,7 @@ import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.electronwill.nightconfig.toml.TomlFormat;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.config.IConfigSpec;
 
 
 import java.util.ArrayList;
@@ -82,7 +82,7 @@ public final class SmartNpcNamesConfig {
                         "The key must be a valid Minecraft username (1-16 letters, numbers, or underscores).",
                         "Each NPC must contain one job: BUILDING, MINING, FARMING, FISHING, or EXPLORING.",
                         "Other interests: HUNT_MONSTERS, HUNT_ANIMALS, HUNT_PLAYERS, HUNT_VILLAGERS, TROLL_HIT, LOOTING, CAUTIOUS, CHEST_PROTECT, TEAMUP, COWARD.",
-                        "A \"YSM:<filename>\" entry is retained for compatibility with existing rosters. YSM support is disabled on Minecraft 26.3.",
+                        "A \"YSM:<filename>\" entry is retained for compatibility with existing rosters. YSM support is disabled on this Minecraft version.",
 
                         "CAUTIOUS conflict with HUNT_MONSTERS and HUNT_PLAYERS since CAUTIOUS will let NPC run away from them.",
                         "For an optional display name, use a quoted key: \"skinName:Display Name\" = [\"BUILDING\", \"CAUTIOUS\"].",
@@ -125,14 +125,11 @@ public final class SmartNpcNamesConfig {
         return Optional.empty();
     }
 
-    public static void onConfigLoading(ModConfig config) {
-        migrateLegacyList(config);
-        invalidatePlayerNpcNameEntries(config);
-    }
-
-    public static void onConfigReloading(ModConfig config) {
-        migrateLegacyList(config);
-        invalidatePlayerNpcNameEntries(config);
+    public static void onConfigChanged(IConfigSpec spec, IConfigSpec.ILoadedConfig config) {
+        if (spec == SPEC) {
+            migrateLegacyList(config);
+            invalidatePlayerNpcNameEntries();
+        }
     }
 
     public static Optional<NameEntry> parseNameEntry(String rawEntry) {
@@ -285,12 +282,12 @@ public final class SmartNpcNamesConfig {
         return result;
     }
 
-    private static void migrateLegacyList(ModConfig config) {
-        if (config.getSpec() != SPEC || config.getLoadedConfig() == null) {
+    private static void migrateLegacyList(IConfigSpec.ILoadedConfig config) {
+        if (config == null) {
             return;
         }
 
-        Object currentValue = config.getLoadedConfig().config().get("playerNpcNames");
+        Object currentValue = config.config().get("playerNpcNames");
         if (currentValue instanceof List<?> legacyEntries) {
             List<String> entries = new ArrayList<>();
             for (Object legacyEntry : legacyEntries) {
@@ -298,15 +295,8 @@ public final class SmartNpcNamesConfig {
                     entries.add(entry);
                 }
             }
-            config.getLoadedConfig().config().set("playerNpcNames", createRosterConfig(entries));
+            config.config().set("playerNpcNames", createRosterConfig(entries));
         }
-    }
-
-    private static void invalidatePlayerNpcNameEntries(ModConfig config) {
-        if (config.getSpec() != SPEC) {
-            return;
-        }
-        invalidatePlayerNpcNameEntries();
     }
 
     static void invalidatePlayerNpcNameEntries() {

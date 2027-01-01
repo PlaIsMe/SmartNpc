@@ -1,11 +1,12 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.util.PlayerNpcBlockSoundUtil;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.util.InventoryUtils;
 import com.pla.smart_npc.util.PlayerNpcCraftingUtil;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
@@ -65,7 +66,7 @@ public class CraftShieldGoal extends Goal {
                 this.playerNpc.spawnAtLocation(shield);
             }
             this.playerNpc.triggerMainHandUseAnimation();
-            serverLevel.playSound(null, this.playerNpc.blockPosition(), SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.7F, 1.15F);
+            PlayerNpcBlockSoundUtil.playPlaceCue(serverLevel, this.playerNpc.blockPosition(), BlockSoundSets.WOOD, SoundSource.PLAYERS, 0.7F, 1.15F);
         }
         this.playerNpc.setShieldCraftCooldown(COOLDOWN_TICKS + this.playerNpc.getRandom().nextInt(20 * 90));
         this.playerNpc.setCurrentAiState(PlayerNpcEntity.AI_IDLE);

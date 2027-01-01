@@ -17,3 +17,4 @@ docs
 __pycache__/
 *.pyc
 unsloth_compiled_cache/
+bedrock

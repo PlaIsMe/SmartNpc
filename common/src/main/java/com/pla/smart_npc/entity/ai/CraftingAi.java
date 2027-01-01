@@ -1,11 +1,12 @@
 package com.pla.smart_npc.entity.ai;
 
+import com.pla.smart_npc.util.PlayerNpcBlockSoundUtil;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.util.InventoryUtils;
 import com.pla.smart_npc.util.PlayerNpcCraftingUtil;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -103,6 +104,6 @@ public final class CraftingAi {
     private void playCraftStep(ServerLevel serverLevel, String detail, BlockPos soundPos) {
         this.playerNpc.setCurrentAiDetail(detail == null || detail.isBlank() ? "crafted item" : detail);
         this.playerNpc.triggerMainHandUseAnimation();
-        serverLevel.playSound(null, soundPos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+        PlayerNpcBlockSoundUtil.playPlaceCue(serverLevel, soundPos, BlockSoundSets.WOOD, SoundSource.BLOCKS, 0.8F, 1.0F);
     }
 }

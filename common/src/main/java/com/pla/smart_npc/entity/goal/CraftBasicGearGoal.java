@@ -1,5 +1,7 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.util.PlayerNpcBlockSoundUtil;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.tags.ItemTags;
 
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
@@ -23,7 +25,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -608,7 +609,7 @@ public class CraftBasicGearGoal extends Goal {
 
     private void playCraftStep(ServerLevel serverLevel, String detail) {
         this.playerNpc.setCurrentAiDetail(detail);
-        serverLevel.playSound(null, this.craftingTablePos == null ? this.playerNpc.blockPosition() : this.craftingTablePos, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.6F, 1.2F);
+        PlayerNpcBlockSoundUtil.playPlaceCue(serverLevel, this.craftingTablePos == null ? this.playerNpc.blockPosition() : this.craftingTablePos, BlockSoundSets.WOOD, SoundSource.PLAYERS, 0.6F, 1.2F);
     }
 
     private void interactWithCraftingTableOnce() {

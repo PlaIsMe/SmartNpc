@@ -65,9 +65,9 @@ public final class AiModelLanguageScreen extends Screen {
         button.active = state != null && state.canManage() && state.chatAllowed() && !state.busy() && variant != null && !selected;
         if (installed) {
             Button delete = addRenderableWidget(new Button(x + buttonWidth + 4, y, 20, 20, Component.translatable("smart_npc.ai.delete"), ignored -> delete(variant), narration -> narration.get()) {
-                @Override public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+                @Override public void extractContents(GuiGraphicsExtractor graphics) {
                     int bx = getX(), by = getY();
-                    boolean hover = active && isHoveredOrFocused();
+                    boolean hover = active && (isHovered() || isFocused());
                     graphics.fill(bx, by, bx + 20, by + 20, hover ? 0xFFFF9292 : active ? 0xFF91636C : 0xFF46505B);
                     graphics.fill(bx + 1, by + 1, bx + 19, by + 19, hover ? 0xFF633440 : 0xFF28313C);
                     int ink = active ? 0xFFFFBBBB : 0xFF69727C;
@@ -99,8 +99,8 @@ public final class AiModelLanguageScreen extends Screen {
         }, Component.translatable("smart_npc.ai.delete_confirm", card.name() + " - " + variantName(card)), Component.literal(card.file())));
     }
     @Override public void tick() { if (++poll >= 20) { poll = 0; AiSetupClient.request(AiSetupManager.Action.STATE, ""); } }
-    @Override public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    @Override public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.fill(panelLeft - 1, panelTop - 1, panelLeft + panelWidth + 1, panelTop + panelHeight + 1, 0xFF617183);
         graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xEE18212C);
         graphics.centeredText(font, title, width / 2, panelTop + 12, 0xFFFFFFFF);

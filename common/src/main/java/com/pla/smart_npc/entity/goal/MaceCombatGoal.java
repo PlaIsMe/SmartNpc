@@ -11,7 +11,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -441,7 +440,7 @@ public final class MaceCombatGoal extends Goal {
         if (phase == Phase.WINGS || phase == Phase.JUMP || phase == Phase.BOOST || phase == Phase.ARMOR && !rocketDescent) {
             pitch = -Math.toDegrees(Math.atan2(Math.max(5, climbY - npc.getY()), Math.max(0, distance - 1.5)));
         } else if (phase == Phase.DIVE_BOOST || phase == Phase.POWERED_DESCENT) {
-            pitch = Mth.clamp(pitch, 25, 85);
+            pitch = Math.clamp(pitch, 25, 85);
         }
         if (distance > 0.2) {
             npc.setYRot(yaw);
@@ -499,7 +498,7 @@ public final class MaceCombatGoal extends Goal {
     }
 
     public void load(ValueInput tag) {
-        nextAttempt = npc.tickCount + Mth.clamp(tag.getIntOr("MaceCooldown", 0), 0, 600);
+        nextAttempt = npc.tickCount + Math.clamp(tag.getIntOr("MaceCooldown", 0), 0, 600);
         suppressRescue = tag.getBooleanOr("MaceDive", false);
         if (tag.getBooleanOr("MaceInterrupted", false)) {
             spear = new InventoryEquipmentSwap(EquipmentSlot.OFFHAND, npc.getOffhandItem().getItem());

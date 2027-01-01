@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.util.PlayerNpcBlockSoundUtil;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.BreakingBlockAi;
@@ -17,6 +18,8 @@ import com.pla.smart_npc.util.PlayerNpcCraftingUtil;
 import com.pla.smart_npc.util.PlayerNpcCollisionUtil;
 import com.pla.smart_npc.util.PlayerNpcHomeUtil;
 import com.pla.smart_npc.util.PlayerNpcAiWorkBudget;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -1037,7 +1040,7 @@ public class BuildHouseGoal extends Goal {
 
         this.cachedCraftingNeeded = false;
         this.playerNpc.triggerMainHandUseAnimation();
-        this.playerNpc.level().playSound(null, tablePos, net.minecraft.sounds.SoundEvents.WOOD_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.45F, 1.0F);
+        PlayerNpcBlockSoundUtil.playPlaceCue(this.playerNpc.level(), tablePos, BlockSoundSets.WOOD, SoundSource.BLOCKS, 0.45F, 1.0F);
         this.updateTaskDetail("crafted", block);
         return true;
     }

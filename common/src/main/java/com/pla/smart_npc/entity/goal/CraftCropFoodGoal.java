@@ -1,9 +1,10 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.util.PlayerNpcBlockSoundUtil;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.util.PlayerNpcCraftingUtil;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.Items;
@@ -48,7 +49,7 @@ public class CraftCropFoodGoal extends Goal {
         this.playerNpc.setCurrentAiDetail("crafting bread");
         if (PlayerNpcCraftingUtil.tryCraftBread(serverLevel, this.playerNpc.getInventory())) {
             this.playerNpc.triggerMainHandUseAnimation();
-            serverLevel.playSound(null, this.playerNpc.blockPosition(), SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.5F, 1.2F);
+            PlayerNpcBlockSoundUtil.playPlaceCue(serverLevel, this.playerNpc.blockPosition(), BlockSoundSets.WOOD, SoundSource.PLAYERS, 0.5F, 1.2F);
         }
         this.playerNpc.setCraftCooldown(COOLDOWN_TICKS + this.playerNpc.getRandom().nextInt(20 * 12));
         this.playerNpc.setCurrentAiState(PlayerNpcEntity.AI_IDLE);

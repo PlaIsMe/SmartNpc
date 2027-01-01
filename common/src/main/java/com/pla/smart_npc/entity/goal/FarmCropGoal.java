@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.util.PlayerNpcBlockSoundUtil;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.BreakingBlockAi;
 import com.pla.smart_npc.entity.ai.ClearBlockAi;
@@ -11,6 +12,7 @@ import com.pla.smart_npc.util.InventoryUtils;
 import com.pla.smart_npc.util.PlayerNpcCraftingUtil;
 import com.pla.smart_npc.util.PlayerNpcFarmPlan.Plan;
 import com.pla.smart_npc.util.PlayerNpcHomeUtil;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -592,7 +594,7 @@ public final class FarmCropGoal extends Goal {
         if (crafted) {
             this.showActionItem(new ItemStack(Items.BONE_MEAL));
             this.placingBlockAi.playMainHandAction();
-            serverLevel.playSound(null, this.playerNpc.blockPosition(), SoundEvents.BONE_BLOCK_PLACE, SoundSource.PLAYERS, 0.35F, 1.3F);
+            PlayerNpcBlockSoundUtil.playPlaceCue(serverLevel, this.playerNpc.blockPosition(), BlockSoundSets.BONE_BLOCK, SoundSource.PLAYERS, 0.35F, 1.3F);
         }
         return crafted;
     }

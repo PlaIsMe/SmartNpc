@@ -30,7 +30,8 @@
     "forgeconfigapiport": ">=${config_port_version}"
   },
   "suggests": {
-    "bettercombat": "*"
+    "bettercombat": "*",
+    "punchy_moves": "*"
   },
   "accessWidener": "smart_npc.accesswidener"
 }

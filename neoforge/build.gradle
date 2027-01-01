@@ -10,8 +10,8 @@ configurations {
 dependencies {
     neoForge "net.neoforged:neoforge:${rootProject.neo_version}"
     implementation(include("dev.architectury:architectury-neoforge:${rootProject.architectury_version}"))
-    compileOnly 'maven.modrinth:player-animation-library:lQIjpkZc'
-    implementation(include('io.github.llamalad7:mixinextras-neoforge:0.5.0'))
+    compileOnly "maven.modrinth:player-animation-library:${rootProject.player_animation_modrinth_version}"
+    implementation(include("io.github.llamalad7:mixinextras-neoforge:${rootProject.mixinextras_version}"))
     common(project(path: ':common')) { transitive = false }
     shadowBundle(project(path: ':common', configuration: 'transformProductionNeoForge')) { transitive = false }
 }
@@ -47,19 +47,17 @@ publishing {
 processResources { from 'src/main/templates' }
 loom { neoForge { accessTransformer(file('src/main/resources/META-INF/accesstransformer.cfg')) }; runs { data { clientData(); runDir 'run-data'; programArgs '--mod', rootProject.mod_id, '--all', '--output', project(':common').file('src/generated/resources').absolutePath, '--existing', project(':common').file('src/main/resources').absolutePath } } }
 
-if (providers.gradleProperty('compatRuntime').map { it.toBoolean() }.getOrElse(false)) {
+def betterCombatVersion = providers.gradleProperty('betterCombatNeoForgeVersion')
+if (providers.gradleProperty('compatRuntime').map { it.toBoolean() }.getOrElse(false) && betterCombatVersion.isPresent()) {
     dependencies {
-        runtimeOnly 'maven.modrinth:better-combat:RbEnSa47'
-        runtimeOnly 'maven.modrinth:player-animation-library:lQIjpkZc'
-        runtimeOnly 'maven.modrinth:cloth-config:GchRXPnb'
-        runtimeOnly 'maven.modrinth:tiny-config:4.0.1-neoforge'
-        ['parser', 'lexer', 'runtime'].each { module -> runtimeOnly("org.redlance.mochafloats:${module}:6.2.0") { transitive = false } }
-        runtimeOnly 'org.redlance.common-utils:services:1.4.2'
+        runtimeOnly "maven.modrinth:better-combat:${betterCombatVersion.get()}"
+        runtimeOnly "maven.modrinth:player-animation-library:${rootProject.player_animation_modrinth_version}"
+        runtimeOnly 'maven.modrinth:cloth-config:6W1CjOUZ'
     }
 }
 
 // The retained 26.1 YSM adapters cannot link against RenderPearl. Keep save/config
-// fields, but omit the native implementation until a 26.3 YSM API is supported.
+// fields, but omit the native implementation until a 26.4.1 YSM API is supported.
 sourceSets.main.java {
     exclude '**/NeoForgeYsm265ServerAdapter.java'
     exclude '**/Ysm265Renderer.java'

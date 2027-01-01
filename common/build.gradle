@@ -3,10 +3,10 @@ loom { accessWidenerPath = file('src/main/resources/smart_npc.accesswidener') }
 dependencies {
     implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
     implementation "dev.architectury:architectury:${rootProject.architectury_version}"
-    compileOnly 'maven.modrinth:forge-config-api-port:JpKvrr9J'
-    compileOnly 'maven.modrinth:player-animation-library:lQIjpkZc'
-    compileOnly 'com.electronwill.night-config:core:3.8.4'
-    compileOnly 'com.electronwill.night-config:toml:3.8.4'
+    compileOnly "maven.modrinth:forge-config-api-port:${rootProject.config_port_modrinth_version}"
+    compileOnly "maven.modrinth:player-animation-library:${rootProject.player_animation_modrinth_version}"
+    compileOnly "com.electronwill.night-config:core:${rootProject.night_config_version}"
+    compileOnly "com.electronwill.night-config:toml:${rootProject.night_config_version}"
 }
 sourceSets.main.resources.srcDir 'src/generated/resources'
 

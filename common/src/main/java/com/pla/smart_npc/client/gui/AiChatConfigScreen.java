@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
@@ -50,7 +50,7 @@ public final class AiChatConfigScreen extends Screen {
             final int row = index;
             Component name = row == 0 ? Component.translatable("smart_npc.ai.legacy_name") : tierName(AiModelTiers.all().get(row - 1));
             Button card = addRenderableWidget(new Button(left, CARDS_TOP + (row - scroll) * rowHeight, panelWidth, rowHeight - 3, name, ignored -> select(row), narration -> narration.get()) {
-                @Override public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+                @Override public void extractContents(GuiGraphicsExtractor graphics) {
                     drawCard(graphics, this, row);
                 }
             });
@@ -93,7 +93,7 @@ public final class AiChatConfigScreen extends Screen {
         var card = tier == null ? null : representative(tier);
         boolean selected = state != null && (row == 0 ? !state.enabled() : state.enabled() && card != null && card.id().equals(state.selected()));
         int x = button.getX(), y = button.getY(), w = button.getWidth(), h = button.getHeight();
-        boolean hover = button.active && button.isHoveredOrFocused();
+        boolean hover = button.active && (button.isHovered() || button.isFocused());
         CardTone tone = row == 0 ? LEGACY_TONE : QWEN_TONE;
         graphics.fill(x, y, x + w, y + h, selected ? 0xFF83E59A : hover ? 0xFFC3D2E8 : 0xFF3C495D);
         graphics.fill(x + 2, y + 2, x + w - 2, y + h - 2, selected ? 0xF01B352B : hover ? 0xEE293748 : 0xEE18212D);
@@ -113,7 +113,7 @@ public final class AiChatConfigScreen extends Screen {
         double logoScale = Math.min((artWidth - 16.0) / size.width(), (h - 8.0) / size.height());
         int iconWidth = Math.max(1, (int) (size.width() * logoScale));
         int iconHeight = Math.max(1, (int) (size.height() * logoScale));
-        graphics.blit(RenderPipelines.GUI_TEXTURED, logo, x + w - artWidth - 2 + (artWidth - iconWidth) / 2, y + (h - iconHeight) / 2, 0, 0, iconWidth, iconHeight, size.width(), size.height(), size.width(), size.height());
+        graphics.blit(GuiPipeline.TEXTURED, logo, x + w - artWidth - 2 + (artWidth - iconWidth) / 2, y + (h - iconHeight) / 2, 0, 0, iconWidth, iconHeight, size.width(), size.height(), size.width(), size.height());
         if (row == 0) {
             graphics.text(font, font.plainSubstrByWidth(Component.translatable("smart_npc.ai.legacy_description").getString(), textWidth), x + 8, y + (compact ? 15 : 21), 0xFFDDDDDD);
             if (selected && !compact) selectedBadge(graphics, x + 8, y + 35);
@@ -158,8 +158,8 @@ public final class AiChatConfigScreen extends Screen {
         if (next != scroll) { scroll = next; update(); return true; }
         return super.mouseScrolled(mouseX, mouseY, horizontal, delta);
     }
-    @Override public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    @Override public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);
         var state = AiSetupClient.snapshot();
         String status = state == null ? Component.translatable("smart_npc.ai.loading").getString() : Component.translatable(!state.canManage() ? "smart_npc.ai.readonly" : state.enabled() ? "smart_npc.ai.enabled" : "smart_npc.ai.default_mode").getString();

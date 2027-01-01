@@ -1,5 +1,6 @@
 package com.pla.smart_npc.entity.goal;
 
+import com.pla.smart_npc.util.PlayerNpcBlockSoundUtil;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.entity.ai.BreakingBlockAi;
@@ -16,6 +17,7 @@ import com.pla.smart_npc.util.PlayerNpcBuildMaterialUtil;
 import com.pla.smart_npc.util.PlayerNpcCraftingUtil;
 import com.pla.smart_npc.util.PlayerNpcFarmPlan.Plan;
 import com.pla.smart_npc.util.PlayerNpcHomeUtil;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -483,7 +485,7 @@ public class CookFoodGoal extends Goal {
 
         if (movedAny) {
             furnace.setChanged();
-            serverLevel.playSound(null, this.furnacePos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
+            PlayerNpcBlockSoundUtil.playPlaceCue(serverLevel, this.furnacePos, BlockSoundSets.WOOD, SoundSource.BLOCKS, 0.5F, 1.0F);
             this.playerNpc.setCurrentAiDetail("loading furnace");
         }
         return movedAny;

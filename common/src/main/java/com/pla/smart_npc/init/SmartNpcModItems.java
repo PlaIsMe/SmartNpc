@@ -11,7 +11,7 @@ import net.minecraft.world.item.SpawnEggItem;
 public class SmartNpcModItems {
     public static final DeferredRegister<Item> REGISTRY = DeferredRegister.create(SmartNpc.MODID, Registries.ITEM);
     public static final RegistrySupplier<InventoryViewerItem> INVENTORY_VIEWER = REGISTRY.register("player_npc_inspector", () -> new InventoryViewerItem(properties("player_npc_inspector").stacksTo(1)));
-    public static final RegistrySupplier<SpawnEggItem> PLAYER_NPC_SPAWN_EGG = REGISTRY.register("player_npc_spawn_egg", () -> new SpawnEggItem(properties("player_npc_spawn_egg").spawnEgg(SmartNpcModEntities.PLAYER_NPC.get())));
+    public static final RegistrySupplier<SpawnEggItem> PLAYER_NPC_SPAWN_EGG = REGISTRY.register("player_npc_spawn_egg", () -> new SpawnEggItem(properties("player_npc_spawn_egg").spawns(SmartNpcModEntities.PLAYER_NPC.get())));
     private static Item.Properties properties(String name) {
         return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SmartNpc.MODID, name)));
     }

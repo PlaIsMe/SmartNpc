@@ -1,9 +1,11 @@
 package com.pla.smart_npc.entity.ai;
 
+import com.pla.smart_npc.util.PlayerNpcBlockSoundUtil;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.util.InventoryUtils;
 import com.pla.smart_npc.util.PlayerNpcBuildMaterialUtil;
 import com.pla.smart_npc.util.PlayerNpcCraftingUtil;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -176,7 +178,7 @@ public final class FurnaceAi {
 
         furnace.setChanged();
         this.playerNpc.triggerMainHandUseAnimation();
-        serverLevel.playSound(null, furnacePos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
+        PlayerNpcBlockSoundUtil.playPlaceCue(serverLevel, furnacePos, BlockSoundSets.WOOD, SoundSource.BLOCKS, 0.5F, 1.0F);
         this.playerNpc.setCurrentAiDetail("loading furnace");
         return true;
     }

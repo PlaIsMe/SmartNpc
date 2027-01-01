@@ -8,4 +8,4 @@ accessible field net/minecraft/world/entity/Mob targetSelector Lnet/minecraft/wo
 # Installing a route selected by a side-effect-free probe must also set vanilla's repath state.
 accessible field net/minecraft/world/entity/ai/navigation/PathNavigation targetPos Lnet/minecraft/core/BlockPos;
 accessible field net/minecraft/world/entity/ai/navigation/PathNavigation reachRange I
-accessible method net/minecraft/world/entity/ai/navigation/PathNavigation resetStuckTimeout ()V
+accessible method net/minecraft/world/entity/ai/navigation/PathNavigation resetTimeout ()V

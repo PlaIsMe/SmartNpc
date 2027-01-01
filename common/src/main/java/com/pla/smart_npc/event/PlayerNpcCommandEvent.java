@@ -3,7 +3,6 @@ import com.pla.smart_npc.platform.event.NpcEvents.*;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.pla.smart_npc.SmartNpc;
 import com.pla.smart_npc.ai.AiChatService;
 import com.pla.smart_npc.config.SmartNpcConfig;
@@ -18,7 +17,11 @@ import com.pla.smart_npc.util.ProgressionUtil;
 import dev.architectury.platform.Platform;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -44,40 +47,35 @@ public final class PlayerNpcCommandEvent {
     public static void registerCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
         dispatcher.register(Commands.literal("smart_npc")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.literal("spawn_player")
-                        .then(Commands.argument("name", StringArgumentType.word())
+                        .then(Commands.argument("name", StringArgument.word())
                                 .executes(context -> spawnPlayer(
                                         context.getSource(),
-                                        StringArgumentType.getString(context, "name")
+                                        StringArgument.getString(context, "name")
                                 ))))
                 .then(Commands.literal("tp")
-                        .requires(source -> SmartNpcConfig.isForceTickManageEnabled())
-                        .then(Commands.argument("name", StringArgumentType.string())
-                                .suggests((context, builder) -> PlayerNpcForceTickManager.suggestNpcNames(
-                                        context.getSource().getServer(),
-                                        builder,
-                                        true
-                                ))
+                        .then(Commands.argument("name", StringArgument.string())
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> PlayerNpcForceTickManager.suggestNpcNames(server, builder, true)))
                                 .executes(context -> teleportToPlayerNpc(
                                         context.getSource(),
-                                        StringArgumentType.getString(context, "name")
+                                        StringArgument.getString(context, "name")
                                 ))
                                 .then(Commands.argument("destination", EntityArgument.entity())
                                         .executes(context -> teleportPlayerNpcToEntity(
                                                 context.getSource(),
-                                                StringArgumentType.getString(context, "name"),
+                                                StringArgument.getString(context, "name"),
                                                 EntityArgument.getEntity(context, "destination")
                                         )))))
                 .then(Commands.literal("difficulty")
                         .then(Commands.literal("get")
                                 .executes(context -> getDifficulty(context.getSource())))
                         .then(Commands.literal("set")
-                                .then(Commands.argument("difficulty", StringArgumentType.word())
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(new String[]{"easy", "medium", "hard"}, builder))
+                                .then(Commands.argument("difficulty", StringArgument.word())
+                                        .suggests(SuggestLiteralString.suggestLiteral("easy", "medium", "hard"))
                                         .executes(context -> setDifficulty(
                                                 context.getSource(),
-                                                StringArgumentType.getString(context, "difficulty")
+                                                StringArgument.getString(context, "difficulty")
                                         )))))
                 .then(Commands.literal("trace")
                         .then(Commands.literal("all")
@@ -88,15 +86,11 @@ public final class PlayerNpcCommandEvent {
                                 .then(Commands.literal("status")
                                         .executes(context -> getTraceAllStatus(context.getSource())))))
                 .then(Commands.literal("resource")
-                        .requires(source -> SmartNpcConfig.isForceTickManageEnabled())
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> PlayerNpcForceTickManager.suggestNpcNames(
-                                        context.getSource().getServer(),
-                                        builder
-                                ))
+                        .then(Commands.argument("name", StringArgument.greedyString())
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> PlayerNpcForceTickManager.suggestNpcNames(server, builder)))
                                 .executes(context -> handoffAiResource(
                                         context.getSource(),
-                                        StringArgumentType.getString(context, "name")
+                                        StringArgument.getString(context, "name")
                                 ))))
                 .then(Commands.literal("resources")
                         .executes(context -> getAiResources(context.getSource()))));

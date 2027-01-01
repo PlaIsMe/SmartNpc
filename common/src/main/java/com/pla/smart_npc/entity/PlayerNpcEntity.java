@@ -21,7 +21,6 @@ import com.pla.smart_npc.ai.NpcGoalBridge;
 import com.pla.smart_npc.ai.GiftDrop;
 import com.pla.smart_npc.ai.AiChatService;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.pla.smart_npc.clazz.FakePlayer;
 import com.pla.smart_npc.clazz.PlayerNpcInterest;
 import com.pla.smart_npc.compat.BetterCombatCompat;
@@ -2721,15 +2720,16 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
     }
 
     @Override
-    public float applyItemBlocking(ServerLevel level, DamageSource source, float damage) {
+    public Optional<Float> applyItemBlocking(ServerLevel level, DamageSource source, float damage) {
         ItemStack blockingWith = this.getItemBlockingWith();
         InteractionHand blockingHand = this.getUsedItemHand();
-        float blocked = super.applyItemBlocking(level, source, damage);
-        // 26.1.2 only damages blocking items for Player; NPCs need the same component rule.
-        if (blocked > 0.0F && blockingWith != null) {
+        Optional<Float> blocked = super.applyItemBlocking(level, source, damage);
+        float blockedDamage = blocked.orElse(0.0F);
+        // Vanilla only damages blocking items for Player; NPCs use the same component rule.
+        if (blockedDamage > 0.0F && blockingWith != null) {
             var blocksAttacks = blockingWith.get(DataComponents.BLOCKS_ATTACKS);
             if (blocksAttacks != null) {
-                int itemDamage = blocksAttacks.itemDamage().apply(blocked);
+                int itemDamage = blocksAttacks.itemDamage().apply(blockedDamage);
                 if (itemDamage > 0) {
                     boolean cachedOffhand = blockingHand == InteractionHand.OFF_HAND
                             && ItemStack.isSameItemSameComponents(this.offWeaponItem, blockingWith);
@@ -5356,13 +5356,7 @@ public class PlayerNpcEntity extends FakePlayer implements RangedAttackMob, Fish
 
         List<String> commands = EquipmentDataLoader.getEquipCommands(0.85f, this);
         for (String cmd : commands) {
-            try {
-                Objects.requireNonNull(this.getServer()).getCommands().getDispatcher().execute(
-                        cmd,
-                        this.createCommandSourceStack().withSuppressedOutput().withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER)
-                );
-            } catch (CommandSyntaxException ignored) {
-            }
+            Objects.requireNonNull(this.getServer()).getCommands().performPrefixedCommand(this.createCommandSourceStack().withSuppressedOutput().withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER), cmd);
         }
 
         this.mainWeaponItem = this.getMainHandItem().copy();

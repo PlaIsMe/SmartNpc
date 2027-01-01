@@ -10,7 +10,7 @@ import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.init.SmartNpcModEntities;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
@@ -522,11 +522,11 @@ public final class PlayerNpcForceTickManager {
             MinecraftServer server,
             SuggestionsBuilder builder
     ) {
-        return SharedSuggestionProvider.suggest(availableNpcNames(server), builder);
+        return SuggestionContext.suggest(availableNpcNames(server), builder);
     }
 
     public static CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestNpcNames(MinecraftServer server, SuggestionsBuilder builder, boolean quoteNames) {
-        return SharedSuggestionProvider.suggest(availableNpcNames(server).stream().map(name -> quoteNames ? StringArgumentType.escapeIfRequired(name) : name), builder);
+        return SuggestionContext.suggest(availableNpcNames(server).stream().map(name -> quoteNames ? StringArgumentType.escapeIfRequired(name) : name), builder);
     }
 
     public static Optional<PlayerNpcEntity> findNextForInspectator(
@@ -636,6 +636,9 @@ public final class PlayerNpcForceTickManager {
     }
 
     private static List<String> availableNpcNames(MinecraftServer server) {
+        if (!isEnabled()) {
+            return List.of();
+        }
         List<String> result = new ArrayList<>();
         for (PlayerNpcEntity npc : aliveTrackedNpcs(server)) {
             String name = displayName(npc);

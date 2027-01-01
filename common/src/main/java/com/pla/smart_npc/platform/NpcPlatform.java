@@ -39,7 +39,7 @@ public final class NpcPlatform {
     public static int experienceDrop(net.minecraft.world.level.block.state.BlockState state, ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.entity.BlockEntity blockEntity, net.minecraft.world.entity.LivingEntity entity, ItemStack tool) { throw new AssertionError(); }
 
     @ExpectPlatform
-    public static net.minecraft.world.level.block.SoundType soundType(net.minecraft.world.level.block.state.BlockState state, ServerLevel level, net.minecraft.core.BlockPos pos, Entity entity) { throw new AssertionError(); }
+    public static net.minecraft.world.level.block.sounds.BlockSoundSet blockSounds(net.minecraft.world.level.block.state.BlockState state, ServerLevel level, net.minecraft.core.BlockPos pos, Entity entity) { throw new AssertionError(); }
     @ExpectPlatform
     public static void hurtAndBreak(ItemStack stack, int amount, ServerLevel level, net.minecraft.world.entity.LivingEntity entity, java.util.function.Consumer<ItemStack> broken) { throw new AssertionError(); }
     @ExpectPlatform

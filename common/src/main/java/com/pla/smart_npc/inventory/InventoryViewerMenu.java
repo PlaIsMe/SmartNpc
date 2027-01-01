@@ -2,7 +2,6 @@ package com.pla.smart_npc.inventory;
 
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import com.pla.smart_npc.init.SmartNpcModMenus;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
@@ -43,8 +42,8 @@ public class InventoryViewerMenu extends AbstractContainerMenu {
 
     private final LivingEntity target;
 
-    public InventoryViewerMenu(int containerId, Inventory playerInventory, FriendlyByteBuf data) {
-        this(containerId, playerInventory, resolveTarget(playerInventory, data.readInt()));
+    public InventoryViewerMenu(int containerId, Inventory playerInventory, int entityId) {
+        this(containerId, playerInventory, resolveTarget(playerInventory, entityId));
     }
 
     public InventoryViewerMenu(int containerId, Inventory playerInventory, LivingEntity target, SimpleContainer npcInventory) {
@@ -70,18 +69,18 @@ public class InventoryViewerMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(npcInventory, column + row * 9, CUSTOM_INVENTORY_X + column * 18, CUSTOM_INVENTORY_Y + row * 18));
+                addSlot(new Slot(npcInventory, column + row * 9, CUSTOM_INVENTORY_X + column * 18, CUSTOM_INVENTORY_Y + row * 18, Slot.Section.CONTAINER));
             }
         }
 
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(playerInventory, column + row * 9 + 9, PLAYER_INVENTORY_X + column * 18, PLAYER_INVENTORY_Y + row * 18));
+                addSlot(new Slot(playerInventory, column + row * 9 + 9, PLAYER_INVENTORY_X + column * 18, PLAYER_INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(playerInventory, column, PLAYER_INVENTORY_X + column * 18, HOTBAR_Y));
+            addSlot(new Slot(playerInventory, column, PLAYER_INVENTORY_X + column * 18, HOTBAR_Y, Slot.Section.HOTBAR));
         }
     }
 
@@ -148,7 +147,7 @@ public class InventoryViewerMenu extends AbstractContainerMenu {
         private final EquipmentSlot equipmentSlot;
 
         private EquipmentViewerSlot(Container container, int slot, int x, int y, EquipmentSlot equipmentSlot) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.EQUIPMENT);
             this.equipmentSlot = equipmentSlot;
         }
 

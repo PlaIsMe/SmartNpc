@@ -1,6 +1,6 @@
 package com.pla.smart_npc.client.gui;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import com.pla.smart_npc.SmartNpc;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -43,7 +43,7 @@ public final class AiConfigButton extends Button {
     public void updatePosition(Screen screen) {
         var widgets = screen.children().stream()
                 .filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
-                .filter(widget -> widget != this && widget.visible).toList();
+                .filter(widget -> widget != this && widget.isVisible()).toList();
         AbstractWidget anchor = widgets.stream().filter(widget -> ONLINE.equals(widget.getMessage())).findFirst()
                 .orElseGet(() -> widgets.stream()
                         .filter(widget -> widget.getX() >= screen.width / 2 && widget.getWidth() >= 100)
@@ -69,8 +69,8 @@ public final class AiConfigButton extends Button {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         this.extractDefaultSprite(graphics);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, LOGO, getX() + 2, getY() + 2, 60, 60, 16, 16, 280, 280, 400, 400);
+        graphics.blit(GuiPipeline.TEXTURED, LOGO, getX() + 2, getY() + 2, 60, 60, 16, 16, 280, 280, 400, 400);
     }
 }

@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.entity.FishingHookRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.HumanoidArm;
@@ -107,7 +106,7 @@ public final class PunchyMovesClientCompat {
 
     private @Nullable ReelingLine extractReelingLine(PlayerNpcEntity npc, FakePlayerRenderState state, Vec3 npcOffset, NpcDisplayPlayer player, @Nullable ClientFishingReel reel) {
         if (reel == null || fishingLineFailed) return null;
-        float progress = Mth.clamp((npc.level().getGameTime() - reel.startedAt() + state.partialTick) / REEL_LINE_TICKS, 0.0F, 1.0F);
+        float progress = Math.clamp((npc.level().getGameTime() - reel.startedAt() + state.partialTick) / REEL_LINE_TICKS, 0.0F, 1.0F);
         if (progress >= 1.0F) return null;
         try {
             FishingHook hook = player.reelingHook(reel.position());

@@ -131,7 +131,7 @@ public final class SocialNoticeAi {
         }
         Vec3 delta = this.target.getEyePosition().subtract(this.npc.getEyePosition());
         float yaw = (float) (Mth.atan2(delta.z, delta.x) * Mth.RAD_TO_DEG) - 90.0F;
-        float bodyTarget = this.startBodyYaw + Mth.clamp(Mth.wrapDegrees(yaw - this.startBodyYaw), -25.0F, 25.0F);
+        float bodyTarget = this.startBodyYaw + Math.clamp(Mth.wrapDegrees(yaw - this.startBodyYaw), -25.0F, 25.0F);
         // Moving exploration keeps its path-facing body; stationary work turns only a little.
         if (this.npc.isSocialNoticePausingWork() || this.npc.getNavigation().isDone()) {
             this.noticeBodyYaw = Mth.approachDegrees(this.noticeBodyYaw, bodyTarget, 2.0F);
@@ -139,11 +139,11 @@ public final class SocialNoticeAi {
             // Entity yaw is networked; yBodyRot alone would leave remote clients to infer it.
             this.npc.setYRot(this.noticeBodyYaw);
         }
-        float headTarget = this.npc.yBodyRot + Mth.clamp(Mth.wrapDegrees(yaw - this.npc.yBodyRot), -65.0F, 65.0F);
+        float headTarget = this.npc.yBodyRot + Math.clamp(Mth.wrapDegrees(yaw - this.npc.yBodyRot), -65.0F, 65.0F);
         this.noticeHeadYaw = Mth.approachDegrees(this.noticeHeadYaw, headTarget, 6.0F);
         this.npc.setYHeadRot(this.noticeHeadYaw);
         float pitch = (float) (-Mth.atan2(delta.y, Math.sqrt(delta.x * delta.x + delta.z * delta.z)) * Mth.RAD_TO_DEG);
-        this.noticePitch = Mth.approachDegrees(this.noticePitch, Mth.clamp(pitch, -35.0F, 35.0F), 5.0F);
+        this.noticePitch = Mth.approachDegrees(this.noticePitch, Math.clamp(pitch, -35.0F, 35.0F), 5.0F);
         this.npc.setXRot(this.noticePitch);
         if (this.npc.isSocialNoticePausingWork()) {
             this.pauseWorkAnimation();

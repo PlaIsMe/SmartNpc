@@ -19,9 +19,7 @@ public class PlayerNpcRangedBowAttackGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return this.canUseBow()
-                && (this.isHoldingBow() || this.hasInventoryBow())
-                && this.delegate.canUse();
+        return this.canUseBow() && (this.isHoldingBow() ? this.delegate.canUse() : this.hasInventoryBow());
     }
 
     @Override
@@ -33,10 +31,13 @@ public class PlayerNpcRangedBowAttackGoal extends Goal {
 
     @Override
     public void start() {
-        if (this.playerNpc.isHealing() || this.playerNpc.isClearingCombatObstruction()) {
+        if (!this.canUseBow() || (!this.isHoldingBow() && !this.playerNpc.equipTemporaryBowFromInventory())) {
             return;
         }
-        this.equipInventoryBowIfNeeded();
+        if (!this.delegate.canUse()) {
+            this.restorePreviousMainHand();
+            return;
+        }
         this.playerNpc.setCurrentAiState("ai.player_npc.ranged_bow");
         this.delegate.start();
     }
@@ -83,13 +84,6 @@ public class PlayerNpcRangedBowAttackGoal extends Goal {
 
     private boolean hasInventoryBow() {
         return this.playerNpc.hasInventoryItem(stack -> stack.getItem() instanceof BowItem);
-    }
-
-    private void equipInventoryBowIfNeeded() {
-        if (this.isHoldingBow()) {
-            return;
-        }
-        this.playerNpc.equipTemporaryBowFromInventory();
     }
 
     private void restorePreviousMainHand() {

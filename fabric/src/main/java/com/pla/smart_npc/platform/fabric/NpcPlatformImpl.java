@@ -20,7 +20,7 @@ public final class NpcPlatformImpl {
         if (state.is(net.minecraft.world.level.block.Blocks.SCULK_SENSOR) || state.is(net.minecraft.world.level.block.Blocks.SCULK_SHRIEKER)) return 5;
         return 0;
     }
-    public static net.minecraft.world.level.block.SoundType soundType(net.minecraft.world.level.block.state.BlockState state, ServerLevel level, net.minecraft.core.BlockPos pos, Entity entity) { return state.getSoundType(); }
+    public static net.minecraft.world.level.block.sounds.BlockSoundSet blockSounds(net.minecraft.world.level.block.state.BlockState state, ServerLevel level, net.minecraft.core.BlockPos pos, Entity entity) { return state.getSounds(level); }
     public static boolean canPerformAction(ItemStack stack, String action) {
         return !stack.isEmpty() && switch (action) {
             case "SHIELD_BLOCK" -> stack.getUseAnimation() == ItemUseAnimation.BLOCK;

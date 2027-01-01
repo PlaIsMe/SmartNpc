@@ -23,7 +23,7 @@ import java.lang.reflect.Method;
 import java.util.function.Function;
 
 /**
- * Typed adapter for Player Animation Library 1.2.x (Minecraft 26.3).
+ * Typed adapter for Player Animation Library on Minecraft 26.x.
  *
  * <p>The public surface intentionally uses {@link Object}. This class is only
  * reached after Better Combat's optional-mod gate, so SmartNpc can still load

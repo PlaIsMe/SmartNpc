@@ -449,7 +449,7 @@ public final class ElytraFlightAi {
         // Resume pursuit if the runner pulls away again, without oscillating at the threshold.
         Vec3 velocity = npc.getDeltaMovement();
         double speed = velocity.horizontalDistance();
-        double approach = Mth.clamp(speed * 4, ARRIVAL_DISTANCE, 7);
+        double approach = Math.clamp(speed * 4, ARRIVAL_DISTANCE, 7);
         // An unpowered glide takes several ticks to build downward speed. Start the
         // dive early enough to use that momentum, but only with a clear approach.
         if (!airborneLeader && delta.y < -1 && delta.y >= -5 && distance < 18
@@ -466,13 +466,13 @@ public final class ElytraFlightAi {
         }
         approachDirection = null;
         flaring = false;
-        double lookAhead = Math.min(distance, Mth.clamp(speed * 8, 6, 14));
-        double drop = Mth.clamp((distance - 3) * 0.6, 0, 2);
+        double lookAhead = Math.min(distance, Math.clamp(speed * 8, 6, 14));
+        double drop = Math.clamp((distance - 3) * 0.6, 0, 2);
         Vec3 forward = horizontal(velocity);
         boolean blocked = !corridor(level, heading, lookAhead, -drop)
                 || speed > 0.2 && forward.dot(heading) < 0.98 && !corridor(level, forward, lookAhead, -drop);
-        double aimHeight = delta.y + (airborneLeader ? 0 : Mth.clamp((distance - 2) * 0.45, 0, 4));
-        float pitch = (float) Mth.clamp(-Math.toDegrees(Math.atan2(aimHeight, distance)), -60, 35);
+        double aimHeight = delta.y + (airborneLeader ? 0 : Math.clamp((distance - 2) * 0.45, 0, 4));
+        float pitch = (float) Math.clamp(-Math.toDegrees(Math.atan2(aimHeight, distance)), -60, 35);
         if (blocked) {
             // Stay pointed at the runner. Climb steeply when the wall is already close.
             boolean close = !corridor(level, heading, 4, 0)
@@ -531,7 +531,7 @@ public final class ElytraFlightAi {
             face(approachDirection, powered && delta.horizontalDistance() > 3 ? 42 : 80);
             return;
         }
-        double clearance = Mth.clamp(-velocity.y * 10, 4, 14);
+        double clearance = Math.clamp(-velocity.y * 10, 4, 14);
         if (flaring) clearance = 14;
         flaring = !clearBox(level, npc.getBoundingBox().deflate(1.0E-5).expandTowards(0, -clearance, 0));
         float pitch = 58;
@@ -650,7 +650,7 @@ public final class ElytraFlightAi {
     }
 
     public void load(ValueInput tag) {
-        nextExploration = npc.tickCount + Mth.clamp(tag.getIntOr("ElytraCooldown", 0), 0, 200);
+        nextExploration = npc.tickCount + Math.clamp(tag.getIntOr("ElytraCooldown", 0), 0, 200);
         landing = null;
         boost = null;
         rockets.load(npc, tag, "RocketSwapSlot");

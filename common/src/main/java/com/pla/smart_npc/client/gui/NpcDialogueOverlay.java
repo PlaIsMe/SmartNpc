@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
 import java.util.ArrayDeque;
@@ -23,7 +22,7 @@ public final class NpcDialogueOverlay {
         int alpha(long now) {
             float fadeIn = (float) (now - startsAt) / FADE_IN_MILLIS;
             float fadeOut = (float) (expiresAt - now) / FADE_OUT_MILLIS;
-            return Math.round(255 * Mth.clamp(Math.min(fadeIn, fadeOut), 0.0F, 1.0F));
+            return Math.round(255 * Math.clamp(Math.min(fadeIn, fadeOut), 0.0F, 1.0F));
         }
     }
 
@@ -64,7 +63,7 @@ public final class NpcDialogueOverlay {
         while (!WAITING.isEmpty()) {
             Component message = WAITING.removeFirst();
             int length = Math.min(message.getString().length(), 110);
-            long duration = Mth.clamp(1600 + length * 45, 2500, 6500);
+            long duration = Math.clamp(1600 + length * 45, 2500, 6500);
             if (VISIBLE.size() == MAX_MESSAGES) {
                 VISIBLE.removeFirst();
             }
