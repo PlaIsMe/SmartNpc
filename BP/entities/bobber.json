@@ -1,0 +1,42 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "smart_npc:player_npc_fishing_bobber",
+      "is_summonable": true,
+      "is_spawnable": false
+    },
+    "components": {
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:collision_box": {
+        "width": 0.1,
+        "height": 0.1
+      },
+      "minecraft:timer": {
+        "time": 40,
+        "looping": false,
+        "time_down_event": {
+          "event": "smart_npc:expire",
+          "target": "self"
+        }
+      }
+    },
+    "component_groups": {
+      "smart_npc:expired": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "events": {
+      "smart_npc:expire": {
+        "add": {
+          "component_groups": [
+            "smart_npc:expired"
+          ]
+        }
+      }
+    }
+  }
+}

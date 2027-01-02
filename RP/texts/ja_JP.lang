@@ -1,0 +1,5 @@
+entity.smart_npc:player_npc.name=Smart NPC
+item.smart_npc:player_npc_inspector.name=プレイヤーNPC調査ツール
+item.smart_npc:player_npc_spawn_egg.name=プレイヤーNPCのスポーンエッグ
+action.interact.smart_npc=話す
+smart_npc:creative_group=Smart NPC

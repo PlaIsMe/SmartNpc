@@ -1,0 +1,74 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.smart_npc": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.property('smart_npc:skin')]"
+      ],
+      "part_visibility": [
+        {
+          "cape": false
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.skin_technoblade",
+            "Texture.skin_dream",
+            "Texture.skin_mrbeast",
+            "Texture.skin_skeppy",
+            "Texture.skin_sapnap",
+            "Texture.skin_explodingtnt",
+            "Texture.skin_georgenotfound",
+            "Texture.skin_tommyinnit",
+            "Texture.skin_philza",
+            "Texture.skin_ranboo",
+            "Texture.skin_quackity",
+            "Texture.skin_tubbo",
+            "Texture.skin_dantdm",
+            "Texture.skin_popularmmos",
+            "Texture.skin_darkere",
+            "Texture.skin_darkhax",
+            "Texture.skin_emberwalker",
+            "Texture.skin_gigabit101",
+            "Texture.skin_kamefrede",
+            "Texture.skin_knightminer_",
+            "Texture.skin_lat",
+            "Texture.skin_lexmanos",
+            "Texture.skin_mrbysco",
+            "Texture.skin_p3pp3rf1y",
+            "Texture.skin_ray",
+            "Texture.skin_ridanis",
+            "Texture.skin_sotmead",
+            "Texture.skin_shynieke",
+            "Texture.skin_skysom",
+            "Texture.skin_soaryn",
+            "Texture.skin_valkyrieofnight",
+            "Texture.skin_xcompwiz",
+            "Texture.skin_dareal_bingobear",
+            "Texture.skin_darkphan",
+            "Texture.skin_direwolf20",
+            "Texture.skin_dmodoomsirius",
+            "Texture.skin_malte0811",
+            "Texture.skin_nekosune",
+            "Texture.skin_neptunepink",
+            "Texture.skin_vadis365",
+            "Texture.skin_wyld",
+            "Texture.skin_paulsoaresjr",
+            "Texture.skin_mhykol",
+            "Texture.skin_vswe",
+            "Texture.skin_turkeydev",
+            "Texture.skin_gen_deathrow",
+            "Texture.skin_sevadus"
+          ]
+        }
+      }
+    }
+  }
+}

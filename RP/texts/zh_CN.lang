@@ -1,0 +1,5 @@
+entity.smart_npc:player_npc.name=智能 NPC
+item.smart_npc:player_npc_inspector.name=智能 NPC 检查器
+item.smart_npc:player_npc_spawn_egg.name=生成智能 NPC
+action.interact.smart_npc=交谈
+smart_npc:creative_group=智能 NPC

@@ -1,0 +1,15 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "smart_npc:player_npc_inspector"
+    },
+    "components": {
+      "minecraft:icon": "smart_npc_inspector",
+      "minecraft:max_stack_size": 1,
+      "minecraft:display_name": {
+        "value": "item.smart_npc:player_npc_inspector.name"
+      }
+    }
+  }
+}

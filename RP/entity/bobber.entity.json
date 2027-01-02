@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "smart_npc:player_npc_fishing_bobber",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/blocks/wool_colored_red"
+      },
+      "geometry": {
+        "default": "geometry.smart_npc.float"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

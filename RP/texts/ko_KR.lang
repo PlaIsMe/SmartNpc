@@ -1,0 +1,5 @@
+entity.smart_npc:player_npc.name=Smart NPC
+item.smart_npc:player_npc_inspector.name=플레이어 NPC 조사 도구
+item.smart_npc:player_npc_spawn_egg.name=플레이어 NPC 생성 알
+action.interact.smart_npc=대화
+smart_npc:creative_group=Smart NPC

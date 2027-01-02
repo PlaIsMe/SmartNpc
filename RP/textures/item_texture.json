@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "smart_npc",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "smart_npc_inspector": {
+      "textures": "textures/items/inspector"
+    },
+    "smart_npc_egg": {
+      "textures": "textures/items/npc_egg"
+    }
+  }
+}

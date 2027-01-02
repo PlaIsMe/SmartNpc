@@ -1,0 +1,5 @@
+entity.smart_npc:player_npc.name=Smart NPC
+item.smart_npc:player_npc_inspector.name=Smart NPC Inspector
+item.smart_npc:player_npc_spawn_egg.name=Spawn Smart NPC
+action.interact.smart_npc=Talk
+smart_npc:creative_group=Smart NPC

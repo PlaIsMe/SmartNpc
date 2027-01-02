@@ -1,0 +1,178 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "smart_npc:player_npc",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "skin_technoblade": "textures/entity/smart_npc/skins/technoblade",
+        "skin_dream": "textures/entity/smart_npc/skins/dream",
+        "skin_mrbeast": "textures/entity/smart_npc/skins/mrbeast",
+        "skin_skeppy": "textures/entity/smart_npc/skins/skeppy",
+        "skin_sapnap": "textures/entity/smart_npc/skins/sapnap",
+        "skin_explodingtnt": "textures/entity/smart_npc/skins/explodingtnt",
+        "skin_georgenotfound": "textures/entity/smart_npc/skins/georgenotfound",
+        "skin_tommyinnit": "textures/entity/smart_npc/skins/tommyinnit",
+        "skin_philza": "textures/entity/smart_npc/skins/philza",
+        "skin_ranboo": "textures/entity/smart_npc/skins/ranboo",
+        "skin_quackity": "textures/entity/smart_npc/skins/quackity",
+        "skin_tubbo": "textures/entity/smart_npc/skins/tubbo",
+        "skin_dantdm": "textures/entity/smart_npc/skins/dantdm",
+        "skin_popularmmos": "textures/entity/smart_npc/skins/popularmmos",
+        "skin_darkere": "textures/entity/smart_npc/skins/darkere",
+        "skin_darkhax": "textures/entity/smart_npc/skins/darkhax",
+        "skin_emberwalker": "textures/entity/smart_npc/skins/emberwalker",
+        "skin_gigabit101": "textures/entity/smart_npc/skins/gigabit101",
+        "skin_kamefrede": "textures/entity/smart_npc/skins/kamefrede",
+        "skin_knightminer_": "textures/entity/smart_npc/skins/knightminer_",
+        "skin_lat": "textures/entity/smart_npc/skins/lat",
+        "skin_lexmanos": "textures/entity/smart_npc/skins/lexmanos",
+        "skin_mrbysco": "textures/entity/smart_npc/skins/mrbysco",
+        "skin_p3pp3rf1y": "textures/entity/smart_npc/skins/p3pp3rf1y",
+        "skin_ray": "textures/entity/smart_npc/skins/ray",
+        "skin_ridanis": "textures/entity/smart_npc/skins/ridanis",
+        "skin_sotmead": "textures/entity/smart_npc/skins/sotmead",
+        "skin_shynieke": "textures/entity/smart_npc/skins/shynieke",
+        "skin_skysom": "textures/entity/smart_npc/skins/skysom",
+        "skin_soaryn": "textures/entity/smart_npc/skins/soaryn",
+        "skin_valkyrieofnight": "textures/entity/smart_npc/skins/valkyrieofnight",
+        "skin_xcompwiz": "textures/entity/smart_npc/skins/xcompwiz",
+        "skin_dareal_bingobear": "textures/entity/smart_npc/skins/dareal_bingobear",
+        "skin_darkphan": "textures/entity/smart_npc/skins/darkphan",
+        "skin_direwolf20": "textures/entity/smart_npc/skins/direwolf20",
+        "skin_dmodoomsirius": "textures/entity/smart_npc/skins/dmodoomsirius",
+        "skin_malte0811": "textures/entity/smart_npc/skins/malte0811",
+        "skin_nekosune": "textures/entity/smart_npc/skins/nekosune",
+        "skin_neptunepink": "textures/entity/smart_npc/skins/neptunepink",
+        "skin_vadis365": "textures/entity/smart_npc/skins/vadis365",
+        "skin_wyld": "textures/entity/smart_npc/skins/wyld",
+        "skin_paulsoaresjr": "textures/entity/smart_npc/skins/paulsoaresjr",
+        "skin_mhykol": "textures/entity/smart_npc/skins/mhykol",
+        "skin_vswe": "textures/entity/smart_npc/skins/vswe",
+        "skin_turkeydev": "textures/entity/smart_npc/skins/turkeydev",
+        "skin_gen_deathrow": "textures/entity/smart_npc/skins/gen_deathrow",
+        "skin_sevadus": "textures/entity/smart_npc/skins/sevadus"
+      },
+      "geometry": {
+        "default": "geometry.humanoid.custom",
+        "slim": "geometry.smart_npc.slim"
+      },
+      "enable_attachables": true,
+      "animations": {
+        "look": "animation.humanoid.look_at_target.default",
+        "move_legs": "animation.player.move.legs",
+        "move_arms": "animation.player.move.arms",
+        "bob": "animation.player.bob",
+        "holding": "animation.player.holding",
+        "sneaking": "animation.player.sneaking",
+        "swim": "animation.player.swim",
+        "swim_legs": "animation.player.swim.legs",
+        "bow_equipped": "animation.player.bow_equipped",
+        "attack_positions": "animation.player.attack.positions",
+        "attack_rotations": "animation.player.attack.rotations",
+        "work": "animation.smart_npc.work",
+        "eat": "animation.smart_npc.eat",
+        "guard": "animation.smart_npc.guard",
+        "rest": "animation.smart_npc.rest",
+        "fish": "animation.smart_npc.fish",
+        "dance": "animation.smart_npc.dance",
+        "wave": "animation.smart_npc.wave",
+        "glide": "animation.smart_npc.glide",
+        "cast": "animation.smart_npc.cast",
+        "spy": "animation.smart_npc.spy",
+        "fold": "animation.smart_npc.fold",
+        "salute": "animation.smart_npc.salute"
+      },
+      "scripts": {
+        "initialize": [
+          "v.swing_start = -1;",
+          "v.swinging = 0;"
+        ],
+        "pre_animation": [
+          "v.tcos0 = math.cos(q.modified_distance_moved * 38.17) * q.modified_move_speed * 57.3;",
+          "v.is_holding_right = q.is_item_equipped(0);",
+          "v.is_holding_left = q.is_item_equipped(1);",
+          "v.swim_amount = q.is_in_water;",
+          "v.swing_start = !v.swinging && q.property('smart_npc:pose') == 1 ? q.life_time : v.swing_start;",
+          "v.swinging = q.property('smart_npc:pose') == 1;",
+          "v.attack_time = v.swinging ? math.clamp((q.life_time - v.swing_start) * 3, 0, 1) : 0;",
+          "v.attack_body_rot_y = math.sin(360 * math.sqrt(v.attack_time)) * 10;"
+        ],
+        "animate": [
+          "look",
+          {
+            "move_legs": "q.property('smart_npc:pose') != 7"
+          },
+          {
+            "move_arms": "q.property('smart_npc:pose') == 0"
+          },
+          {
+            "bob": "q.property('smart_npc:pose') == 0"
+          },
+          {
+            "holding": "q.property('smart_npc:pose') == 0"
+          },
+          {
+            "sneaking": "q.is_sneaking || q.property('smart_npc:pose') == 6"
+          },
+          {
+            "swim": "q.is_in_water"
+          },
+          {
+            "swim_legs": "q.is_in_water"
+          },
+          {
+            "bow_equipped": "q.property('smart_npc:pose') == 3"
+          },
+          {
+            "attack_positions": "q.property('smart_npc:pose') == 1"
+          },
+          {
+            "attack_rotations": "q.property('smart_npc:pose') == 1"
+          },
+          {
+            "work": "q.property('smart_npc:pose') == 2"
+          },
+          {
+            "eat": "q.property('smart_npc:pose') == 4"
+          },
+          {
+            "guard": "q.property('smart_npc:pose') == 5"
+          },
+          {
+            "rest": "q.property('smart_npc:pose') == 7"
+          },
+          {
+            "fish": "q.property('smart_npc:pose') == 8"
+          },
+          {
+            "dance": "q.property('smart_npc:pose') == 9"
+          },
+          {
+            "wave": "q.property('smart_npc:pose') == 10"
+          },
+          {
+            "glide": "q.property('smart_npc:pose') == 11"
+          },
+          {
+            "cast": "q.property('smart_npc:pose') == 12"
+          },
+          {
+            "spy": "q.property('smart_npc:pose') == 13"
+          },
+          {
+            "fold": "q.property('smart_npc:pose') == 14"
+          },
+          {
+            "salute": "q.property('smart_npc:pose') == 15"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.smart_npc"
+      ]
+    }
+  }
+}

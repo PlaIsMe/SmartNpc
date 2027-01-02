@@ -1,0 +1,32 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.smart_npc.cracks": {
+      "arrays": {
+        "textures": {
+          "Array.fractures": [
+            "Texture.stage0",
+            "Texture.stage1",
+            "Texture.stage2",
+            "Texture.stage3",
+            "Texture.stage4",
+            "Texture.stage5",
+            "Texture.stage6",
+            "Texture.stage7",
+            "Texture.stage8",
+            "Texture.stage9"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.fractures[q.property('smart_npc:stage')]"
+      ]
+    }
+  }
+}

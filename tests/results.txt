@@ -1,0 +1,290 @@
+Smart NPC Bedrock scripted server checks
+SHA-256 cc23442139370cc583745ce3385fada322846960b3d86562683a2dd97b4e6b29
+
+BDS 1.21.90.3 / smart_test_aad04a1df5
+TEST PASS unique identity and inventory
+TEST PASS identity pool
+TEST PASS template sets
+TEST PASS daily BUILDING
+TEST PASS daily MINING
+TEST PASS daily FARMING
+TEST PASS daily FISHING
+TEST PASS daily EXPLORING
+TEST PASS supply tier 0
+TEST PASS supply tier 1
+TEST PASS supply tier 2
+TEST PASS craft chain
+TEST PASS tool wear
+TEST PASS hand command
+TEST PASS partial transfer retained
+TEST PASS pickup component preservation
+TEST PASS withdrawal atomic
+TEST PASS 67 nonempty layouts and 125 distinct permutations
+TEST PASS grief setting
+TEST PASS tree selection
+TEST PASS logging
+TEST PASS coal ore filter
+TEST PASS iron ore filter
+TEST PASS tier restriction
+TEST PASS gold ore filter
+TEST PASS copper ore filter
+TEST PASS diamond ore filter
+TEST PASS land ownership
+TEST PASS irrigation and gate
+TEST PASS till plant
+TEST PASS harvest wheat
+TEST PASS harvest potatoes
+TEST PASS harvest carrots
+TEST PASS harvest beetroot
+TEST PASS structure progress
+TEST PASS starter home {"x":0,"y":200,"z":0,"name":"starter_spruce","i":0,"r":4,"complete":true,"deferred":0}
+TEST PASS starter repair
+TEST PASS furnace input and fuel
+TEST PASS cast
+TEST PASS reel + XP
+TEST PASS eating starts
+TEST PASS 4 HP and cooldown
+TEST PASS golden_apple heal
+TEST PASS enchanted_golden_apple heal
+TEST PASS invite
+TEST PASS NPC agreement
+TEST PASS ally ignored
+TEST PASS cautious
+TEST PASS melee + swing
+TEST PASS attack cooldown
+TEST PASS bow projectile
+TEST PASS saved state
+TEST PASS synced pose 0 got 0
+TEST PASS synced pose 1 got 1
+TEST PASS synced pose 2 got 2
+TEST PASS synced pose 3 got 3
+TEST PASS synced pose 4 got 4
+TEST PASS synced pose 5 got 5
+TEST PASS synced pose 6 got 6
+TEST PASS synced pose 7 got 7
+TEST PASS synced pose 8 got 8
+TEST PASS synced pose 9 got 9
+TEST PASS synced pose 10 got 10
+TEST PASS synced pose 11 got 11
+TEST PASS synced pose 12 got 12
+TEST PASS synced pose 13 got 13
+TEST PASS synced pose 14 got 14
+TEST PASS synced pose 15 got 15
+TEST PASS rehydrate persisted job and name
+TEST PASS raise work column
+TEST PASS place high roof
+TEST PASS descend and recover
+TEST PASS loot ordinary chest
+TEST PASS restock food
+TEST PASS home deposit
+TEST PASS camp storage
+TEST PASS fire bucket
+TEST PASS recover water
+TEST PASS wall escape
+TEST PASS pursuit clearing
+TEST PASS draw and consume arrow
+TEST PASS coward flee
+TEST PASS combat rod
+TEST PASS explosive response
+TEST PASS rocket launch
+TEST PASS physical navigation
+TEST PASS inventory drops 3 alive=false
+TEST PASS suppressed drops
+TEST PASS live scheduler logging
+TEST PASS follow leader
+TEST PASS wait for leader
+TEST PASS remote departure
+TEST DONE 92 passed, 0 failed
+Unmodified pack restart / smart_test_dd6ae7cbb6 / Found KnightMiner_ before and after restart
+
+BDS 1.21.93.1 / smart_test_0cef79e3df
+TEST PASS unique identity and inventory
+TEST PASS identity pool
+TEST PASS template sets
+TEST PASS daily BUILDING
+TEST PASS daily MINING
+TEST PASS daily FARMING
+TEST PASS daily FISHING
+TEST PASS daily EXPLORING
+TEST PASS supply tier 0
+TEST PASS supply tier 1
+TEST PASS supply tier 2
+TEST PASS craft chain
+TEST PASS tool wear
+TEST PASS hand command
+TEST PASS partial transfer retained
+TEST PASS pickup component preservation
+TEST PASS withdrawal atomic
+TEST PASS 67 nonempty layouts and 125 distinct permutations
+TEST PASS grief setting
+TEST PASS tree selection
+TEST PASS logging
+TEST PASS coal ore filter
+TEST PASS iron ore filter
+TEST PASS tier restriction
+TEST PASS gold ore filter
+TEST PASS copper ore filter
+TEST PASS diamond ore filter
+TEST PASS land ownership
+TEST PASS irrigation and gate
+TEST PASS till plant
+TEST PASS harvest wheat
+TEST PASS harvest potatoes
+TEST PASS harvest carrots
+TEST PASS harvest beetroot
+TEST PASS structure progress
+TEST PASS starter home {"x":0,"y":200,"z":0,"name":"starter_spruce","i":0,"r":4,"complete":true,"deferred":0}
+TEST PASS starter repair
+TEST PASS furnace input and fuel
+TEST PASS cast
+TEST PASS reel + XP
+TEST PASS eating starts
+TEST PASS 4 HP and cooldown
+TEST PASS golden_apple heal
+TEST PASS enchanted_golden_apple heal
+TEST PASS invite
+TEST PASS NPC agreement
+TEST PASS ally ignored
+TEST PASS cautious
+TEST PASS melee + swing
+TEST PASS attack cooldown
+TEST PASS bow projectile
+TEST PASS saved state
+TEST PASS synced pose 0 got 0
+TEST PASS synced pose 1 got 1
+TEST PASS synced pose 2 got 2
+TEST PASS synced pose 3 got 3
+TEST PASS synced pose 4 got 4
+TEST PASS synced pose 5 got 5
+TEST PASS synced pose 6 got 6
+TEST PASS synced pose 7 got 7
+TEST PASS synced pose 8 got 8
+TEST PASS synced pose 9 got 9
+TEST PASS synced pose 10 got 10
+TEST PASS synced pose 11 got 11
+TEST PASS synced pose 12 got 12
+TEST PASS synced pose 13 got 13
+TEST PASS synced pose 14 got 14
+TEST PASS synced pose 15 got 15
+TEST PASS rehydrate persisted job and name
+TEST PASS raise work column
+TEST PASS place high roof
+TEST PASS descend and recover
+TEST PASS loot ordinary chest
+TEST PASS restock food
+TEST PASS home deposit
+TEST PASS camp storage
+TEST PASS fire bucket
+TEST PASS recover water
+TEST PASS wall escape
+TEST PASS pursuit clearing
+TEST PASS draw and consume arrow
+TEST PASS coward flee
+TEST PASS combat rod
+TEST PASS explosive response
+TEST PASS rocket launch
+TEST PASS physical navigation
+TEST PASS inventory drops 3 alive=false
+TEST PASS suppressed drops
+TEST PASS live scheduler logging
+TEST PASS follow leader
+TEST PASS wait for leader
+TEST PASS remote departure
+TEST DONE 92 passed, 0 failed
+
+BDS 1.26.71.1 / smart_test_0ed23d1a8d
+TEST PASS unique identity and inventory
+TEST PASS identity pool
+TEST PASS template sets
+TEST PASS daily BUILDING
+TEST PASS daily MINING
+TEST PASS daily FARMING
+TEST PASS daily FISHING
+TEST PASS daily EXPLORING
+TEST PASS supply tier 0
+TEST PASS supply tier 1
+TEST PASS supply tier 2
+TEST PASS craft chain
+TEST PASS tool wear
+TEST PASS hand command
+TEST PASS partial transfer retained
+TEST PASS pickup component preservation
+TEST PASS withdrawal atomic
+TEST PASS 67 nonempty layouts and 125 distinct permutations
+TEST PASS grief setting
+TEST PASS tree selection
+TEST PASS logging
+TEST PASS coal ore filter
+TEST PASS iron ore filter
+TEST PASS tier restriction
+TEST PASS gold ore filter
+TEST PASS copper ore filter
+TEST PASS diamond ore filter
+TEST PASS land ownership
+TEST PASS irrigation and gate
+TEST PASS till plant
+TEST PASS harvest wheat
+TEST PASS harvest potatoes
+TEST PASS harvest carrots
+TEST PASS harvest beetroot
+TEST PASS structure progress
+TEST PASS starter home {"x":0,"y":200,"z":0,"name":"starter_spruce","i":0,"r":4,"complete":true,"deferred":0}
+TEST PASS starter repair
+TEST PASS furnace input and fuel
+TEST PASS cast
+TEST PASS reel + XP
+TEST PASS eating starts
+TEST PASS 4 HP and cooldown
+TEST PASS golden_apple heal
+TEST PASS enchanted_golden_apple heal
+TEST PASS invite
+TEST PASS NPC agreement
+TEST PASS ally ignored
+TEST PASS cautious
+TEST PASS melee + swing
+TEST PASS attack cooldown
+TEST PASS bow projectile
+TEST PASS saved state
+TEST PASS synced pose 0 got 0
+TEST PASS synced pose 1 got 1
+TEST PASS synced pose 2 got 2
+TEST PASS synced pose 3 got 3
+TEST PASS synced pose 4 got 4
+TEST PASS synced pose 5 got 5
+TEST PASS synced pose 6 got 6
+TEST PASS synced pose 7 got 7
+TEST PASS synced pose 8 got 8
+TEST PASS synced pose 9 got 9
+TEST PASS synced pose 10 got 10
+TEST PASS synced pose 11 got 11
+TEST PASS synced pose 12 got 12
+TEST PASS synced pose 13 got 13
+TEST PASS synced pose 14 got 14
+TEST PASS synced pose 15 got 15
+TEST PASS rehydrate persisted job and name
+TEST PASS raise work column
+TEST PASS place high roof
+TEST PASS descend and recover
+TEST PASS loot ordinary chest
+TEST PASS restock food
+TEST PASS home deposit
+TEST PASS camp storage
+TEST PASS fire bucket
+TEST PASS recover water
+TEST PASS wall escape
+TEST PASS pursuit clearing
+TEST PASS draw and consume arrow
+TEST PASS coward flee
+TEST PASS combat rod
+TEST PASS explosive response
+TEST PASS rocket launch
+TEST PASS physical navigation
+TEST PASS inventory drops 3 alive=false
+TEST PASS suppressed drops
+TEST PASS live scheduler logging
+TEST PASS follow leader
+TEST PASS wait for leader
+TEST PASS remote departure
+TEST PASS local model round trip Wood, that's what I need :P
+TEST DONE 93 passed, 0 failed
+Unmodified pack restart / smart_test_f2bfcf563f / Found Sapnap before and after restart

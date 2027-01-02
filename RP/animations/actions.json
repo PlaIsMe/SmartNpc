@@ -1,0 +1,219 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.smart_npc.work": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "-65 + 55 * math.sin(q.anim_time * 720)",
+            -8,
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            10,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.eat": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "-105 + 8 * math.sin(q.anim_time * 900)",
+            -35,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            12,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.guard": {
+      "loop": true,
+      "bones": {
+        "leftArm": {
+          "rotation": [
+            -68,
+            32,
+            12
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.rest": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "rotation": [
+            88,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.fish": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            -52,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.dance": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            0,
+            "math.sin(q.anim_time * 450)*25",
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -140,
+            0,
+            "math.sin(q.anim_time * 400)*35"
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            -130,
+            0,
+            "math.cos(q.anim_time * 400)*40"
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.wave": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            -160,
+            0,
+            "math.sin(q.anim_time * 640)*22"
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.glide": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "rotation": [
+            78,
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            0,
+            0,
+            35
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            0,
+            0,
+            -35
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.cast": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "-90 + 50 * math.cos(q.anim_time * 640)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.spy": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            -115,
+            -18,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -112,
+            25,
+            0
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.fold": {
+      "loop": true,
+      "bones": {
+        "leftArm": {
+          "rotation": [
+            -65,
+            55,
+            -10
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            -70,
+            -55,
+            10
+          ]
+        },
+        "head": {
+          "rotation": [
+            -8,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.smart_npc.salute": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            -124,
+            -30,
+            30
+          ]
+        },
+        "head": {
+          "rotation": [
+            6,
+            0,
+            -5
+          ]
+        }
+      }
+    }
+  }
+}

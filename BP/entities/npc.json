@@ -1,0 +1,167 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "smart_npc:player_npc",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "smart_npc:pose": {
+          "type": "int",
+          "range": [
+            0,
+            16
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "smart_npc:skin": {
+          "type": "int",
+          "range": [
+            0,
+            46
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "smart_npc",
+          "irongolem",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.8
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:persistent": {},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "cooldown": 0.5,
+            "use_item": false,
+            "interact_text": "action.interact.smart_npc",
+            "on_interact": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "event": "smart_npc:talk",
+              "target": "self"
+            }
+          }
+        ]
+      },
+      "minecraft:nameable": {
+        "always_show": true,
+        "allow_name_tag_renaming": false
+      },
+      "minecraft:inventory": {
+        "inventory_size": 27,
+        "container_type": "inventory",
+        "private": true
+      },
+      "minecraft:equipment": {
+        "table": "loot_tables/empty.json",
+        "slot_drop_chance": [
+          {
+            "slot": "slot.weapon.mainhand",
+            "drop_chance": 0
+          },
+          {
+            "slot": "slot.weapon.offhand",
+            "drop_chance": 0
+          },
+          {
+            "slot": "slot.armor.head",
+            "drop_chance": 0
+          },
+          {
+            "slot": "slot.armor.chest",
+            "drop_chance": 0
+          },
+          {
+            "slot": "slot.armor.legs",
+            "drop_chance": 0
+          },
+          {
+            "slot": "slot.armor.feet",
+            "drop_chance": 0
+          }
+        ]
+      },
+      "minecraft:movement": {
+        "value": 0.25
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:navigation.walk": {
+        "can_open_doors": true,
+        "can_pass_doors": true,
+        "can_float": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:jump.static": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.open_door": {
+        "priority": 1,
+        "close_door_after": true
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 10
+      }
+    },
+    "component_groups": {
+      "smart_npc:guard": {
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "projectile",
+              "deals_damage": "no"
+            },
+            {
+              "cause": "entity_attack",
+              "damage_multiplier": 0.35
+            }
+          ]
+        }
+      }
+    },
+    "events": {
+      "smart_npc:talk": {},
+      "smart_npc:guard": {
+        "add": {
+          "component_groups": [
+            "smart_npc:guard"
+          ]
+        }
+      },
+      "smart_npc:lower": {
+        "remove": {
+          "component_groups": [
+            "smart_npc:guard"
+          ]
+        }
+      }
+    }
+  }
+}

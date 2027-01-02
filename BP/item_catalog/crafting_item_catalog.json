@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "equipment",
+        "groups": [
+          {
+            "group_identifier": {
+              "name": "smart_npc:creative_group",
+              "icon": "smart_npc:player_npc_spawn_egg"
+            },
+            "items": [
+              "smart_npc:player_npc_spawn_egg",
+              "smart_npc:player_npc_inspector"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

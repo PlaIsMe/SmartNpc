@@ -1,2 +1,4 @@
-/* export-ignore
-native/llama/*.sh text eol=lf
+* text=auto
+gradlew text eol=lf
+*.png binary
+*.mcaddon binary

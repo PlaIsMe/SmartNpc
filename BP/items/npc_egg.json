@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "smart_npc:player_npc_spawn_egg"
+    },
+    "components": {
+      "minecraft:icon": "smart_npc_egg",
+      "minecraft:display_name": {
+        "value": "item.smart_npc:player_npc_spawn_egg.name"
+      },
+      "minecraft:entity_placer": {
+        "entity": "smart_npc:player_npc"
+      }
+    }
+  }
+}

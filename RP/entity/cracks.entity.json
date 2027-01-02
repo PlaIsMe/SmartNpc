@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "smart_npc:cracks",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "stage0": "textures/entity/smart_npc/cracks/0",
+        "stage1": "textures/entity/smart_npc/cracks/1",
+        "stage2": "textures/entity/smart_npc/cracks/2",
+        "stage3": "textures/entity/smart_npc/cracks/3",
+        "stage4": "textures/entity/smart_npc/cracks/4",
+        "stage5": "textures/entity/smart_npc/cracks/5",
+        "stage6": "textures/entity/smart_npc/cracks/6",
+        "stage7": "textures/entity/smart_npc/cracks/7",
+        "stage8": "textures/entity/smart_npc/cracks/8",
+        "stage9": "textures/entity/smart_npc/cracks/9"
+      },
+      "geometry": {
+        "default": "geometry.smart_npc.cracks"
+      },
+      "render_controllers": [
+        "controller.render.smart_npc.cracks"
+      ]
+    }
+  }
+}

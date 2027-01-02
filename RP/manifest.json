@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Smart NPC • Resources",
+    "description": "Autonomous companions and rivals | pla_is_me",
+    "uuid": "4ffab7d1-d485-477b-99c0-5a3ff81726f2",
+    "version": [
+      1,
+      0,
+      2
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "4ffab7d1-d485-477b-99c0-5a3ff81726f4",
+      "version": [
+        1,
+        0,
+        2
+      ]
+    }
+  ]
+}
