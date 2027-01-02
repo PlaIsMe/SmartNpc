@@ -5,6 +5,8 @@ import static com.pla.smart_npc.SmartNpc.MODID;
 import com.mojang.serialization.Codec;
 import com.pla.smart_npc.client.SmartNpcClientItemProperties;
 import com.pla.smart_npc.client.gui.InventoryViewerScreen;
+import com.pla.smart_npc.client.gui.config.SmartNpcConfigScreen;
+import net.minecraftforge.client.ConfigScreenHandler;
 import com.pla.smart_npc.compat.epicfight.EpicFight;
 import com.pla.smart_npc.compat.epicfight.EpicFightCloneAnimations;
 import com.pla.smart_npc.compat.epicfight.EpicFightSmartNpcPatchedRenderer;
@@ -64,6 +66,7 @@ public class SmartNpcForge {
 
         if (FMLEnvironment.dist.isClient()) {
             context.registerConfig(ModConfig.Type.CLIENT, SmartNpcClientConfig.SPEC, SmartNpcConfigFiles.CLIENT);
+            ClientModEvents.registerConfigScreen(context);
             modEventBus.addListener(this::clientSetup);
         }
         modEventBus.addListener(this::commonSetup);
@@ -91,6 +94,11 @@ public class SmartNpcForge {
 
     @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientModEvents {
+        private static void registerConfigScreen(FMLJavaModLoadingContext context) {
+            context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                    () -> new ConfigScreenHandler.ConfigScreenFactory(SmartNpcConfigScreen::new));
+        }
+
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
         }

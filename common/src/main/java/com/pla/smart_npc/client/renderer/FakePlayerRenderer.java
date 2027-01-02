@@ -100,7 +100,7 @@ public class FakePlayerRenderer<T extends FakePlayer> extends HumanoidMobRendere
             return;
         }
         boolean renderInspectatorBody = SmartNpcInspectorOverlay.shouldRenderInspectatorCameraTargetBody(entity);
-        boolean slim = FakePlayerTextureUtils.getPlayerSkinType(entity.getProfile()) == FakePlayerTextureUtils.SkinType.SLIM;
+        boolean slim = FakePlayerTextureUtils.getPlayerSkinType(entity) == FakePlayerTextureUtils.SkinType.SLIM;
         this.model = slim ? this.slimModel : this.defaultModel;
         this.layers.remove(this.defaultArmorLayer);
         this.layers.remove(this.slimArmorLayer);

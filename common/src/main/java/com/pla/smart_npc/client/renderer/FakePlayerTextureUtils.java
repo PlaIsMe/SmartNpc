@@ -18,6 +18,14 @@ public final class FakePlayerTextureUtils {
     private FakePlayerTextureUtils() {
     }
 
+    public static SkinType getPlayerSkinType(FakePlayer entity) {
+        var localSkin = entity.getLocalSkin();
+        if (LocalSkinTextures.texture(localSkin) != null) {
+            return localSkin.slim() ? SkinType.SLIM : SkinType.DEFAULT;
+        }
+        return getPlayerSkinType(entity.getProfile());
+    }
+
     public static SkinType getPlayerSkinType(GameProfile profile) {
         if (profile == null || !profile.isComplete()) {
             return SkinType.DEFAULT;
@@ -43,6 +51,8 @@ public final class FakePlayerTextureUtils {
     }
 
     public static ResourceLocation getPlayerSkin(FakePlayer entity) {
+        ResourceLocation local = LocalSkinTextures.texture(entity.getLocalSkin());
+        if (local != null) return local;
         return getTexture(entity, MinecraftProfileTexture.Type.SKIN).orElseGet(() -> {
             GameProfile profile = entity.getProfile();
             if (profile != null && profile.isComplete()) {

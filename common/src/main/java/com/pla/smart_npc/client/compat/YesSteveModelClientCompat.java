@@ -7,7 +7,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.pla.smart_npc.SmartNpc;
 import com.pla.smart_npc.client.compat.ysm.YsmRendererFactory;
 import com.pla.smart_npc.client.gui.SmartNpcInspectorOverlay;
+import com.pla.smart_npc.client.renderer.LocalSkinTextures;
 import com.pla.smart_npc.compat.YesSteveModelCompat;
+import com.pla.smart_npc.compat.ysm.YsmBaseModels;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -58,5 +60,14 @@ public final class YesSteveModelClientCompat {
 
     public interface Renderer {
         boolean render(PlayerNpcEntity npc, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light);
+    }
+
+    /** Local skins can pick a different Steve/Alex rig on each client. */
+    public static String displayModelId(PlayerNpcEntity npc) {
+        String model = npc.getYsmModelId();
+        if (!YsmBaseModels.isBaseModel(model)) return model;
+        var skin = npc.getLocalSkin();
+        if (LocalSkinTextures.texture(skin) == null) return model;
+        return skin.slim() ? YsmBaseModels.ALEX : YsmBaseModels.STEVE;
     }
 }

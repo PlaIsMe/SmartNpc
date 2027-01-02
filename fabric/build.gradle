@@ -13,6 +13,7 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
     modImplementation "dev.architectury:architectury-fabric:${rootProject.architectury_version}"
     modImplementation 'maven.modrinth:forge-config-api-port:HvR3IdRE'
+    modCompileOnly('com.terraformersmc:modmenu:7.2.2') { transitive = false }
     // Fabric Loader resolves these nested mods without separate player downloads.
     include "dev.architectury:architectury-fabric:${rootProject.architectury_version}"
     include 'maven.modrinth:forge-config-api-port:HvR3IdRE'

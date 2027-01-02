@@ -2,6 +2,7 @@ package com.pla.smart_npc.clazz;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
+import com.pla.smart_npc.config.LocalNpcSkin;
 import com.pla.smart_npc.config.SmartNpcNamesConfig;
 import com.pla.smart_npc.util.PlayerNpcForceTickManager;
 import net.minecraft.nbt.CompoundTag;
@@ -187,6 +188,11 @@ public class FakePlayer extends PathfinderMob {
 
     public boolean hasUsername() {
         return !StringUtil.isNullOrEmpty(this.entityData.get(NAME));
+    }
+
+    @Nullable
+    public LocalNpcSkin getLocalSkin() {
+        return this.hasUsername() ? SmartNpcNamesConfig.getLocalSkin(this.getUsername().getSkinName()) : null;
     }
 
     public FakePlayerName getUsername() {

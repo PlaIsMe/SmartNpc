@@ -15,6 +15,9 @@
     ],
     "client": [
       "com.pla.smart_npc.fabric.SmartNpcFabricClient"
+    ],
+    "modmenu": [
+      "com.pla.smart_npc.fabric.SmartNpcModMenu"
     ]
   },
   "mixins": [

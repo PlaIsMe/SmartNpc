@@ -18,7 +18,7 @@ import java.util.Set;
 
 public final class SmartNpcNamesConfig {
     private static final Object ENTRY_CACHE_LOCK = new Object();
-    private static volatile List<String> cachedPlayerNpcNameEntries;
+    private static volatile Roster cachedRoster;
     private static volatile long playerNpcNameEntriesRevision;
     private static final List<String> DEFAULT_PLAYER_NPC_NAMES = List.of(
             "Technoblade|EXPLORING|HUNT_MONSTERS|LOOTING|TROLL_HIT",
@@ -34,7 +34,7 @@ public final class SmartNpcNamesConfig {
             "Quackity|FARMING|BUILDING|EXPLORING|HUNT_PLAYERS|HUNT_ANIMALS|HUNT_MONSTERS|COWARD",
             "Tubbo|FARMING|CAUTIOUS|LOOTING",
             "DanTDM|EXPLORING|FISHING|HUNT_MONSTERS|TROLL_HIT|TEAMUP",
-            "PopularMMOs|EXPLORING|BUILDING|HUNT_MONSTERS|TROLL_HIT|LOOTING|CHEST_PROTECT",
+            "FuriousDestroyer|EXPLORING|BUILDING|HUNT_MONSTERS|TROLL_HIT|LOOTING|CHEST_PROTECT",
             "Darkere|BUILDING|FARMING|FISHING|HUNT_ANIMALS|LOOTING|TEAMUP",
             "Darkhax|FISHING|CAUTIOUS",
             "Emberwalker|FARMING|MINING|CAUTIOUS|TEAMUP|COWARD",
@@ -84,6 +84,8 @@ public final class SmartNpcNamesConfig {
                         "Optional appearance: \"YSM:<filename>\" without .ysm (example: GI_Paimon.ysm -> YSM:GI_Paimon).",
                         "The filename is case-sensitive and must be loaded by server YSM. modelChance in config/smart_npc/compatibility.toml still applies.",
                         "Missing or ambiguous filenames use YSM's default. The choice is saved once and only applies to newly spawned NPCs.",
+                        "Optional Minecraft skin: \"SKIN:filename.png\" for classic arms or \"SKIN:slim:filename.png\" for slim arms.",
+                        "Put the PNG in config/smart_npc/local_skins on each client. Custom YSM models use their own textures.",
                         "CAUTIOUS conflict with HUNT_MONSTERS and HUNT_PLAYERS since CAUTIOUS will let NPC run away from them.",
                         "For an optional display name, use a quoted key: \"skinName:Display Name\" = [\"BUILDING\", \"CAUTIOUS\"].",
                         "Duplicate skin names are ignored after the first entry. An empty table disables Player NPC spawning.")
@@ -95,17 +97,26 @@ public final class SmartNpcNamesConfig {
     }
 
     public static List<String> getPlayerNpcNameEntries() {
-        List<String> entries = cachedPlayerNpcNameEntries;
-        if (entries != null) {
-            return entries;
+        return roster().entries();
+    }
+
+    private static Roster roster() {
+        Roster roster = cachedRoster;
+        if (roster != null) {
+            return roster;
         }
         synchronized (ENTRY_CACHE_LOCK) {
-            entries = cachedPlayerNpcNameEntries;
-            if (entries == null) {
-                entries = List.copyOf(toNameEntryStrings(PLAYER_NPC_NAMES.get()));
-                cachedPlayerNpcNameEntries = entries;
+            roster = cachedRoster;
+            if (roster == null) {
+                List<String> entries = List.copyOf(toNameEntryStrings(PLAYER_NPC_NAMES.get()));
+                Map<String, NameEntry> byUsername = new LinkedHashMap<>();
+                for (String rawEntry : entries) {
+                    parseNameEntry(rawEntry).ifPresent(entry -> byUsername.putIfAbsent(entry.skinName().toLowerCase(Locale.ROOT), entry));
+                }
+                roster = new Roster(entries, Map.copyOf(byUsername));
+                cachedRoster = roster;
             }
-            return entries;
+            return roster;
         }
     }
 
@@ -116,13 +127,14 @@ public final class SmartNpcNamesConfig {
 
     /** Spawn-only lookup; preserve the same first-entry-wins rule as the configured name pool. */
     public static Optional<String> getYsmModelFileName(String skinName) {
-        for (String rawEntry : getPlayerNpcNameEntries()) {
-            Optional<NameEntry> parsed = parseNameEntry(rawEntry);
-            if (parsed.isPresent() && parsed.get().skinName().equalsIgnoreCase(skinName)) {
-                return Optional.ofNullable(parsed.get().ysmModelFileName());
-            }
-        }
-        return Optional.empty();
+        NameEntry entry = roster().byUsername().get(skinName.toLowerCase(Locale.ROOT));
+        return Optional.ofNullable(entry == null ? null : entry.ysmModelFileName());
+    }
+
+    public static LocalNpcSkin getLocalSkin(String skinName) {
+        if (!SPEC.isLoaded()) return null;
+        NameEntry entry = roster().byUsername().get(skinName.toLowerCase(Locale.ROOT));
+        return entry == null ? null : entry.localSkin();
     }
 
     public static void onConfigLoading(ModConfig config) {
@@ -161,6 +173,7 @@ public final class SmartNpcNamesConfig {
 
         Set<PlayerNpcInterest> interests = new LinkedHashSet<>();
         String ysmModelFileName = null;
+        LocalNpcSkin localSkin = null;
         for (int i = 1; i < fields.length; i++) {
             String interestName = fields[i].trim();
             if (interestName.isEmpty()) {
@@ -180,6 +193,12 @@ public final class SmartNpcNamesConfig {
                 }
                 continue;
             }
+            if (interestName.regionMatches(true, 0, "SKIN:", 0, 5)) {
+                if (localSkin != null) return Optional.empty();
+                localSkin = LocalNpcSkin.parse(interestName.substring(5));
+                if (localSkin == null) return Optional.empty();
+                continue;
+            }
             try {
                 PlayerNpcInterest interest = PlayerNpcInterest.valueOf(interestName.toUpperCase(Locale.ROOT));
                 if (!interests.add(interest)) {
@@ -193,7 +212,7 @@ public final class SmartNpcNamesConfig {
         if (interests.stream().noneMatch(PlayerNpcInterest::isJob)) {
             return Optional.empty();
         }
-        return Optional.of(new NameEntry(skinName, displayName, List.copyOf(interests), ysmModelFileName));
+        return Optional.of(new NameEntry(skinName, displayName, List.copyOf(interests), ysmModelFileName, localSkin));
     }
 
     private static boolean isValidNameEntry(Object value) {
@@ -255,11 +274,35 @@ public final class SmartNpcNamesConfig {
         CommentedConfig roster = TomlFormat.newConfig(LinkedHashMap::new);
         for (String rawEntry : entries) {
             parseNameEntry(rawEntry).ifPresent(entry -> roster.set(
-                    combinedName(entry),
+                    List.of(combinedName(entry)),
                     toRosterInterests(entry)
             ));
         }
         return roster;
+    }
+
+    /** Commit the whole draft at once, including an intentionally empty roster. */
+    public static void saveRoster(List<NameEntry> entries) {
+        CommentedConfig roster = TomlFormat.newConfig(LinkedHashMap::new);
+        for (NameEntry entry : entries) {
+            if (parseNameEntry(toConfigEntry(entry)).filter(entry::equals).isEmpty()) {
+                throw new IllegalArgumentException("Invalid NPC roster entry");
+            }
+            // A period in a display name is part of the literal TOML key.
+            if (roster.set(List.of(combinedName(entry)), toRosterInterests(entry)) != null) {
+                throw new IllegalArgumentException("Duplicate NPC roster entry");
+            }
+        }
+        Object previous = PLAYER_NPC_NAMES.get();
+        try {
+            PLAYER_NPC_NAMES.set(roster);
+            SPEC.save();
+        } catch (RuntimeException failure) {
+            PLAYER_NPC_NAMES.set(previous);
+            throw failure;
+        } finally {
+            invalidatePlayerNpcNameEntries();
+        }
     }
 
     private static String combinedName(NameEntry entry) {
@@ -281,6 +324,9 @@ public final class SmartNpcNamesConfig {
         entry.interests().forEach(interest -> result.add(interest.name()));
         if (entry.ysmModelFileName() != null) {
             result.add("YSM:" + entry.ysmModelFileName());
+        }
+        if (entry.localSkin() != null) {
+            result.add(entry.localSkin().token());
         }
         return result;
     }
@@ -313,11 +359,13 @@ public final class SmartNpcNamesConfig {
         synchronized (ENTRY_CACHE_LOCK) {
             // Reload may mutate the existing NightConfig object in place, so identity/equality
             // checks cannot prove freshness. The Forge config event is the cache boundary.
-            cachedPlayerNpcNameEntries = null;
+            cachedRoster = null;
             playerNpcNameEntriesRevision++;
         }
     }
 
-    public record NameEntry(String skinName, String displayName, List<PlayerNpcInterest> interests, String ysmModelFileName) {
+    private record Roster(List<String> entries, Map<String, NameEntry> byUsername) {}
+
+    public record NameEntry(String skinName, String displayName, List<PlayerNpcInterest> interests, String ysmModelFileName, LocalNpcSkin localSkin) {
     }
 }

@@ -30,7 +30,7 @@ public final class NpcDialogueOverlay {
     private NpcDialogueOverlay() {}
 
     public static boolean receive(Component message) {
-        if (!SmartNpcClientConfig.NPC_CHAT_DIALOGUE_MODE.get()
+        if (!SmartNpcClientConfig.SPEC.isLoaded() || !SmartNpcClientConfig.NPC_CHAT_DIALOGUE_MODE.get()
                 || !(message.getContents() instanceof TranslatableContents contents)
                 || !ChatUtil.NPC_SPEECH_KEY.equals(contents.getKey())) {
             return false;
@@ -49,7 +49,8 @@ public final class NpcDialogueOverlay {
 
     public static void render(GuiGraphics graphics) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!SmartNpcClientConfig.NPC_CHAT_DIALOGUE_MODE.get() || minecraft.level == null) {
+        // Forge can render loading frames before registering the client config data.
+        if (minecraft.level == null || !SmartNpcClientConfig.SPEC.isLoaded() || !SmartNpcClientConfig.NPC_CHAT_DIALOGUE_MODE.get()) {
             clear();
             return;
         }

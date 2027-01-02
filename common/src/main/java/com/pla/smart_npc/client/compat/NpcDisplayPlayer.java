@@ -33,6 +33,7 @@ public class NpcDisplayPlayer extends RemotePlayer implements FishingRodCastStat
     private InteractionHand castHand;
     private GameProfile skinProfile;
     private ResourceLocation skin;
+    private String skinModel = "default";
     private ResourceLocation cape;
     private boolean inWater;
     private boolean underWater;
@@ -92,6 +93,9 @@ public class NpcDisplayPlayer extends RemotePlayer implements FishingRodCastStat
         swinging = npc.swinging;
         swingTime = npc.swingTime;
         swingingArm = npc.swingingArm;
+        // Skin file edits can finish while the Options screen has the world paused.
+        skin = FakePlayerTextureUtils.getPlayerSkin(npc);
+        skinModel = FakePlayerTextureUtils.getPlayerSkinType(npc) == FakePlayerTextureUtils.SkinType.SLIM ? "slim" : "default";
         if (lastTick != tickCount) {
             deltaMovementOnPreviousTick = getDeltaMovement();
         }
@@ -138,7 +142,6 @@ public class NpcDisplayPlayer extends RemotePlayer implements FishingRodCastStat
             lastTick = tickCount;
             walkAnimation.update(npc.walkAnimation.speed(), 1.0F);
             skinProfile = npc.getProfile();
-            skin = FakePlayerTextureUtils.getPlayerSkin(npc);
             cape = FakePlayerTextureUtils.getPlayerCape(npc).orElse(null);
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 if (slot == EquipmentSlot.MAINHAND) continue;
@@ -206,7 +209,7 @@ public class NpcDisplayPlayer extends RemotePlayer implements FishingRodCastStat
 
     @Override
     public @NotNull String getModelName() {
-        return FakePlayerTextureUtils.getPlayerSkinType(skinProfile) == FakePlayerTextureUtils.SkinType.SLIM ? "slim" : "default";
+        return skinModel;
     }
 
     @Override

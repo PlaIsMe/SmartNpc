@@ -2,6 +2,7 @@ package com.pla.smart_npc.client.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.pla.smart_npc.SmartNpc;
+import com.pla.smart_npc.client.gui.config.SmartNpcConfigScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,10 +22,10 @@ public final class AiConfigButton extends Button {
     private static final int SIZE = 20;
     private static final int GAP = 6;
     private static final ResourceLocation LOGO = new ResourceLocation(SmartNpc.MODID, "textures/gui/smart_npc_logo.png");
-    private static final Component LABEL = Component.translatable("smart_npc.ai.settings");
+    private static final Component LABEL = Component.translatable("smart_npc.config.title");
 
     private AiConfigButton(Screen parent, int x, int y) {
-        super(x, y, SIZE, SIZE, LABEL, button -> Minecraft.getInstance().setScreen(AiSetupClient.screen(parent)), DEFAULT_NARRATION);
+        super(x, y, SIZE, SIZE, LABEL, button -> Minecraft.getInstance().setScreen(new SmartNpcConfigScreen(parent)), DEFAULT_NARRATION);
         setTooltip(Tooltip.create(LABEL));
     }
 

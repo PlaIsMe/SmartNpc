@@ -6,6 +6,7 @@ import com.elfmcys.yesstevemodel.O0OO00OO0ooo0OO00OOoO0O0;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.pla.smart_npc.client.compat.YesSteveModelClientCompat;
 import com.pla.smart_npc.client.compat.NpcDisplayPlayer;
+import com.pla.smart_npc.compat.ysm.YsmBaseModels;
 import com.pla.smart_npc.entity.PlayerNpcEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,12 +17,23 @@ import com.elfmcys.yesstevemodel.OOOOo00O0OOOOooO0o00OooO;
 import java.util.Optional;
 
 import java.util.Map;
+import java.util.HashMap;
 import java.util.WeakHashMap;
 
 /** Pinned to the released 2.6.5 Fabric 1.20.1 JAR; obfuscated symbols are its actual API. */
 public final class Ysm265Renderer implements YesSteveModelClientCompat.Renderer {
     private final DisplayRenderer renderer;
     private final Map<PlayerNpcEntity, DisplayState> displays = new WeakHashMap<>();
+
+    /** Model ID and default texture from the same synchronized registry used by render(). */
+    static Map<String, String> previewTextures() {
+        Map<String, String> textures = new HashMap<>();
+        Oo0OOOo00Oo00000o0oOoOoo.OoooO000OO0OoO0o0o0ooooO().forEach((id, model) -> {
+            var rig = model.OoOo0OooO0OOO0Oo00000o00();
+            if (rig != null && rig.O00oOOOo0ooOoo0o00o00OoO() != null) textures.put(id, rig.O00oOOOo0ooOoo0o00o00OoO());
+        });
+        return textures;
+    }
 
     public Ysm265Renderer(EntityRendererProvider.Context context) {
         this.renderer = new DisplayRenderer(context);
@@ -30,15 +42,22 @@ public final class Ysm265Renderer implements YesSteveModelClientCompat.Renderer 
     @Override
     public boolean render(PlayerNpcEntity npc, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
         // This is YSM's connection-synchronized cache. Never read its separate local-model registry.
-        var serverModel = Oo0OOOo00Oo00000o0oOoOoo.OoOo0OooO0OOO0Oo00000o00(npc.getYsmModelId()).orElse(null);
+        String modelId = YesSteveModelClientCompat.displayModelId(npc);
+        var serverModel = Oo0OOOo00Oo00000o0oOoOoo.OoOo0OooO0OOO0Oo00000o00(modelId).orElse(null);
         if (serverModel == null) {
             return false;
         }
+        String texture = npc.getYsmModelTexture();
+        if (!modelId.equals(npc.getYsmModelId())) {
+            var rig = serverModel.OoOo0OooO0OOO0Oo00000o00();
+            if (rig == null || rig.O00oOOOo0ooOoo0o00o00OoO() == null) return false;
+            texture = rig.O00oOOOo0ooOoo0o00o00OoO();
+        }
         DisplayState display = this.displays.computeIfAbsent(npc, DisplayState::new);
         display.player.copyFrom(npc);
-        if (!display.model.equals(npc.getYsmModelId()) || !display.texture.equals(npc.getYsmModelTexture())) {
-            display.model = npc.getYsmModelId();
-            display.texture = npc.getYsmModelTexture();
+        if (!display.model.equals(modelId) || !display.texture.equals(texture)) {
+            display.model = modelId;
+            display.texture = texture;
             display.animation.OoOo0OooO0OOO0Oo00000o00(display.model, display.texture);
         }
         display.animation.OO0OO0oOO0oOoOo0o0ooOo0o();
@@ -57,7 +76,9 @@ public final class Ysm265Renderer implements YesSteveModelClientCompat.Renderer 
             }
         }
         // Call the animatable overload: the proxy is never added to the level or player list.
-        this.renderer.OoOo0OooO0OOO0Oo00000o00(display.animation, yaw, partialTick, poseStack, buffers, light);
+        // The animatable overload otherwise uses the rig's bundled example texture.
+        var skin = YsmBaseModels.isBaseModel(display.model) ? display.player.getSkinTextureLocation() : null;
+        this.renderer.OoOo0OooO0OOO0Oo00000o00(display.animation, skin, yaw, partialTick, poseStack, buffers, light);
         return true;
     }
 
